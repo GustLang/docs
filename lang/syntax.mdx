@@ -143,11 +143,14 @@ end
 0o755        # octal integer (493)
 0xDE_AD      # underscores work inside radix literals too
 0X1F  0B11  0O17   # prefixes are case-insensitive
+1e5          # float — scientific notation (100000.0)
+1.5e-3       # float — fractional mantissa with signed exponent
+2.0E+10      # float — uppercase `E` and explicit `+` are equivalent
 ```
 
 Integer literals are 64-bit signed. A decimal literal larger than `9223372036854775807` is a compile error rather than a silent wrap. The `0x` / `0b` / `0o` prefixes select hexadecimal, binary, and octal; the prefix letter is case-insensitive, so `0X`, `0B`, and `0O` are equally valid. Every base accepts `_` separators between digits, and the underscores are dropped from the value. A base prefix with no digits after it (`0x` alone) is an error.
 
-A float is written with a `.` that has at least one digit on each side: write `1.0` and `0.5`, never `1.` or `.5`. Underscores may appear on either side of the point.
+A float is written with a `.` that has at least one digit on each side: write `1.0` and `0.5`, never `1.` or `.5`. Underscores may appear on either side of the point. A decimal literal may also carry an `e` or `E` exponent — optionally preceded by `+` or `-` — which makes it a float even when the mantissa has no `.`: `1e5` is `100000.0`, `1.5e-3` is `0.0015`, and `2e2 * 3e2` is `60_000.0`. Underscores are allowed between the digits of the exponent.
 
 Integer division uses `//` and yields an `integer`; a plain `/` always yields a `float`. See [Operators](/lang/operators) for the full set.
 
