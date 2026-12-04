@@ -9,7 +9,7 @@ description: "The warnings gust check reports, grouped by category."
 
 ### W0101 — fn-not-snake-case
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Function name not in snake_case.
 
@@ -24,7 +24,7 @@ end
 
 ### W0102 — method-not-snake-case
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Method name not in snake_case.
 
@@ -40,7 +40,7 @@ end
 
 ### W0103 — param-not-snake-case
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Parameter name not in snake_case.
 
@@ -55,7 +55,7 @@ end
 
 ### W0104 — var-not-snake-case
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Variable or binding name not in snake_case.
 
@@ -69,7 +69,7 @@ myValue := 10  # should be my_value
 
 ### W0105 — type-not-pascal-case
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Struct or interface name not in PascalCase.
 
@@ -85,7 +85,7 @@ end
 
 ### W0106 — enum-not-pascal-case
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Enum name not in PascalCase.
 
@@ -101,7 +101,7 @@ end
 
 ### W0107 — enum-member-not-snake
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Enum member not in snake_case.
 
@@ -117,7 +117,7 @@ end
 
 ### W0108 — constant-not-screaming
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Constant name not in SCREAMING_SNAKE_CASE.
 
@@ -131,7 +131,7 @@ maxSize: constant[integer] = 10  # should be MAX_SIZE
 
 ### W0109 — error-no-error-suffix
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Error type name does not end with 'Error'.
 
@@ -147,7 +147,7 @@ end  # name should end with 'Error'
 
 ### W0110 — ambiguous-name
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Ambiguous name.
 
@@ -163,7 +163,7 @@ l := 1  # 'l' is ambiguous (reads like 1 or I)
 
 ### W0201 — builtin-variable-shadowing
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Built-in variable shadowing.
 
@@ -177,7 +177,7 @@ list := [1, 2]  # shadows the built-in 'list'
 
 ### W0202 — builtin-argument-shadowing
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Built-in argument shadowing.
 
@@ -192,7 +192,7 @@ end
 
 ### W0203 — builtin-attribute-shadowing
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Built-in attribute shadowing.
 
@@ -208,11 +208,11 @@ end
 
 ### W0204 — builtin-import-shadowing
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Built-in import shadowing.
 
-An import binds a name like a built-in (`use foo as print`, or `use print from pkg`), hiding the built-in. Rename with an alias.
+An import binds a name like a built-in (`use foo as print`, or `use print from gust.pkg`), hiding the built-in. Rename with an alias.
 
 **Example:**
 
@@ -222,7 +222,7 @@ use mymod as print  # 'print' shadows a built-in
 
 ### W0205 — stdlib-module-shadowing
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Stdlib module shadowing.
 
@@ -238,7 +238,7 @@ math := 3  # shadows the stdlib module 'math'
 
 ### W0301 — unused-variable
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Unused variable.
 
@@ -255,11 +255,11 @@ end
 
 ### W0302 — unused-import
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Unused import.
 
-A `use` statement was never referenced. Remove it, or use the imported package or names in the file. `gust format` and `gust check --fix` delete it for you; to keep it, silence this code on its line with `#gust-ignore W0302`.
+An imported package or name was never referenced in the file. `gust format` and `gust check --fix` remove unused names, preserving any used names in the same statement, or delete the statement when none remain. To keep it, silence this code on its line with `#gust-ignore W0302`.
 
 **Example:**
 
@@ -269,7 +269,7 @@ use math  # imported but never referenced
 
 ### W0303 — unused-function-argument
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Unused function argument.
 
@@ -285,7 +285,7 @@ end
 
 ### W0304 — unused-method-argument
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Unused method argument.
 
@@ -301,7 +301,7 @@ end
 
 ### W0305 — unused-function
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Unused function.
 
@@ -321,7 +321,7 @@ end
 
 ### W0306 — unused-gust-ignore
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Unused #gust-ignore.
 
@@ -336,7 +336,7 @@ print(x)  #gust-ignore W0301  # x is used, so W0301 never fires here
 
 ### W0307 — invalid-rule-code
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Invalid rule code.
 
@@ -351,7 +351,7 @@ x := compute()  #gust-ignore unused-variable
 
 ### W0308 — unused-field
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Unused private field.
 
@@ -370,7 +370,7 @@ end
 
 ### W0309 — unused-constant
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Unused constant.
 
@@ -390,7 +390,7 @@ MAX_RETRIES: constant[integer] = 3  # never referenced
 
 ### W0401 — unreachable-after-return
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Unreachable code after return.
 
@@ -407,7 +407,7 @@ end
 
 ### W0402 — unnecessary-return-none
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** yes (inline `= help:` hint)
 
 Unnecessary `return none`.
 
@@ -424,7 +424,7 @@ end
 
 ### W0403 — unnecessary-assign
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Unnecessary assignment before return.
 
@@ -441,7 +441,7 @@ end
 
 ### W0404 — superfluous-else-return
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Superfluous else after return.
 
@@ -461,7 +461,7 @@ end
 
 ### W0405 — superfluous-else-raise
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Superfluous else after raise.
 
@@ -479,7 +479,7 @@ end
 
 ### W0406 — superfluous-else-continue
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Superfluous else after continue.
 
@@ -499,7 +499,7 @@ end
 
 ### W0407 — superfluous-else-break
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Superfluous else after break.
 
@@ -519,7 +519,7 @@ end
 
 ### W0408 — needless-else
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Needless else.
 
@@ -537,7 +537,7 @@ end
 
 ### W0413 — collapsible-else-if
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Collapsible else / if.
 
@@ -559,7 +559,7 @@ end
 
 ### W0501 — yoda-conditions
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Yoda condition.
 
@@ -575,7 +575,7 @@ end
 
 ### W0502 — if-else-block-instead-of-dict-get
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 If/else block instead of dict.get.
 
@@ -594,7 +594,7 @@ end
 
 ### W0503 — split-static-string
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Split of a static string.
 
@@ -608,7 +608,7 @@ parts := "a,b,c".split(",")  # use a list literal instead
 
 ### W0504 — dict-get-with-none-default
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 dict.get with a redundant none default.
 
@@ -622,7 +622,7 @@ v := m.get(key, none)  # the 'none' default is redundant
 
 ### W0506 — unnecessary-cast
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Unnecessary cast.
 
@@ -636,7 +636,7 @@ n := 5 as integer  # 5 is already an integer
 
 ### W0507 — collapsible-if
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Collapsible if.
 
@@ -654,7 +654,7 @@ end
 
 ### W0508 — needless-bool
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Needless bool.
 
@@ -673,7 +673,7 @@ end
 
 ### W0509 — if-else-block-instead-of-if-exp
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 If/else block instead of a ternary.
 
@@ -694,7 +694,7 @@ end
 
 ### W0510 — if-with-same-arms
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 If with same arms.
 
@@ -712,7 +712,7 @@ end
 
 ### W0511 — if-else-block-instead-of-dict-lookup
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 If/else block instead of a dict lookup.
 
@@ -731,7 +731,7 @@ end
 
 ### W0512 — in-dict-keys
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Membership test against dict.keys().
 
@@ -747,7 +747,7 @@ end
 
 ### W0513 — negate-equal-op
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Negated equality.
 
@@ -763,7 +763,7 @@ end
 
 ### W0514 — negate-not-equal-op
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Negated inequality.
 
@@ -779,7 +779,7 @@ end
 
 ### W0515 — double-negation
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Double negation.
 
@@ -793,7 +793,7 @@ y := not (not x)  # write 'x'
 
 ### W0516 — if-expr-with-true-false
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 If-expr with true/false.
 
@@ -807,7 +807,7 @@ flag := true if cond else false  # write 'cond'
 
 ### W0517 — if-expr-with-false-true
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 If-expr with false/true.
 
@@ -821,7 +821,7 @@ flag := false if cond else true  # write 'not cond'
 
 ### W0518 — if-expr-with-twisted-arms
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 If-expr with twisted arms.
 
@@ -835,7 +835,7 @@ v := a if not cond else b  # flip the condition: 'b if cond else a'
 
 ### W0519 — expr-and-not-expr
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Expr and not expr.
 
@@ -851,7 +851,7 @@ end
 
 ### W0520 — expr-or-not-expr
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Expr or not expr.
 
@@ -867,7 +867,7 @@ end
 
 ### W0521 — expr-or-true
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Expr or true.
 
@@ -883,7 +883,7 @@ end
 
 ### W0522 — expr-and-false
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Expr and false.
 
@@ -899,7 +899,7 @@ end
 
 ### W0523 — true-false-comparison
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Comparison to a boolean literal.
 
@@ -915,7 +915,7 @@ end
 
 ### W0524 — self-comparison
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Comparison of a value with itself.
 
@@ -931,7 +931,7 @@ end
 
 ### W0525 — self-assignment
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Self-assignment.
 
@@ -945,7 +945,7 @@ x = x  # no-op self-assignment
 
 ### W0526 — useless-import-alias
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** yes (inline `= help:` hint)
 
 Useless import alias.
 
@@ -959,7 +959,7 @@ use math as math  # the alias renames nothing
 
 ### W0527 — unnecessary-range-start
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Unnecessary range start.
 
@@ -977,7 +977,7 @@ end
 
 ### W0601 — commented-out-code
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Commented-out code.
 
@@ -993,7 +993,7 @@ A full-line comment whose text reads as Gust source (a `def`, `if`, `return`, `n
 
 ### W0602 — missing-newline-at-end-of-file
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Missing newline at end of file.
 
@@ -1007,7 +1007,7 @@ print("the file ends here with no trailing newline")
 
 ### W0603 — invalid-escape-sequence
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Invalid escape sequence.
 
@@ -1021,7 +1021,7 @@ s := "path\d+"  # '\d' is not a valid escape
 
 ### W0604 — blank-line-with-whitespace
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Blank line contains whitespace.
 
@@ -1037,7 +1037,7 @@ y := 2  # the middle blank line contains spaces
 
 ### W0605 — tab-indentation
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Tab in indentation.
 
@@ -1053,7 +1053,7 @@ end
 
 ### W0606 — raw-struct-managed-field
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Managed field on a `@raw` struct.
 
@@ -1072,7 +1072,7 @@ end
 
 ### W0701 — any-type-weakening
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** no
 
 Type-safety weakening via `Any`.
 
@@ -1089,7 +1089,7 @@ end
 
 ### W0802 — useless-try-catch
 
-**Severity:** warning · **Autofix:** no
+**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
 
 Useless try/catch.
 
@@ -1107,7 +1107,7 @@ end
 
 ### W0803 — suppressible-exception
 
-**Severity:** warning · **Autofix:** yes (`gust check --fix`)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Suppressible Exception.
 
