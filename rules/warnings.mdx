@@ -835,7 +835,7 @@ v := a if not cond else b  # flip the condition: 'b if cond else a'
 
 ### W0519 — expr-and-not-expr
 
-**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** yes (inline `= help:` hint)
 
 Expr and not expr.
 
@@ -851,7 +851,7 @@ end
 
 ### W0520 — expr-or-not-expr
 
-**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** yes (inline `= help:` hint)
 
 Expr or not expr.
 
@@ -867,7 +867,7 @@ end
 
 ### W0521 — expr-or-true
 
-**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** yes (inline `= help:` hint)
 
 Expr or true.
 
@@ -883,7 +883,7 @@ end
 
 ### W0522 — expr-and-false
 
-**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** yes (inline `= help:` hint)
 
 Expr and false.
 
@@ -899,7 +899,7 @@ end
 
 ### W0523 — true-false-comparison
 
-**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** yes (inline `= help:` hint)
 
 Comparison to a boolean literal.
 
@@ -959,7 +959,7 @@ use math as math  # the alias renames nothing
 
 ### W0527 — unnecessary-range-start
 
-**Severity:** warning · **Autofix:** no · **Help:** yes (inline `= help:` hint)
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** yes (inline `= help:` hint)
 
 Unnecessary range start.
 
@@ -993,7 +993,7 @@ A full-line comment whose text reads as Gust source (a `def`, `if`, `return`, `n
 
 ### W0602 — missing-newline-at-end-of-file
 
-**Severity:** warning · **Autofix:** no · **Help:** no
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
 
 Missing newline at end of file.
 
