@@ -973,6 +973,24 @@ for i in range(0, n)  # write range(n)
 end
 ```
 
+### W0528 — collapsible-for-if
+
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
+
+Collapsible for-if.
+
+A `for` loop whose only statement is an `if` with no `elif`/`else` can fold that condition into the loop header as `for ... in ... if cond`, dropping a level of nesting.
+
+**Example:**
+
+```gust
+for x in xs
+    if valid(x)  # fold into 'for x in xs if valid(x)'
+        use(x)
+    end
+end
+```
+
 ## Lexical & whitespace
 
 ### W0601 — commented-out-code
