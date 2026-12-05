@@ -168,7 +168,7 @@ end
 
 `range(n)` counts `0..n-1`. `range(start, end)` counts `start..end-1` — the
 start is inclusive and the end is exclusive. There is no step argument. To skip
-values, guard the body with `continue` or an `if`; for a custom stride, use a
+values, add a filter `if` (below) or guard the body; for a custom stride, use a
 `while` loop.
 
 ### Lists
@@ -256,6 +256,22 @@ def main() -> none
     end
 end
 ```
+
+### Filtering with `if`
+
+A trailing `if` on the loop header skips iterations whose condition is false,
+so the body runs only for the elements you want:
+
+```gust
+for arg in args if is_valid(arg)
+    process(arg)
+end
+```
+
+This is shorthand for wrapping the whole body in an `if` — `break`, `continue`
+and `return` inside the body behave exactly as they would there. The condition
+is re-evaluated each iteration, after the loop variables are bound, so it can
+reference them.
 
 ### Concurrent `for!`
 
