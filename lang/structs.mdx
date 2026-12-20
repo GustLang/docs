@@ -187,14 +187,41 @@ A `#gust:tag` pragma at the end of a field's line attaches `key:"value"` metadat
 ```gust
 def User
     id: integer       #gust:tag json:"id" db:"user_id"
-    email: string     #gust:tag json:"email,omitempty"
+    email: string     #gust:tag json:"email, omit_empty"
     password: string
 end
 ```
 
-A tag is a space-separated list of pairs. A key is any run of characters other than whitespace, `:`, and `"`; a value is a double-quoted string in which `\"` stands for a quote and `\\` for a backslash. Each key may appear once per field. The compiler attaches no meaning to the value — what `omitempty` does is up to the code that reads it.
+A tag is a space-separated list of pairs. A key is any run of characters other than whitespace, `:`, and `"`; a value is a double-quoted string in which `\"` stands for a quote and `\\` for a backslash. Each key may appear once per field. Values are split on commas into lists, with whitespace trimmed from each part.
+
+Spaces or tabs between `#` and `gust:tag` are allowed: `# gust:tag json:"id"` works too.
 
 A malformed tag is a parse error, and so is a `#gust:tag` anywhere other than the end of a struct field.
+
+### The `json` tag
+
+The `json:"..."` tag renames a field for JSON encoding and decoding. The compiler-synthesized `__dict` method — the path both `Struct as dict` and `json.encode` reach through — uses the tag's value as the key when present, and `dict as Struct` reads each field under the same name:
+
+```gust
+use json
+
+def Location
+    uri: string
+    rng: Range  #gust:tag json:"range"
+end
+
+def Range
+    start: integer
+    stop: integer  #gust:tag json:"end"
+end
+
+loc := Location(uri: "file:///a.g", rng: Range(start: 1, stop: 4))
+json.encode(loc)                                                # {"uri":"file:///a.g","range":{"start":1,"end":4}}
+back := json.parse("{\"uri\":\"x\",\"range\":{\"start\":2,\"end\":5}}") as Location
+back.rng.stop                                                   # 5
+```
+
+The tag's value may carry options after a comma (`json:"email, omit_empty"`); the first part is the key. The compiler trims each part, so spaces around commas are allowed. `omit_empty` omits empty strings, bytes, lists, dictionaries, and absent optional values; `omit_zero` omits numeric zero; `omit_false` and `omit_true` omit the matching boolean value. A hand-written `__dict` always wins — define one when you need a serialized shape the tags can't describe.
 
 ### Reading tags
 
@@ -202,19 +229,19 @@ A malformed tag is a parse error, and so is a `#gust:tag` anywhere other than th
 
 ```gust
 tags := User.__TAGS__
-print(tags["id"]["db"])         # user_id
-print(tags["email"]["json"])    # email,omitempty
+print(tags["id"]["db"])         # ["user_id"]
+print(tags["email"]["json"])    # ["email", "omit_empty"]
 print(tags["password"].length)  # 0
 ```
 
-It is a `dict[string, dict[string, string]]` and reads the same off the type name, an instance, or a `Struct[...]` type value:
+It is a `dict[string, dict[string, list[string]]]` and reads the same off the type name, an instance, or a `Struct[...]` type value:
 
 ```gust
 u := User(id: 1, email: "a@b.c", password: "")
-u.__TAGS__["id"]["json"]        # id
+u.__TAGS__["id"]["json"]        # ["id"]
 
 def column_of(model: Struct[User], field: string) -> string
-    return model.__TAGS__[field]["db"]
+    return model.__TAGS__[field]["db"][0]
 end
 ```
 
@@ -237,7 +264,7 @@ Structs nest freely — a field may be another struct, and a struct may hold a `
 
 ## Value semantics
 
-A plain struct is a **value type**. Assigning it, passing it to a function, or storing it in a collection makes an independent copy — a write through one binding never reaches another:
+A plain struct is a **value type**. Assigning it, passing it to a function, or storing it in a collection copies it, so a write to one binding's own fields does not reach another:
 
 ```gust
 def Holder
@@ -251,11 +278,28 @@ print(a.name)     # "original" — the copy is independent
 print(b.name)     # "changed"
 ```
 
-Reassigning a whole struct variable replaces its value; updating a single field mutates only that binding's copy.
+The copy is **shallow**, which matters as soon as a struct holds a container: each field is duplicated according to its own semantics, so an `integer` field becomes independent while a `list`, `dict`, `ref`, or class-struct field still refers to the same storage as the original's.
 
-A `for` loop over a list of structs is the exception: the loop variable refers to the list element itself, so updates through it reach the list (see [Control flow](/lang/control-flow#lists)).
+```gust
+def Bag
+    x: integer
+    nums: list[integer]
+end
 
-A struct **owns** its managed fields — `string`, `list`, `dict`, `bytes`, and nested managed structs. Copying the struct deep-retains those fields, and the struct is torn down (its fields released) when it goes out of scope. You never manage this by hand; the compiler synthesizes the retain/drop logic.
+a := Bag(x: 1, nums: [1])
+b := a
+
+b.x = 2             # a.x is still 1
+b.nums.append(2)    # a.nums is now [1, 2] — one list, two names
+```
+
+A `for` loop over a list of structs is one of several paths that reach the original rather than a copy: the loop variable refers to the list element itself, so updates through it reach the list (see [Control flow](/lang/control-flow#lists)). The same is true of `xs[i]`, `d[k]`, and a nested field path.
+
+A struct **owns** its managed fields — `string`, `list`, `dict`, `bytes`, `ref`, and nested managed structs. Copying the struct retains those fields, and the struct is torn down (its fields released) when it goes out of scope. You never manage this by hand; the compiler synthesizes the retain/release logic.
+
+<Note>
+[Memory and ownership](/lang/memory) covers all of this in depth: the full copy-versus-alias table per path, what makes a struct a reference type, how release is scheduled, and why reference cycles currently leak.
+</Note>
 
 ### Passing by reference with `inout`
 
@@ -650,7 +694,7 @@ def RawSlot
 end
 ```
 
-Neither is needed for ordinary code — the default ownership model handles it.
+Neither is needed for ordinary code — the default ownership model handles it. `gust unsafe-audit` lists every place in a project that has opted out. See [Memory and ownership](/lang/memory#opting-out).
 
 ## When to reach for a struct
 

@@ -1,0 +1,313 @@
+---
+title: Memory and ownership
+description: "How Gust decides when a value is copied, when a binding aliases storage, and when memory is released"
+---
+
+Gust has no garbage collector pause, no borrow checker, and no manual `free`. Memory is managed by reference counting that the compiler emits for you, and the only thing you need to reason about is **which bindings share storage**. That question has one rule, and the rest of this page is its consequences.
+
+<Note>
+Everything in this page is observable from Gust. The tables are measurements, not intentions — if you want to re-derive any row, the recipe is in [Checking your work](#checking-your-work).
+</Note>
+
+## The one rule
+
+Binding a value to a new name performs a **shallow copy**: each field is duplicated according to that field's own semantics.
+
+```gust
+def Bag
+    x: integer
+    nums: list[integer]
+end
+
+a := Bag(x: 1, nums: [1])
+b := a          # shallow copy
+
+b.x = 2         # a.x is still 1    — integers duplicate their value
+b.nums.append(2)  # a.nums is now [1, 2] — a list duplicates the reference
+```
+
+`b` is a copy of `a`, and both statements above are consistent with that. An `integer` field copies its value. A `list` field holds a reference, and copying a reference copies the reference, not the thing it points at.
+
+This is why a struct does not have a single answer to "is it shared?" — each field answers separately.
+
+| Field type | Shared after `b := a` |
+| --- | --- |
+| `integer`, `float`, `bool`, and the sized numeric types | No |
+| `string` | Shared representation, but immutable, so not observable |
+| `bytes` | **Yes** — and `bytes` is mutable, so the sharing is observable |
+| `list[T]`, `dict[K, V]` | **Yes** |
+| `ref[T]` | **Yes** |
+| A value struct | No — recursively shallow-copied by this same rule |
+| A class struct (`extends`) | **Yes** |
+
+## Value types and reference types
+
+A **value struct** is copied by the rule above. A **class struct** is a refcounted heap object, so a copy duplicates only the pointer and every holder sees every write.
+
+Exactly one thing makes a struct a reference type: **`extends`**, in either direction.
+
+```gust
+def Base            # a reference type — Obj extends it
+    n: integer
+end
+
+def Obj extends Base    # a reference type — it extends Base
+end
+
+def Plain           # a value type
+    n: integer
+end
+```
+
+<Warning>
+Being a base counts. `Base` above extends nothing, but `Obj extends Base` exists, so `Base` is a reference type too. Adding a subclass anywhere in the program changes what `b := someBase` means in files that never mention the subclass, and nothing warns about it.
+</Warning>
+
+Two things that look like they should matter and do not:
+
+- **`implements` does not.** An interface implementor stays a value struct. Assigning one into an interface-typed binding copies its body into the box, so writes through the box do not reach the original.
+- **A `ref[T]` field does not.** It makes the struct *managed* — the compiler gives it a destructor — but the struct still copies on `b := a`. The copy shares the cell while the struct's other fields diverge.
+
+### Why `extends` forces this
+
+Inheritance means a `Base`-typed slot must hold any subclass, including ones written later. A value slot is sized for `Base`, so storing an `Obj` by value would truncate `Obj`'s extra fields, and the dynamic type needed by virtual dispatch and by `as` would be lost with them. Making the slot a pointer avoids both: a subclass's layout is a prefix-extension of its parent's, so an upcast is a plain pointer cast.
+
+Reference semantics are the consequence of that choice, not a separate one. The alternative — boxing on upcast, the way interface slots do — would mean every write through a `Base`-typed handle landed on a copy, which is wrong for the identity-bearing object graphs that inheritance exists to model.
+
+## Copy or alias, per path
+
+For a value struct, whether you observe the original depends on the **path you reach it through**, not only on its type. A value struct aliases when reached through a **place** — an element, a field, a loop variable, a method receiver — and copies when bound to a **new name**.
+
+### Aliases the original
+
+```gust
+xs[0].x = 99          # a list element is a place
+xs[0].bump()          # including as a method receiver
+d[k].x = 99           # a dict value is a place
+outer.inner.x = 99    # a field is a place, at any depth
+a.mid.pt.bump()
+t[0].x = 99           # a constant-indexed tuple slot is a place
+
+for p in xs           # the loop variable binds the slot itself
+    p.x = 99
+end
+
+for pair in pairs     # including a tuple element reached through one
+    pair[0].x = 99
+end
+
+i := 0
+while i < xs.length   # an indexed write is a place however you loop
+    xs[i].bump()
+    i += 1
+end
+```
+
+### Holds a copy — the write is lost
+
+```gust
+b := a                 # a new name
+b := xs[0]             # a new name, even though xs[0] is a place
+b := d[k]
+b := outer.inner
+b := outer.method()    # returned by value
+b := xs.copy()[0]      # an explicit copy
+b := value as Pt       # a cast out of Any produces a value
+b: Bumpable = a        # boxing into an interface slot
+
+match slot
+    case Filled(p)     # a pattern binds the payload by value
+        p.x = 99
+end
+```
+
+The asymmetry between `xs[0].x = 99` and `b := xs[0]; b.x = 99` is the one that catches people. The first writes through a place. The second names a copy, and the copy is where the write goes.
+
+### Primitives and containers
+
+Primitives always copy unless the parameter is `inout`. Containers always alias — `b := a`, `fn(xs)`, `b := outer.nums` all share one list, and only an explicit `.copy()` or `.slice()` produces a new one. `bytes` shares the same way, and because its octets are writable the sharing shows up directly:
+
+```gust
+a: bytes = "abc" as bytes
+b := a
+b[0] = 122
+print(a[0])       # 122 — one buffer, two names
+```
+
+A `string` is also shared under the hood, but it is immutable, so there is no way to observe it.
+
+## Passing to functions
+
+A parameter is a copy. To let a callee write through to the caller's storage, declare the parameter `inout` and pass the argument with `inout`:
+
+```gust
+def bump(inout c: Counter) -> none
+    c.val = c.val + 1
+end
+
+x := Counter(val: 10)
+bump(inout x)
+```
+
+`inout` is the only fully uniform mechanism in the language. It aliases for every type — primitives, strings, lists, dicts, tuples, value structs, class structs, `ref`, `Any`, enums, sum types, interfaces — both when the parameter is rebound wholesale and when it is mutated in place, and it forwards through a second `inout`. The argument side accepts a place as well as a local:
+
+```gust
+bump(inout xs[0])
+bump(inout outer.inner)
+bump(inout d[k])
+```
+
+## `ref[T]`: shared mutable identity
+
+A `ref[T]` is a refcounted heap cell. It is the one construct that gives a *value struct* unconditional shared identity, because the struct lives inside the cell rather than beside it:
+
+```gust
+a := ref(Pt(x: 1))
+b := a
+b.value.x = 99
+print(a.value.x)      # 99
+```
+
+Every form shares: field writes through `.value`, replacing the whole value with `.value = Pt(42)`, mutating method calls, passing the cell to a function, and reading the cell back out of a list.
+
+Keep the distinction clear:
+
+| | Where the struct lives | Result |
+| --- | --- | --- |
+| `ref(Pt(x: 1))` | inside the cell | fully shared |
+| a `cell: ref[T]` field on a value struct | beside the struct's other fields | the cell is shared; the other fields are not |
+
+## What the compiler catches
+
+`G0505` reports a write to a value-struct copy when the copy is **never read afterward** — a write that could not possibly have an effect:
+
+```gust
+def discard(s: Settings) -> none
+    s.enabled = true       # G0505 — the copy dies here
+end
+
+one := all[0]
+one.enabled = false        # G0505 — same, through a local copy
+```
+
+It fires for a by-value parameter, for a local bound from a place (`b := a`, `b := xs[0]`, `b := outer.inner`, `b := value as Pt`), and for a `case Variant(p)` payload binding. A local built fresh copies nothing, so ordinary construction is never flagged:
+
+```gust
+p := Pt()
+p.x = 5        # fine — p is not a copy of anything
+```
+
+<Warning>
+`G0505` proves a write is **dead**, not that it reached the right storage. A copy you *do* read afterward is silent, even when the write never reached the original:
+
+```gust
+b := xs[0]
+b.x = 99
+print(b.x)       # 99 — but xs[0].x is still 1, and nothing warns
+```
+
+Reaching for the place directly (`xs[0].x = 99`) is what makes that case correct.
+</Warning>
+
+## Ownership and release
+
+A struct **owns** its managed fields — `string`, `list`, `dict`, `bytes`, `ref`, nested managed structs, and class-struct references. The compiler synthesizes the retain and release calls and emits them at the right points: copying a struct retains each managed field, and leaving a scope releases everything that scope owns. Blocks count, not just function bodies, so a value created inside an `if` or a loop body is released at the end of that block.
+
+You never write these calls. The model is deterministic: release happens at scope exit, not at some later collection point, so a file handle or a buffer is freed at a predictable place.
+
+### Reference cycles leak
+
+Reference counting cannot reclaim a cycle, and Gust's cycle collector is currently a stub — `g_gc_collect_cycles` is called at the end of `main` and does nothing, so the real collector can land without reshaping callers.
+
+This is measurable. Running a workload 50 times and watching the live-object count:
+
+| Workload | Net objects after 50 rounds |
+| --- | --- |
+| Two class structs, one referencing the other | 0 |
+| Two class structs referencing **each other** | 300 |
+
+Acyclic graphs are reclaimed exactly. A cycle of two nodes leaks six objects per round and is never reclaimed.
+
+Until the collector lands, break cycles yourself. Clearing the back edge before the graph goes out of scope takes the same workload from leaking to flat:
+
+```gust
+def NodeBase
+    tag: integer
+end
+
+def Node extends NodeBase
+    children: list[NodeBase]
+    parent: list[NodeBase]
+end
+
+
+def private tidy() -> none
+    root := build()               # a parent and a child referencing each other
+    use_graph(root)
+    for child in root.children
+        (child as Node).parent.clear()   # drop the back edge
+    end
+    root.children.clear()
+end
+```
+
+Measured over 50 rounds: leaving the back edge in place leaks 300 objects, clearing it reclaims everything.
+
+Holding the back edge as an index into an owning collection, rather than as a reference, avoids the cycle entirely and needs no teardown step.
+
+## Opting out
+
+Two decorators disable the ownership machinery. Both require the file to `use unsafe` and are rejected elsewhere (`G0608`), because misusing them causes leaks or use-after-free.
+
+- **`@raw`** on a struct suppresses all synthesized retain/release logic — the struct becomes plain data with no owned fields. Only for structs whose fields really are unmanaged machine words.
+- **`@manual`** on a function or method suppresses automatic refcounting inside that body. Required for functions that bracket an arena reset, where scope-exit releases would touch freed memory.
+
+```gust
+use unsafe
+
+@raw
+def RawSlot
+    base: integer      # a raw byte address is spelled `integer`
+    len: integer
+end
+```
+
+Neither is needed for ordinary code. Run `gust unsafe-audit` to list every place in a project that has opted out.
+
+## Checking your work
+
+The runtime's live-object counter is the ground truth for whether something leaks. Bind it and compare across two runs of the same workload — the first run pays one-time warmup (interned literals, cached statics), and the second must allocate nothing net:
+
+```gust
+@c_name("g_live_object_count")
+def foreign live_objects() -> integer
+    """Number of live refcounted runtime objects."""
+end
+
+
+def main() -> none
+    workload()                      # warm up
+    before := live_objects()
+    for _i in range(50)
+        workload()
+    end
+    print(live_objects() - before)  # must be 0
+end
+```
+
+A non-zero result means either a genuine leak or a cycle. To tell them apart, break the suspected back edge and re-measure: if the count goes flat, it was a cycle.
+
+To answer a copy-or-alias question, mutate through one binding and read the other:
+
+```gust
+a := Pt(x: 1)
+b := a
+b.x = 99
+print("ALIAS" if a.x == 99 else "COPY")
+```
+
+## See also
+
+- [Structs](/lang/structs) — declaring value and class structs, `inout`, subclassing
+- [`ref`](/builtins/ref) — the cell type's own reference
+- [Runtime C API](/lang/runtime) — the `g_*` symbols the generated code calls

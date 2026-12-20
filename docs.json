@@ -120,6 +120,7 @@
                 "group": "Types & methods",
                 "pages": [
                   "lang/structs",
+                  "lang/memory",
                   "lang/interfaces",
                   "lang/enums",
                   "lang/unions",

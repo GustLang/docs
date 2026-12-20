@@ -18,8 +18,11 @@ cell.value          # read the wrapped value
 cell.value = x      # replace the wrapped value
 ```
 
-A struct field of type `ref[T]` makes the enclosing struct a managed
-reference type.
+A struct field of type `ref[T]` does not change the enclosing struct's
+own copy semantics: a value struct holding one is still copied by an
+assignment to a new name. The copy shares the cell, so writes through
+`.value` are seen by both, while writes to the struct's other fields are
+not. Only `extends` makes a struct itself a reference type.
 
 ## Fields
 
