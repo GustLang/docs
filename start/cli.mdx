@@ -11,34 +11,33 @@ gust <command> [options] [file]
 
 ## Subcommands
 
-| Command                 | Purpose |
-|-------------------------|---------|
-| [`gust run`](#run)      | Compile and execute a `.g` file. |
-| [`gust build`](#build)  | Compile to a native binary (or a Pico `.uf2`, ESP32 `.bin`, or bare-metal `.elf`). |
-| [`gust test`](#test)    | Discover and run `test_*.g` / `*_test.g` files. |
-| [`gust emit`](#emit)    | Print the generated C. |
-| [`gust check`](#check)  | Type-check without requiring `main()` or producing a binary. |
-| [`gust format`](#format)| Auto-format `.g` files (or `--check` them in CI). |
-| [`gust flash`](#flash)  | Flash a built image (Pico `.uf2` / ESP32 `.bin`) to a connected board. |
-| [`gust record`](#record)| Compile + run under `perf record`, then print `perf report`. |
-| [`gust init`](#init)    | Scaffold a new project (`gust.toml` + `src/main.g` + `tests/`). |
-| [`gust add`](#add)      | Add a GitHub dependency to `gust.toml` and install it. |
-| [`gust install`](#install) *(alias `sync`)* | Install all dependencies to match `gust.lock`. |
-| [`gust update`](#update) | Re-resolve dependency refs to their latest commit. |
-| [`gust remove`](#remove) | Drop a dependency from `gust.toml`, `gust.lock`, and `.gust/deps`. |
-| [`gust explain`](#explain) | Print the long form of an error code (e.g. `G0101`). |
-| [`gust clean`](#clean)  | Delete a project's local cache (or `--global` for the shared object cache). |
-| [`gust package-prebuilt-stdlib`](#package-prebuilt-stdlib) | Build stdlib/runtime objects for one target and publish them for this install to ship. |
-| [`gust targets`](#targets) | List the chips and boards `--target` accepts, validate their descriptors, or show one resolved. |
-| [`gust gen-device`](#gen-device) | Generate a `device.<chip>` register package from a chip's CMSIS-SVD file. |
-| [`gust lsp`](#lsp)      | Run the Gust language server over stdio. |
-| [`gust completion`](#completion) | Print a shell completion script. |
-| [`gust version`](#version) | Print the compiler version. |
-| [`gust repl`](#repl)    | Launch the interactive REPL. |
-| [`gust rules-doc`](#rules-doc) `[section]` | Print a rule-reference page (`formatter`, `errors`, or `warnings`) as MDX — used to generate the docs site's rules pages. |
-| [`gust unsafe-audit`](#unsafe-audit) `[path]` | List every unsafe site in a project — `@raw`, `@manual`, `@c_shim`, `@c_name`, `unsafe.*` calls, and `use unsafe`. |
+| Command                                                    | Purpose                                                                                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [`gust run`](#run)                                         | Compile and execute a `.g` file.                                                                                          |
+| [`gust build`](#build)                                     | Compile to a native binary (or a Pico `.uf2`, ESP32 `.bin`, or bare-metal `.elf`).                                        |
+| [`gust test`](#test)                                       | Discover and run `test_*.g` / `*_test.g` files.                                                                           |
+| [`gust emit`](#emit)                                       | Print the generated C.                                                                                                    |
+| [`gust check`](#check)                                     | Type-check without requiring `main()` or producing a binary.                                                              |
+| [`gust format`](#format)                                   | Auto-format `.g` files (or `--check` them in CI).                                                                         |
+| [`gust flash`](#flash)                                     | Flash a built image (Pico `.uf2` / ESP32 `.bin`) to a connected board.                                                    |
+| [`gust record`](#record)                                   | Compile + run under `perf record`, then print `perf report`.                                                              |
+| [`gust init`](#init)                                       | Scaffold a new project (`gust.toml` + `src/main.g` + `tests/`).                                                           |
+| [`gust add`](#add)                                         | Add a GitHub dependency to `gust.toml` and install it.                                                                    |
+| [`gust install`](#install) _(alias `sync`)_                | Install all dependencies to match `gust.lock`.                                                                            |
+| [`gust update`](#update)                                   | Re-resolve dependency refs to their latest commit.                                                                        |
+| [`gust remove`](#remove)                                   | Drop a dependency from `gust.toml`, `gust.lock`, and `.gust/deps`.                                                        |
+| [`gust explain`](#explain)                                 | Print the long form of an error code (e.g. `G0101`).                                                                      |
+| [`gust clean`](#clean)                                     | Delete a project's local cache (or `--global` for the shared object cache).                                               |
+| [`gust package-prebuilt-stdlib`](#package-prebuilt-stdlib) | Build stdlib/runtime objects for one target and publish them for this install to ship.                                    |
+| [`gust targets`](#targets)                                 | List the chips and boards `--target` accepts, validate their descriptors, or show one resolved.                           |
+| [`gust gen-device`](#gen-device)                           | Generate a `device.<chip>` register package from a chip's CMSIS-SVD file.                                                 |
+| [`gust lsp`](#lsp)                                         | Run the Gust language server over stdio.                                                                                  |
+| [`gust completion`](#completion)                           | Print a shell completion script.                                                                                          |
+| [`gust version`](#version)                                 | Print the compiler version.                                                                                               |
+| [`gust rules-doc`](#rules-doc) `[section]`                 | Print a rule-reference page (`formatter`, `errors`, or `warnings`) as MDX — used to generate the docs site's rules pages. |
+| [`gust unsafe-audit`](#unsafe-audit) `[path]`              | List every unsafe site in a project — `@raw`, `@manual`, `@c_shim`, `@c_name`, `unsafe.*` calls, and `use unsafe`.        |
 
-Running `gust` with no subcommand prints the top-level help, **not** the REPL — the REPL is reached only via an explicit [`gust repl`](#repl). The help groups the commands into four sections — **Build & Run** (`build`, `flash`, `run`, `record`, `gen-device`), **Quality** (`test`, `check`, `format`, `explain`, `unsafe-audit`), **Project** (`add`, `install`/`sync`, `update`, `remove`, `clean`, `init`), and **Tooling** (`repl`, `version`, `lsp`, `completion`, `emit`, `rules-doc`,
+Running `gust` with no subcommand prints the top-level help. The help groups the commands into four sections — **Build & Run** (`build`, `flash`, `run`, `record`, `gen-device`), **Quality** (`test`, `check`, `format`, `explain`, `unsafe-audit`), **Project** (`add`, `install`/`sync`, `update`, `remove`, `clean`, `init`), and **Tooling** (`version`, `lsp`, `completion`, `emit`, `rules-doc`,
 `package-prebuilt-stdlib`).
 
 Every subcommand also accepts `--help` (`gust <command> --help`) — it prints that command's own usage, its positional arguments, and its flags, then exits `0`.
@@ -47,6 +46,7 @@ Every subcommand also accepts `--help` (`gust <command> --help`) — it prints t
 **Configuration precedence**
 
 If a flag is both on the CLI and in [`gust.toml`](/tooling/project-config), the CLI wins. If you don't pass a source file, the entry defaults to `[project].entry` from the config.
+
 </Tip>
 
 ---
@@ -542,15 +542,14 @@ of one directory share a namespace and are analyzed together as the one program
 they form, so their common import closure is resolved once for all of them.
 Each file still gets its own diagnostics and its own `ok:` line.
 
-<a id="check.gustignore" />
-A directory holding a **`.gustignore`** file is skipped whole, along with
-everything under it — by `gust check` and by [`gust format`](#format) alike.
-That is the escape hatch for sources that are not part of the tree's build: a
-corpus of deliberately invalid programs a test harness feeds to the compiler one
-at a time, say. The file's contents are free text, so write down why the
-directory is excluded for whoever finds it next. Naming a file inside an ignored
-directory explicitly still checks it — the marker excludes the *walk*, not the
-files.
+<a id="check.gustignore" />A directory holding a **`.gustignore`** file is
+skipped whole, along with everything under it — by `gust check` and by [`gust
+format`](#format) alike. That is the escape hatch for sources that are not part
+of the tree's build: a corpus of deliberately invalid programs a test harness
+feeds to the compiler one at a time, say. The file's contents are free text, so
+write down why the directory is excluded for whoever finds it next. Naming a
+file inside an ignored directory explicitly still checks it — the marker
+excludes the *walk*, not the files.
 
 Use this for:
 
@@ -582,7 +581,7 @@ Off by default: a package's bodies are checked when that package is checked,
 and `gust build` checks everything it compiles, so re-checking them for each
 file that merely imports them is the bulk of the work on a heavily-importing
 file and reports nothing about the file you asked about. Reach for `--deep`
-when you want one command to vet a package *and* everything it pulls in.
+when you want one command to vet a package _and_ everything it pulls in.
 
 ---
 
@@ -602,7 +601,7 @@ skip any directory holding a [`.gustignore`](#check.gustignore).
 **`flag --check`**
 
 CI mode — don't rewrite anything. Instead, print the paths of files that
-*would* change and exit `1`. Exits `0` if every file is already formatted.
+_would_ change and exit `1`. Exits `0` if every file is already formatted.
 
 ```bash
 gust format --check .
@@ -885,8 +884,8 @@ Drop a dependency from `gust.toml`, delete its `.gust/deps/<name>` tree, and
 rewrite `gust.lock` from the remaining entries.
 
 <Tip>
-See [Packages & dependencies](/tooling/packages) for the `[dependencies]`
-grammar, `gust.lock`, the shared package cache, and `GITHUB_TOKEN`.
+  See [Packages & dependencies](/tooling/packages) for the `[dependencies]`
+  grammar, `gust.lock`, the shared package cache, and `GITHUB_TOKEN`.
 </Tip>
 
 ## `clean`
@@ -1105,23 +1104,6 @@ Prints the compiler version, e.g. `Gust 0.1.0`.
 
 ---
 
-## `repl`
-
-`gust repl` drops you into an interactive REPL (a bare `gust` prints the
-top-level help instead):
-
-```bash
-$ gust repl
-gust> x := 10
-gust> print(x * x)
-100
-```
-
-Type `help` for commands and `exit` (or `quit`) to leave. Full detail on the
-[REPL page](/tooling/repl).
-
----
-
 ## `rules-doc`
 
 ```
@@ -1148,11 +1130,11 @@ $ gust rules-doc warnings > docs/rules/warnings.mdx
 
 ## Exit codes
 
-| Code | Meaning |
-|---|---|
-| `0`   | Success. |
-| `1`   | A compile, analyzer, codegen, link, or test failure. |
-| `2`   | A usage error — bad flags, no entry file resolvable, a missing path, a non-`.g` argument, an unsupported target, or building/running a `library` project. |
+| Code | Meaning                                                                                                                                                   |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | Success.                                                                                                                                                  |
+| `1`  | A compile, analyzer, codegen, link, or test failure.                                                                                                      |
+| `2`  | A usage error — bad flags, no entry file resolvable, a missing path, a non-`.g` argument, an unsupported target, or building/running a `library` project. |
 
 A `gust run` invocation forwards the **run program's own exit code**, so any
 value the program returns (or the signal that killed it) propagates through.
@@ -1177,8 +1159,8 @@ links against it.
 
 **Project root** — `<project>/.gust/cache/`, next to the `.gust/deps` a
 project's dependencies already live in. Holds a program's merged packages
-translation unit, `gust test --target` device firmware images, and linked
-test binaries. These are all keyed by content that is already unique to one
+translation unit, the lowered C of its individual package units,
+`gust test --target` device firmware images, and linked test binaries. These are all keyed by content that is already unique to one
 project's source tree, so despite being "cacheable" they were never actually
 shared — keeping them local means [`gust clean`](#clean) in one project can
 never delete another project's cache.
@@ -1194,7 +1176,25 @@ stdlib `.c` file, flipping `--release`/`--debug`, adding a `--cflag`,
 switching `--target` or `--cc` — misses and recompiles only what it should.
 You almost never need to clear either cache manually.
 
-**Manual clear** — when you *do* need a clean slate — bisecting a build bug,
+**Pruning** — because a key is content-derived, a new artifact never
+overwrites the one it supersedes: it lands beside it. Every build therefore
+leaves its predecessors behind, and over the life of a checkout those add up
+to far more disk than the artifacts anything still uses. Each cache is held to
+a size budget, and a build that finds one over budget evicts its least
+recently used artifacts until it fits again — along with the scratch files any
+killed build left behind. An eviction only ever costs the work of producing
+that artifact again, so the budgets are set to hold several generations of
+their own artifact: a few gigabytes for the shared objects, and a few hundred
+megabytes to a couple of gigabytes for each of the project's caches.
+
+Two rules keep pruning out of your way. Nothing used in the last day is
+evicted, whatever the budget says, so a build running in another terminal
+never has an artifact deleted out from under it and a cache can sit over
+budget for a day after a burst of work. And the directory walk is good for a
+few minutes once done, so an edit-and-build loop pays for it once rather than
+on every build.
+
+**Manual clear** — when you _do_ need a clean slate — bisecting a build bug,
 confirming a reproducer — use [`gust clean`](#clean) for the project root, or
 `gust clean --global` for the shared one. Either removes the whole directory,
 which will simply be recreated on the next build.
@@ -1232,9 +1232,10 @@ rebuilds that file; editing a stdlib package rebuilds the tests that reach it
 and no others; changing nothing rebuilds nothing, and the suite costs only the
 time the tests themselves take to run.
 
-The binaries live in `testbin/` under the project's own cache directory and
-are held to a fixed size budget, oldest first. [`gust clean`](#clean) (no
-`--global`) clears them along with the rest of the project cache.
+The binaries live in `testbin/` under the project's own cache directory, with
+their own slice of the size budget described under
+[Pruning](#build-cache). [`gust clean`](#clean) (no `--global`) clears them
+along with the rest of the project cache.
 
 ## Cross-compilation
 
