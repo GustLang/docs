@@ -76,6 +76,19 @@ combined := [1, 2] + [3, 4]
 print(combined.length) # 4
 ```
 
+Both operands must have the same element type, with one exception: the empty
+literal `[]` names no element type of its own, so it takes the other operand's.
+That makes `[] + xs` a copy of `xs`, which is useful as the seed of an
+accumulator built from a parameter:
+
+```gust
+def with_default(names: list[string]) -> list[string]
+    out: list[string] = [] + names
+    out.append("anonymous")
+    return out
+end
+```
+
 ### `list[T]` methods
 
 The full `list[T]` API — `append`, `insert`, `pop`, `pop_at`, `extend`,
