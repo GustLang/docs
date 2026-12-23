@@ -87,7 +87,8 @@ end
 use http.client
 
 def main() -> none
-    r := client.post("https://httpbin.org/post", json: {"name": "widget", "qty": 3})
+    payload: dict[string, Any] = {"name": "widget", "qty": 3}
+    r := client.post("https://httpbin.org/post", json: payload)
     if r.ok() and r.is_json()
         data := r.json() as dict[string, Any]
         print(data["url"] as string)
@@ -151,7 +152,7 @@ end
 ## Throw-and-catch a custom error
 
 ```gust
-def ParseError implements Error
+struct ParseError implements Error
     message: string
     line: integer
 end

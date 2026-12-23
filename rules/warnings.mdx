@@ -140,7 +140,7 @@ Gust convention: error types end with the `Error` suffix (e.g. `ParseError`). Re
 **Example:**
 
 ```gust
-def BadInput implements Error
+struct BadInput implements Error
     message: string
 end  # name should end with 'Error'
 ```
@@ -201,7 +201,7 @@ A struct field is named like a built-in (e.g. `print`, `range`). It is only reac
 **Example:**
 
 ```gust
-def Box
+struct Box
     print: integer  # shadows the built-in 'print'
 end
 ```
@@ -291,6 +291,8 @@ Unused method argument.
 
 A method parameter is never referenced in the body. Remove it, or rename it to a leading-underscore name to mark it intentional.
 
+A method that does not own its signature is never reported: a dunder, a method implementing an interface, and an override of a method an ancestor class declares all have to accept every parameter the caller passes.
+
 **Example:**
 
 ```gust
@@ -362,7 +364,7 @@ Only `private` fields are checked: a public field is part of the struct's API an
 **Example:**
 
 ```gust
-def Account
+struct Account
     balance: integer
     private seed: integer  # set once, never read
 end
@@ -626,7 +628,7 @@ v := m.get(key, none)  # the 'none' default is redundant
 
 Unnecessary cast.
 
-The cast does nothing, so it can be removed. Two cases are reported: a self-cast `x as T` where the value already has type `T` (covering `integer`, `float`, `bool` and `string`, including values narrowed by an `is` test); and an `x as Any` whose result is stored into an explicit `Any` slot — the value of an assignment or an annotated `: Any` declaration — since the slot boxes the value on its own.
+The cast does nothing, so it can be removed. Two cases are reported: a self-cast `x as T` where the value already has type `T` — `integer`, `float`, `bool`, `string`, or any declared struct, class, enum or interface, including a value narrowed to `T` by an `is` test; and an `x as Any` whose result is stored into an explicit `Any` slot — the value of an assignment or an annotated `: Any` declaration — since the slot boxes the value on its own.
 
 **Example:**
 
@@ -1081,7 +1083,7 @@ A `@raw` struct is exempt from field ownership: the compiler synthesizes no reta
 
 ```gust
 @raw
-def Box
+struct Box
     data: string  # never released — @raw suppresses the field's drop
 end
 ```

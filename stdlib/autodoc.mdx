@@ -46,7 +46,7 @@ The `*_names`/`*_descs` pairs are parallel `name: description` lists; the
 remaining fields hold free-prose sections (empty when the section is absent).
 
 ```gust
-def DocSections
+struct DocSections
 
     body: string
     arg_names: list[string]
@@ -374,14 +374,14 @@ code-highlighted.
 def struct_sig(e: inspect.DocEntry) -> string
 ```
 
-Render a struct's declaration as Gust source: the `def Name` header with
-its `implements` clause, each field on its own indented line, closed by `end`
-— the shape it reads as in a `.g` file, so the rendered page can be
-code-highlighted.
+Render a struct or class declaration as Gust source: the `struct Name`
+or `class Name` header with its `implements` clause, each field on its own
+indented line, closed by `end` — the shape it reads as in a `.g` file, so
+the rendered page can be code-highlighted.
 
 **Parameters**
 
-- `e: inspect.DocEntry` — The struct `DocEntry` to render.
+- `e: inspect.DocEntry` — The struct or class `DocEntry` to render.
 
 ---
 

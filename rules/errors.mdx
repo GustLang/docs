@@ -106,7 +106,7 @@ A field's default expression does not match the field's declared type, e.g. `ret
 **Example:**
 
 ```gust
-def Config
+struct Config
     retries: integer = "x"  # default does not match integer
 end
 ```
@@ -122,7 +122,7 @@ A struct was constructed without one of its required fields. Either supply the f
 **Example:**
 
 ```gust
-def Point
+struct Point
     x: integer
     y: integer
 end
@@ -170,7 +170,7 @@ A `value.member` access names something the value's struct type does not provide
 **Example:**
 
 ```gust
-def Point
+struct Point
     x: integer
 end
 
@@ -241,7 +241,7 @@ Type cannot be iterated.
 **Example:**
 
 ```gust
-def Point
+struct Point
     x: integer
 end
 
@@ -261,7 +261,7 @@ Arithmetic (`+`, `-`, `*`, `/`), ordering (`<`, `<=`, `>`, `>=`) and membership 
 **Example:**
 
 ```gust
-def Point
+struct Point
     x: integer
 end
 
@@ -329,7 +329,7 @@ Any other option, or an option applied to a field whose type it does not cover, 
 **Example:**
 
 ```gust
-def U
+struct U
     age: integer    #gust:tag json:"age,omit_empty"  # use omit_zero for integers
 end
 ```
@@ -369,6 +369,20 @@ def Box.bump(delta: integer) -> fn()[integer]
         return delta
     end
 end
+```
+
+### G0122 — int-out-of-range
+
+**Severity:** error · **Autofix:** no · **Help:** no
+
+Literal integer out of range.
+
+The value on the right-hand side of a typed declaration or assignment for a variable/constant that is a sized integer type does not fit into the type.
+
+**Example:**
+
+```gust
+people: i8 = 9,000,000,000  # max number for i8 is 127
 ```
 
 ## Names
@@ -531,7 +545,7 @@ interface Shape
     def area() -> integer
 end
 
-def Dot implements Shape  # missing area()
+struct Dot implements Shape  # missing area()
 end
 ```
 
@@ -546,7 +560,7 @@ An operator (`==`, `<`, `in`, `obj[k]`, `for x in obj`, `obj.length`, ...) was a
 **Example:**
 
 ```gust
-def Money
+struct Money
     cents: integer
 end
 
@@ -570,7 +584,7 @@ Conversion dunders are zero-argument methods that return the target type (e.g. `
 **Example:**
 
 ```gust
-def Money
+struct Money
     cents: integer
 end
 
@@ -588,7 +602,7 @@ The expression after `with` must be a value whose type defines `__enter`, run wh
 **Example:**
 
 ```gust
-def Guard
+struct Guard
     def __enter() -> none
     def __exit(err: CaughtError | none) -> bool
         return false
@@ -631,7 +645,7 @@ Test files (`test_*.g` / `*_test.g`) are exempt, so tests can exercise a package
 **Example:**
 
 ```gust
-def Box
+struct Box
     _value: integer
 end
 
@@ -664,12 +678,32 @@ A field declared `readonly` is set once at construction and afterwards may only 
 **Example:**
 
 ```gust
-def Config
+struct Config
     readonly path: string
 end
 
 c := Config(path: "/etc/app")
 c.path = "/tmp"  # cannot assign to readonly field
+```
+
+### G0505 — value-field-rebind
+
+**Severity:** error · **Autofix:** no · **Help:** no
+
+Field rebind through a value-struct copy changes only that copy, and this rule reports it when the copy is never used afterward.
+
+A value struct is copied into a parameter unless the parameter is declared `inout`, and copied again whenever it is bound to a new name: `b := a`, `b := xs[0]`, `b := outer.inner`, `b := value as Pt`, and a `case Variant(p)` payload binding all produce a copy. Assign to the original place directly, write the copy back to it, or read the copy after the assignment. For a parameter, declare it `inout` and pass the argument as `inout value` when the caller should observe the mutation. Writes through class structs and `ref[T]` cells reach shared storage.
+
+**Example:**
+
+```gust
+def discard(s: Settings) -> none
+    s.enabled = true  # the updated copy is never used
+end
+
+xs: list[Settings] = [Settings()]
+b := xs[0]
+b.enabled = true     # updates a copy of xs[0]; write xs[0].enabled instead
 ```
 
 ## Definitions
@@ -703,7 +737,7 @@ A struct that `implements Error` must declare a `message: string` field as its f
 **Example:**
 
 ```gust
-def BadThing implements Error
+struct BadThing implements Error
     code: integer  # first field must be message: string
 end
 ```
@@ -719,7 +753,7 @@ A struct field and method share the same name, which would make member access am
 **Example:**
 
 ```gust
-def Box
+struct Box
     size: integer
 end
 
@@ -816,12 +850,12 @@ end
 
 Invalid extends clause.
 
-The parent named in `def Sub extends Parent` must be a non-generic struct. Enums, interfaces, error types, ADTs, generic templates, and `@raw` structs cannot take part in a subclass hierarchy.
+Both sides of an `extends` clause must be declared `class`: a `struct` is a value type, so it can neither extend nor be extended. The parent must also be a known, non-generic declaration — enums, interfaces, error types, ADTs, and generic templates cannot take part in a hierarchy. `@raw` is rejected on a `class` and on either side of an `extends` clause, because it waives the automatic ownership a class object's refcount depends on.
 
 **Example:**
 
 ```gust
-def Sub extends Missing  # 'Missing' is not a struct
+class Sub extends Missing  # 'Missing' is not a class
 end
 ```
 
@@ -836,10 +870,10 @@ A struct's `extends` chain reaches back to itself. Inheritance must form a tree.
 **Example:**
 
 ```gust
-def A extends B
+class A extends B
 end
 
-def B extends A  # A -> B -> A
+class B extends A  # A -> B -> A
 end
 ```
 
@@ -854,11 +888,11 @@ A subclass re-declares a field that it already inherits from an ancestor. Fields
 **Example:**
 
 ```gust
-def Parent
+class Parent
     name: string
 end
 
-def Sub extends Parent
+class Sub extends Parent
     name: string  # already inherited from Parent
 end
 ```
@@ -874,13 +908,13 @@ A subclass method overrides an inherited method but declares different parameter
 **Example:**
 
 ```gust
-def Parent
+class Parent
 end
 
 def Parent.speak(volume: integer) -> none
 end
 
-def Sub extends Parent
+class Sub extends Parent
 end
 
 def Sub.speak(volume: string) -> none  # parameter type differs
@@ -930,7 +964,7 @@ A method named `__name` is a language protocol hook, and the language only recog
 **Example:**
 
 ```gust
-def Test
+struct Test
     val: integer = 0
 end
 

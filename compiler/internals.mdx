@@ -11,7 +11,7 @@ This page is for people who want to hack on the compiler, write a new stdlib pac
 source.g  →  Lexer  →  Parser  →  Analyzer  →  CodeGen  →  C source  →  GCC  →  binary
 ```
 
-The compiler is **self-hosted** — written in Gust and able to build itself. Everything except the final `gcc` is Gust code under `gustc/`. (An original Python implementation still lives in `python_compiler/`, but it is a frozen emergency bootstrap seed only — never used for day-to-day work. The normal way to rebuild `gustc` is with an existing `gustc` binary.) The runtime that your binary links against is C — see `runtime/`.
+The compiler is **self-hosted** — written in Gust and able to build itself. Everything except the final `gcc` is Gust: the CLI and the language server under `gustc/`, and every compilation phase under `stdlib/gust/`, which `gustc` imports as ordinary packages. The normal way to rebuild `gustc` is with an existing `gustc` binary. The runtime that your binary links against is C — see `runtime/`.
 
 ## Source layout
 
@@ -23,15 +23,7 @@ stdlib/ast/                         # Compiler front-end, shipped as a stdlib pa
 ├── parser.g           # Recursive descent parser
 └── parse.g            # `ast.parse(source)` → Program (also usable by tooling)
 
-gustc/                              # Self-hosted compiler (Gust source)
-├── gustc.g            # Entry point: assembles the `cli.app` command group
-├── commands/          # One file per subcommand (build, run, test, check,
-│                      #   format, emit, explain, add/install/update/remove,
-│                      #   repl, lsp, flash, …); commands/core/ holds the
-│                      #   shared compile pipeline (pipeline.g)
-├── driver/            # config.g (gust.toml loader, via the `toml` pkg),
-│                      #   derive.g (`@derive` comptime macros), decorators.g,
-│                      #   test_main.g (test-entry synthesis)
+stdlib/gust/                        # The compilation phases, as stdlib packages
 ├── analyzer/          # Semantic analysis: analyzer.g, register.g, imports.g,
 │                      #   inference.g, inheritance.g, mangle.g, diagnostics.g,
 │                      #   rule_dispatch.g (runs the lint/style rule registry)
@@ -40,29 +32,45 @@ gustc/                              # Self-hosted compiler (Gust source)
 ├── codegen/           # AST → C
 │   ├── decl.g, stmt.g, expr.g  # Declaration / statement / expression emit
 │   ├── decl_generics.g, decl_tuples.g  # Monomorphization + tuple typedefs
-│   ├── classes.g      # Subclassing: class tables, vtable dispatch, super
+│   ├── classes.g      # Classes: class tables, vtable dispatch, super
 │   ├── stmt_async.g   # `def!` / `for!` / `while!` / `spawn` lowering
 │   ├── expr_fstring.g, expr_comp.g  # F-strings + list/dict comprehensions
 │   ├── infer.g, scope.g
 │   ├── tags.g         # Type-tag reader (the string type representation)
 │   └── inspect.g      # Compile-time `inspect` package lowering
+├── gir/               # The Gust IR: ir.g, builder.g, lower.g, verify.g,
+│                      #   dump.g (what `gust emit --ir gir` prints)
+├── driver/            # cfg.g (conditional compilation), derive.g (`@derive`
+│                      #   comptime macros), decorators.g, reachability.g,
+│                      #   test_main.g (test-entry synthesis)
 ├── backend/           # toolchain.g (CC discovery, link spec, target triples
-│                      #   incl. wasm), pico.g (RP2350 `.uf2`), esp.g (ESP32
+│                      #   incl. wasm), pico.g (RP-series `.uf2`), esp.g (ESP32
 │                      #   firmware via ESP-IDF), cache.g (object cache)
+├── targets/           # The target descriptor tree: schema.g, registry.g,
+│                      #   validate.g, svd.g, board_pkg.g, device_pkg.g
+├── abi/               # symbol.g (symbol mangling) + runtime_manifest.g
+├── layout/            # Struct and class field layout
+├── config/            # gust.toml loader: config.g, manifest_schema.g,
+│                      #   project.g, build.g, dependencies.g
 ├── diagnostics/       # Diagnostic rendering: render.g, sink.g, suggest.g,
-│                      #   types.g (Rust-style source-line + caret output)
+│                      #   types.g (source-line + caret output)
 ├── pkg/               # fetch.g (GitHub dependency resolver, gust.lock) +
 │                      #   loader.g
 ├── formatter/         # `gust format` (core.g, wrap.g, blanks.g, spacing.g,
 │                      #   import_sort.g)
-├── lsp/               # Language server (server.g + one handler per feature)
-├── repl/              # Interactive REPL (repl.g, eval.g, input.g, state.g,
-│                      #   render.g)
-├── gust_cli/          # CLI helpers (init.g, completion.g, explain.g, …)
 └── support/           # builtins.g (single source of truth for built-in
                        #   methods), type_tags.g, context.g, paths.g
-```
 
+gustc/                              # The CLI and the language server
+├── gustc.g            # Entry point: assembles the `cli.app` command group
+├── commands/          # One file per subcommand (build, run, test, check,
+│                      #   format, emit, explain, add/install/update/remove,
+│                      #   targets, flash, lsp, …); commands/core/ holds the
+│                      #   shared compile pipeline (pipeline.g)
+├── lsp/               # Language server (server.g + one handler per feature)
+└── gust_cli/          # CLI helpers (init.g, completion.g, explain.g,
+                       #   discovery.g, unsafe_audit.g)
+```
 The front-end (lexer, parser, AST) lives in the `stdlib/ast/` package rather
 than inside `gustc/`, so `gustc` imports it like any other package (`use
 Program, Lexer, Parser from ast`) and your own tooling can too —
@@ -106,11 +114,11 @@ Expression precedence (low to high):
 
 ## Analyzer
 
-Type-checks the AST and resolves names. Walks every declaration top-down and every expression bottom-up. Inference (`gustc/analyzer/inference.g`) decides the type of `x := <expr>` from `<expr>`'s type.
+Type-checks the AST and resolves names. Walks every declaration top-down and every expression bottom-up. Inference (`stdlib/gust/analyzer/inference.g`) decides the type of `x := <expr>` from `<expr>`'s type.
 
-AST dispatch uses the **visitor pattern**, not type-tag conditional chains: every node has an `accept` method, and `CodeGen` and `Analyzer` implement the matching `visit_*` handlers. Lint/style checks live in a **rule registry** (`gustc/rules/`, one subdirectory per category) run by `gustc/analyzer/rule_dispatch.g`, rather than being scattered through the analyzer.
+AST dispatch uses the **visitor pattern**, not type-tag conditional chains: every node has an `accept` method, and `CodeGen` and `Analyzer` implement the matching `visit_*` handlers. Lint/style checks live in a **rule registry** (`stdlib/gust/rules/`, one subdirectory per category) run by `stdlib/gust/analyzer/rule_dispatch.g`, rather than being scattered through the analyzer.
 
-Each rule is a `Rule` object registered in `gustc/rules/registry.g:all_rules()`; `rule_dispatch.g` builds a per-node-kind index over them and fires only the rules that registered for the node's kind. Diagnostics carry a coded prefix — `G####` for analyzer errors, `W####` for warnings, `F###` for formatter fixes — banded by category. The full catalogue (every code, its name, severity, and whether an autofix exists) is the spec at [`gustc/rules/RULES.md`](https://github.com/GustLang/gust/blob/main/gustc/rules/RULES.md). Many lint rules also emit an autofix that `gust check --fix` and `gust format` apply in place.
+Each rule is a `Rule` object registered in `stdlib/gust/rules/registry.g:all_rules()`; `rule_dispatch.g` builds a per-node-kind index over them and fires only the rules that registered for the node's kind. Diagnostics carry a coded prefix — `G####` for analyzer errors, `W####` for warnings, `F###` for formatter fixes — banded by category. The full catalogue (every code, its name, severity, and whether an autofix exists) is the spec at [`stdlib/gust/rules/RULES.md`](https://github.com/GustLang/gust/blob/main/stdlib/gust/rules/RULES.md). Many lint rules also emit an autofix that `gust check --fix` and `gust format` apply in place.
 
 Things the analyzer enforces:
 
@@ -123,7 +131,7 @@ Things the analyzer enforces:
 
 ## Code generator
 
-`gustc/codegen/` (entry point `codegen_program`) emits C in a fixed dependency order:
+`stdlib/gust/codegen/` (entry point `codegen_program`) emits C in a fixed dependency order:
 
 1. `#include "g_runtime.h"` + `<inttypes.h>` + the `<sys/resource.h>` stack-limit guard
 2. Inline C from top-level `foreign """..."""` blocks (verbatim)
@@ -144,25 +152,25 @@ Things the analyzer enforces:
 
 Type mapping:
 
-| Gust        | C           |
-|-------------|-------------|
-| `string`    | `GStr*`     |
-| `integer`   | `int64_t`   |
-| `float`     | `double`    |
-| `bool`      | `bool`      |
-| `none`      | `void*` (NULL) |
-| `Any`       | `GValue`    |
-| `bytes`     | `GBytes*`   |
-| `list[T]`   | `GSlice*`   |
-| `dict[K,V]` | `GDict*`    |
-| Union types | `GValue`    |
-| Tuple `(T, U)` | `_Tuple_T_U` struct |
-| `ref[T]`    | `GBox*` (heap cell) |
-| Structs     | C typedef struct |
-| Interfaces  | vtable struct with function pointers |
-| `Function(...)` values / lambdas | `GClosure*` |
+| Gust                             | C                                    |
+| -------------------------------- | ------------------------------------ |
+| `string`                         | `GStr*`                              |
+| `integer`                        | `int64_t`                            |
+| `float`                          | `double`                             |
+| `bool`                           | `bool`                               |
+| `none`                           | `void*` (NULL)                       |
+| `Any`                            | `GValue`                             |
+| `bytes`                          | `GBytes*`                            |
+| `list[T]`                        | `GSlice*`                            |
+| `dict[K,V]`                      | `GDict*`                             |
+| Union types                      | `GValue`                             |
+| Tuple `(T, U)`                   | `_Tuple_T_U` struct                  |
+| `ref[T]`                         | payload pointer into a refcell       |
+| Structs                          | C typedef struct                     |
+| Interfaces                       | vtable struct with function pointers |
+| `Function(...)` values / lambdas | `GClosure*`                          |
 
-Internally, types are represented as **strings** ("type tags"), not an ADT — e.g. `[]integer`, `dict[K,V]`, `union(A|B)`, `(integer,string)`, `ref[T]`, `fn(p1;p2)->R`. `gustc/codegen/tags.g` holds the canonical readers (`infer_c_from_tag`, `mangle_tuple_tag`). Generics are **monomorphized** at codegen time: a worklist over discovered construction/call shapes emits one specialized copy per concrete instantiation, with mangled names like `Box__integer`.
+Internally, types are represented as **strings** ("type tags"), not an ADT — e.g. `[]integer`, `dict[K,V]`, `union(A|B)`, `(integer,string)`, `ref[T]`, `fn(p1;p2)->R`. `stdlib/gust/codegen/tags.g` holds the canonical readers (`infer_c_from_tag`, `mangle_tuple_tag`). Generics are **monomorphized** at codegen time: a worklist over discovered construction/call shapes emits one specialized copy per concrete instantiation, with mangled names like `Box__integer`.
 
 ### Tail-call optimization
 
@@ -192,20 +200,26 @@ For each interface, a vtable struct with function pointers. For each struct impl
 
 ### Closures and lambdas
 
-First-class function values (`Function(...)` types) and block lambdas (`def(x) -> R … end`) compile to `GClosure*` — a heap struct holding a function pointer plus a captured environment. Captures are by value by default; a local that a lambda reassigns is lifted into a `GBox` cell so the mutation is visible on both sides. Decorators (`@name`) are lowered as ordinary functions that receive and return a closure.
+First-class function values (`Function(...)` types) and block lambdas (`def(x) -> R … end`) compile to `GClosure*` — a heap struct holding a function pointer plus a captured environment. Captures are by value by default; a local that a lambda reassigns is lifted into a `GBox_<T>` cell so the mutation is visible on both sides. Decorators (`@name`) are lowered as ordinary functions that receive and return a closure.
+
+### Intermediate representation (GIR)
+
+The code generator is being moved onto a typed mid-level IR, **GIR** (`gustc/gir/`), that sits between the analyzed AST and the backend. Codegen lowers one function at a time into GIR nodes, and a printer then renders them — the C printer today, an LLVM printer later. GIR reuses the same string type tags, so it adds no second type system.
+
+The migration is incremental. A function whose body has not yet been converted is carried as a single `RawC` node holding its verbatim C, so every function flows through GIR from the start while conversion proceeds construct family by construct family. Run `gust emit --ir gir <file>` to dump the IR for a program; the header counts how many functions remain on `RawC`.
 
 ### Diagnostics
 
-User-facing errors and warnings are rendered by `gustc/diagnostics/` (not the raw C compiler). `render.g` formats a `Diagnostic` into a Rust-style block: a `severity[CODE]: title` header, a `--> file:line:col` locator, the offending source line with a caret underline, optional notes/help, and a `For more information, run gust explain <CODE>` footer. `suggest.g` powers "did you mean?" name suggestions. Colors are suppressed when output isn't a TTY (and over LSP).
+User-facing errors and warnings are rendered by `stdlib/gust/diagnostics/` (not the raw C compiler). `render.g` formats a `Diagnostic` into a Rust-style block: a `severity[CODE]: title` header, a `--> file:line:col` locator, the offending source line with a caret underline, optional notes/help, and a `For more information, run gust explain <CODE>` footer. `suggest.g` powers "did you mean?" name suggestions. Colors are suppressed when output isn't a TTY (and over LSP).
 
 ## Targets
 
-Beyond the native host, `gustc` cross-compiles and emits for other backends, all routed through `gustc/backend/toolchain.g`:
+Beyond the native host, `gustc` cross-compiles and emits for other backends, all routed through `stdlib/gust/backend/toolchain.g`:
 
 - **Cross targets** — `--target <arch>-<os>-<abi>` (e.g. `x86_64-linux-musl`, `aarch64-macos-none`) build through `zig cc`'s bundled sysroots. `--static` links a static binary.
 - **wasm** — `--target wasm` compiles through Emscripten (`emcc`), emitting a `.js` loader + `.wasm` (plus a servable `index.html`). `gust run --target wasm` builds the bundle and serves it on a local dev server. The browser-only packages (`web.dom`, `web.document`, etc.) require this target; packages with no browser story are rejected up front.
-- **Pico (RP2350)** — `--target` for a Pico board (`rp2350`, `pico2`, `rp2040`, `pico`, …) emits a bare-metal `.uf2` via `gustc/backend/pico.g` and the C SDK; `gust build --flash` pushes it to a connected board.
-- **ESP32** — `--target` for an ESP32 chip (`esp32`, `esp32s3`, `esp32c3`, `esp32c6`, …) builds firmware (a `.bin`) through ESP-IDF (`idf.py`) via `gustc/backend/esp.g`; a sourced ESP-IDF environment is required, and `gust build --flash` flashes a connected board.
+- **Pico (RP2350)** — `--target` for a Pico board (`rp2350`, `pico2`, `rp2040`, `pico`, …) emits a bare-metal `.uf2` via `stdlib/gust/backend/pico.g` and the C SDK; `gust build --flash` pushes it to a connected board.
+- **ESP32** — `--target` for an ESP32 chip (`esp32`, `esp32s3`, `esp32c3`, `esp32c6`, …) builds firmware (a `.bin`) through ESP-IDF (`idf.py`) via `stdlib/gust/backend/esp.g`; a sourced ESP-IDF environment is required, and `gust build --flash` flashes a connected board.
 
 ## Runtime
 
@@ -215,7 +229,8 @@ The C runtime (`runtime/`) provides:
 - **`GDict`** — `dict[K, V]` backing type. FNV-1a hash, open addressing.
 - **`GValue`** — tagged union for `Any` / union types.
 - **`GBytes`** — `bytes` backing type.
-- **`GBox`** — heap cell for `ref[T]` and mutable closure captures (refcounted).
+- **`GBox_<T>`** — heap cell for a mutable closure capture (refcounted).
+- **A refcell** — the backing of `ref[T]`: an object header followed by the `T` stored inline. A `ref[T]` value *is* the payload pointer; `g_refcell_new` / `g_refcell_inc` / `g_refcell_dec` rewind to the header to manage the count.
 - **`GClosure`** — function pointer + captured environment for `Function(...)` values and lambdas.
 - **`GFuture`** — pthread wrapper for `def!`-style async calls; `g_spawn.c` backs detached `spawn` / `while!` work.
 - **`g_str_*`** — string functions (concat, upper, lower, trim, split, ...).
@@ -250,5 +265,5 @@ When hacking on the compiler itself, rebuild `gustc` with the existing binary (`
 ## Reading further
 
 - Each top-level folder (`gustc/`, `runtime/`, `stdlib/`, …) has its own `README.md` with deeper detail.
-- `gustc/rules/RULES.md` is the spec for the lint/style rule registry.
+- `stdlib/gust/rules/RULES.md` is the spec for the lint/style rule registry.
 - `tests/` contains small programs exercising every feature; they're both the test suite and the worked examples.

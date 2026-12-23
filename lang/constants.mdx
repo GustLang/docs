@@ -32,14 +32,16 @@ Constants take no docstring. A `"""..."""` block after a constant declaration is
 
 Any type may be a constant. The kinds break into two groups that behave differently at compile time.
 
-**Scalars** — `integer`, `float`, `bool`, and `none` — are true compile-time values. They are inlined at every use site with no runtime cost:
+**Scalars** — `integer`, `float`, and `bool` — are true compile-time values. They are inlined at every use site with no runtime cost:
 
 ```gust
 RETRIES: constant[integer] = 3
 RATE:    constant[float]   = 0.05
 VERBOSE: constant[bool]    = false
-NOTHING: constant[none]    = none
 ```
+
+`none` is not a constant type: `constant[none]` has nothing to store, and
+declaring one does not compile.
 
 **Heap and aggregate values** — `string`, `bytes`, `list[T]`, `dict[K, V]`, structs, enum values, and `Any`-slot collections — are real values built once at program start:
 
@@ -48,13 +50,20 @@ GREETING: constant[string]                = "hello"
 MAGIC:    constant[bytes]                 = b"\x00\x01"
 NAMES:    constant[list[string]]          = ["alice", "bob"]
 LIMITS:   constant[dict[string, integer]] = {"soft": 10, "hard": 100}
-MIXED:    constant[list[Any]]             = [1, "two", true]
 ```
+
+<Warning>
+A **heterogeneous** literal does not work in a constant, even with an `Any`
+element type: `MIXED: constant[list[Any]] = [1, "two", true]` is `G0108`,
+because the literal is typed before the declared element type is applied. (The
+same literal *does* work as a local, `xs: list[Any] = [1, "two", true]`.) Build
+a mixed collection in a function instead.
+</Warning>
 
 A struct constant is a fully-formed value built from its constructor:
 
 ```gust
-def Point
+struct Point
     x: integer
     y: integer
 end
@@ -241,6 +250,9 @@ end
 `__TRACING__` is a literal `true` or `false`, so a branch on it is settled before the program runs and the unused side costs nothing. Use it to carry tracing-only code that disappears from an ordinary build:
 
 ```gust
+use trace
+
+
 def main() -> none
     if __TRACING__
         trace.set_hook(log_event)

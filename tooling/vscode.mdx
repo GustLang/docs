@@ -3,27 +3,27 @@ title: VS Code extension
 description: Install and use the Gust VS Code extension for the full editor experience
 ---
 
-The Gust VS Code extension gives you the full editor experience: syntax highlighting, a language server, a notebook-style REPL, and one-key run.
+The Gust VS Code extension gives you the full editor experience: syntax highlighting, a language server, and one-key run.
 
 ## Install
 
 <Tabs>
   <Tab title="From the marketplace">
 
-  Open the Extensions view (`Ctrl+Shift+X`), search for **Gust**, and click Install.
+Open the Extensions view (`Ctrl+Shift+X`), search for **Gust**, and click Install.
 
   </Tab>
   <Tab title="From source">
 
-  ```bash
-  cd gust-extension/
-  npm install
-  npm run package                     # esbuild bundle → out/extension.js (minified)
-  npx @vscode/vsce package            # wrap it into gust-<version>.vsix
-  code --install-extension gust-0.0.6.vsix
-  ```
+```bash
+cd gust-extension/
+npm install
+npm run package                     # esbuild bundle → out/extension.js (minified)
+npx @vscode/vsce package            # wrap it into gust-<version>.vsix
+code --install-extension gust-0.0.6.vsix
+```
 
-  `npm run package` bundles the extension with esbuild into `out/extension.js`; packaging into an installable `.vsix` is a separate `vsce package` step. Substitute the version from `package.json` (currently `0.0.6`) in the install command. Use `npm run watch` while hacking on the extension to rebuild on save.
+`npm run package` bundles the extension with esbuild into `out/extension.js`; packaging into an installable `.vsix` is a separate `vsce package` step. Substitute the version from `package.json` (currently `0.0.6`) in the install command. Use `npm run watch` while hacking on the extension to rebuild on save.
 
   </Tab>
 </Tabs>
@@ -77,24 +77,24 @@ The language configuration also provides:
 
 Typing a prefix in a `.g` file expands a full block with tab stops:
 
-| Prefix | Expands to |
-|--------|------------|
-| `def` | function definition |
-| `def!` | concurrent (parallel) function definition |
-| `defm` | method (`def Struct.method`) |
-| `defs` | associated function (`@static def Struct.new`) |
-| `struct` | struct definition |
-| `interface` | interface definition |
-| `enum` | enum definition |
-| `auto_enum` | auto-numbered enum definition |
-| `if` / `ifelse` / `elif` / `else` | conditional forms |
-| `match` / `case` | match statement and case clause |
-| `for` / `for!` | sequential and parallel for loops |
-| `while` / `while!` | sequential and background while loops |
-| `try` / `catch` | try block and catch clause |
-| `var` | walrus declaration (`name := value`) |
-| `const` | top-level constant declaration |
-| `error` | error type definition |
+| Prefix                            | Expands to                                     |
+| --------------------------------- | ---------------------------------------------- |
+| `def`                             | function definition                            |
+| `def!`                            | concurrent (parallel) function definition      |
+| `defm`                            | method (`def Struct.method`)                   |
+| `defs`                            | associated function (`@static def Struct.new`) |
+| `struct`                          | struct definition                              |
+| `interface`                       | interface definition                           |
+| `enum`                            | enum definition                                |
+| `auto_enum`                       | auto-numbered enum definition                  |
+| `if` / `ifelse` / `elif` / `else` | conditional forms                              |
+| `match` / `case`                  | match statement and case clause                |
+| `for` / `for!`                    | sequential and parallel for loops              |
+| `while` / `while!`                | sequential and background while loops          |
+| `try` / `catch`                   | try block and catch clause                     |
+| `var`                             | walrus declaration (`name := value`)           |
+| `const`                           | top-level constant declaration                 |
+| `error`                           | error type definition                          |
 
 ### New-file template
 
@@ -108,14 +108,10 @@ end
 
 The template is inserted only when the new file is empty, so it never overwrites pasted or generated content.
 
-### REPL (interactive window)
-
-**Gust: Open REPL** opens a notebook-style interactive window beside the editor. Each cell accepts Gust code, compiles and runs against a live session, and streams the result back into the cell output. Cells share state within a window and are numbered in execution order. Every REPL window gets its own session, and closing the window tears the session down. **Gust: Reset REPL Session** clears the active window's state without closing it.
-
 ## Settings
 
-| Setting | Default | What it does |
-|---------|---------|--------------|
+| Setting                | Default   | What it does                                                                                                                                                                                                                                                                                  |
+| ---------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gust.interpreterPath` | `"gustc"` | Path to the `gustc` binary — an absolute path or a name on your `PATH`. Powers the language server (`gustc lsp`) and the run commands. Changing it restarts the language server automatically. Scoped `machine-overridable`, so a machine or remote setting can override the workspace value. |
 
 ## Commands
@@ -123,8 +119,6 @@ The template is inserted only when the new file is empty, so it never overwrites
 The extension contributes these commands (Command Palette → "Gust:"):
 
 - **Gust: Run File in Terminal** — runs `gustc run` on the active `.g` file in a reused "Gust" integrated terminal, saving the file first if it is dirty. Also available from the editor title bar's run button, the editor context menu, and the explorer context menu.
-- **Gust: Open REPL** — opens the interactive window described above. Also available from the editor title bar on `.g` files.
-- **Gust: Reset REPL Session** — clears the active REPL session's state. Shown in the Command Palette only while a notebook editor is active.
 - **Gust: Restart Language Server** — stops and respawns `gustc lsp`.
 - **Gust: Select Interpreter** — pick the `gustc` binary through a file dialog; updates `gust.interpreterPath` and restarts the language server.
 
@@ -135,5 +129,3 @@ The extension contributes these commands (Command Palette → "Gust:"):
 3. Errors underline immediately; hover or click to read a full explanation, and take a quick fix when one is offered.
 4. Save → the formatter runs (with `editor.formatOnSave` on), leaving no trailing whitespace.
 5. Hit the run button in the title bar, or `Ctrl+\`` to open the terminal and run the file directly.
-
-That loop is fast enough that the REPL is not always the right tool — the editor plus terminal is often snappier for anything larger than a scratch expression.

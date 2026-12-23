@@ -25,7 +25,7 @@ end
 
 Each package needs its own `use` line. One package, one line.
 
-The import reaches **every** public declaration (functions, structs, constants, etc.) a package exports 
+The import reaches **every** public declaration (functions, structs, constants, etc.) a package exports
 all resolve through the `pkg.` prefix.
 
 ```gust
@@ -62,7 +62,7 @@ For a name you reference repeatedly, `use X from pkg` brings `X` into scope
 **unqualified**:
 
 ```gust
-use Path from os
+use Path from fs
 
 def main() -> none
     p := Path(path: "/etc/hosts")
@@ -128,7 +128,7 @@ def main() -> none
 end
 ```
 
-Add `as` to pick a different alias (`use cryptography.random as rng`), and 
+Add `as` to pick a different alias (`use cryptography.random as rng`), and
 the `from` form works against a subpackage too (`use int_in from cryptography.random`).
 
 Inside a package that imports its own subpackage (`use highlight.languages`
@@ -190,7 +190,6 @@ does not resolve: that file's declarations are already reachable through
 `src.utils`, so there is no shorter or longer form to choose between, only
 the one directory import.
 
-
 Two kinds of file are not package members. A test file (`test_*.g` /
 `*_test.g`) is a self-contained program the test runner compiles on its own, so
 it neither sees its neighbours nor is merged into the package they form. And a
@@ -201,6 +200,7 @@ member: `use helper` there imports `helper.g` alone.
 
 This example walks through what "a directory is the package" means for a
 package with more than one file, and where the import boundary actually sits
+
 - at the package's edge, not between its own files.
 
 ```
@@ -214,7 +214,7 @@ myproject/
 `geometry/shapes.g` declares `Circle` and `area`:
 
 ```gust
-def Circle
+struct Circle
     radius: float
 end
 
@@ -227,7 +227,7 @@ end
 `Circle` with no import of its own:
 
 ```gust
-def Sphere
+struct Sphere
     radius: float
 end
 
@@ -268,11 +268,11 @@ one qualifier.
 
 **What each file can reach without an import:**
 
-| File | Reaches bare, no import | Needs `use geometry` for |
-| --- | --- | --- |
-| `shapes.g` | `Circle`, `area`, and (as a sibling) `Sphere`, `sphere_volume` | Nothing - it's inside the package |
-| `volume.g` | `Sphere`, `sphere_volume`, and (as a sibling) `Circle`, `area` | Nothing - it's inside the package |
-| `main.g` | Nothing from `geometry` - the root is not a package member | Everything it uses from `geometry` |
+| File       | Reaches bare, no import                                        | Needs `use geometry` for           |
+| ---------- | -------------------------------------------------------------- | ---------------------------------- |
+| `shapes.g` | `Circle`, `area`, and (as a sibling) `Sphere`, `sphere_volume` | Nothing - it's inside the package  |
+| `volume.g` | `Sphere`, `sphere_volume`, and (as a sibling) `Circle`, `area` | Nothing - it's inside the package  |
+| `main.g`   | Nothing from `geometry` - the root is not a package member     | Everything it uses from `geometry` |
 
 Two things do **not** follow this merge:
 
@@ -282,7 +282,7 @@ Two things do **not** follow this merge:
   lives in the same directory.
 - A file directly in the project root (`main.g` here) is an entry point, not
   a package member. A second root file, `helper.g`, would need its own `use
-  helper` from `main.g` to be reached at all - root files never auto-merge
+helper` from `main.g` to be reached at all - root files never auto-merge
   with each other the way package files do.
 
 ## Re-exposing another package's names
@@ -372,6 +372,7 @@ for implementation details you want to refactor freely later.
 ## What ships without `use`
 
 The **prelude** is auto-imported into every program. You never `use prelude`
+
 - it is always there:
 
 - `print(value)`
@@ -417,7 +418,7 @@ each colliding declaration to a package-scoped name internally, so their
 generated code never clashes and a bare reference inside a package always
 reaches its own declaration.
 
-A bare reference that is *not* the file's own declaration binds to the package
+A bare reference that is _not_ the file's own declaration binds to the package
 the name was imported from. `use render from diagnostics` makes `render(...)`
 that package's `render`, whatever other packages in the build also export one -
 the import names the definition, so two public functions sharing a name never

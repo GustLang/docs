@@ -1,0 +1,132 @@
+---
+title: logging
+description: "Severity levels accepted by `logging.Logger`"
+---
+
+```gust
+use logging
+```
+
+Severity levels accepted by `logging.Logger`.
+
+The values are ordered from least to most severe, so a logger configured with
+one level writes messages at that level and above.
+
+**On this page:** [`Level`](#Level) · [`Logger`](#Logger)
+
+## `Level`
+
+<a id="Level" />
+```gust
+enum Level: integer
+```
+
+A message's severity.
+
+**Variants**
+
+- `debug = 10` — Diagnostic detail useful while developing.
+- `info = 20` — Normal progress and status information.
+- `warning = 30` — An unexpected condition that did not stop the operation.
+- `error = 40` — An operation failed but the process can continue.
+- `critical = 50` — A severe failure that may prevent continued operation.
+
+## `Logger`
+
+<a id="Logger" />
+A configured destination and minimum severity for log messages.
+
+```gust
+def Logger
+
+    name: string
+    level: Level
+    file_path: string
+
+end
+```
+
+**Fields**
+
+- `name: string` — Name included in each formatted line.
+- `level: Level` — Minimum severity to write. Messages below it are ignored.
+- `file_path: string` — Append destination, or empty to write to stdout.
+
+**Methods**
+
+<a id="Logger.log" />
+```gust
+def Logger.log(message_level: Level, message: string) -> none
+```
+
+Write `message` when its severity meets this logger's threshold.
+
+**Parameters**
+
+- `message_level` — Severity of the message.
+- `message` — Text to write as one log line.
+
+---
+
+<a id="Logger.debug" />
+```gust
+def Logger.debug(message: string) -> none
+```
+
+Write a debug message if debug logging is enabled.
+
+**Parameters**
+
+- `message` — Text to write.
+
+---
+
+<a id="Logger.info" />
+```gust
+def Logger.info(message: string) -> none
+```
+
+Write an informational message if the logger allows it.
+
+**Parameters**
+
+- `message` — Text to write.
+
+---
+
+<a id="Logger.warning" />
+```gust
+def Logger.warning(message: string) -> none
+```
+
+Write a warning message if the logger allows it.
+
+**Parameters**
+
+- `message` — Text to write.
+
+---
+
+<a id="Logger.error" />
+```gust
+def Logger.error(message: string) -> none
+```
+
+Write an error message if the logger allows it.
+
+**Parameters**
+
+- `message` — Text to write.
+
+---
+
+<a id="Logger.critical" />
+```gust
+def Logger.critical(message: string) -> none
+```
+
+Write a critical message if the logger allows it.
+
+**Parameters**
+
+- `message` — Text to write.

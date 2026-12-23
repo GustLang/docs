@@ -38,7 +38,7 @@ sig.return_annotation       # "string"
 inspect.params(greet)       # ["name", "loud"]
 inspect.kind(greet)         # SymbolKind.Function
 inspect.fields(SomeStruct)  # ["x", "y"]
-inspect.tags(SomeStruct)    # {"x": {"json": "x"}, "y": {}}
+inspect.tags(SomeStruct)    # {"x": {"json": ["x"]}, "y": {}}
 inspect.methods(SomeStruct) # ["render", "area"]
 inspect.variants(Color)     # ["red", "green", "blue"]
 inspect.line(greet)         # 12
@@ -371,12 +371,13 @@ The field types of a struct or error type, in declaration order
 
 <a id="inspect.tags" />
 ```gust
-def foreign tags(item: Any) -> dict[string, dict[string, string]]
+def foreign tags(item: Any) -> dict[string, dict[string, list[string]]]
 ```
 
 The `#gust:tag` pairs of a struct or error type's fields, keyed by field
 name and then by tag key, in declaration order. Every field has an entry;
-an untagged field maps to an empty dict. The same value as `item.__TAGS__`.
+an untagged field maps to an empty dict. Each value is a list of trimmed
+comma-separated parts. The same value as `item.__TAGS__`.
 
 **Parameters**
 

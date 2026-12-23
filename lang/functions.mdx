@@ -422,7 +422,7 @@ The C side supplies a function of the same name with the matching argument and r
 Attach a foreign implementation to a struct with `def foreign Struct.method(...)`. The C symbol `Struct_method(Struct* self, ...)` provides the body and can read the struct's fields directly:
 
 ```gust
-def Point
+struct Point
     x: integer
     y: integer
 end
@@ -435,17 +435,18 @@ Call it like any method — `p.magnitude()`.
 
 ## `def` everywhere
 
-`def` is a single keyword that introduces functions, methods, and struct types. Which one it declares depends on the shape that follows:
+`def` introduces functions and methods; a record type is introduced by `struct` or `class`. Which one `def` declares depends on whether the name carries a receiver:
 
 ```gust
 def greet(name: string) -> string ... end     # function
-def Server                                    # struct
+def Server.status() -> string ... end         # method on Server
+
+struct Server                                 # a record, not a `def`
     name: string
 end
-def Server.status() -> string ... end         # method on Server
 ```
 
-Reading Gust, `def` always means "I'm declaring a named thing." Context says which kind.
+Reading Gust, `def` always means "a callable." A dotted name binds it to a type.
 
 ## Decorators
 

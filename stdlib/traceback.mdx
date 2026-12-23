@@ -1,0 +1,101 @@
+---
+title: traceback
+description: "Traceback hook installation"
+---
+
+```gust
+use traceback
+```
+
+Traceback hook installation.
+
+Install a Gust callback invoked on an uncaught raise with the frames
+captured at the raise site, in place of the default stderr traceback.
+Useful for rendering a program-specific trace, forwarding to a crash
+reporter, or suppressing output entirely.
+
+Exactly one hook is active per process. Installing a second hook
+replaces the first. If the hook itself raises, the runtime falls back
+to the default traceback so the original error is still visible.
+
+`FRAME_STACK_MAX` is the compile-time cap on recorded shadow-stack
+frames; depths beyond it are counted but truncated from the trace.
+
+**On this page:** [`Frame`](#Frame) · [`set_traceback_hook`](#traceback.set_traceback_hook) · [`traceback_hook_set`](#traceback.traceback_hook_set) · [`current_frames`](#traceback.current_frames)
+
+## Constants
+
+| Name | Type | Value |
+|------|------|-------|
+| `FRAME_STACK_MAX` | `integer` | defined in C |
+
+## `Frame`
+
+<a id="Frame" />
+One recorded call-stack entry passed to a traceback hook.
+
+```gust
+def Frame
+
+    func: string
+    file: string
+    line: integer
+    col: integer
+    end_col: integer
+
+end
+```
+
+**Fields**
+
+- `func: string` — Name of the function the frame belongs to.
+- `file: string` — Path of the source file the function is defined in, or empty when the frame has no file information.
+- `line: integer` — Source line of the active statement within `func`.
+- `col: integer` — 1-based start column of the active statement, or 0 when no column information is available.
+- `end_col: integer` — 1-based one-past-end column on the same line, matching the width of the underlined statement, or 0 when unknown.
+
+## Functions
+
+<a id="traceback.set_traceback_hook" />
+```gust
+def foreign set_traceback_hook(func: Function(list[Frame])[none]) -> none
+```
+
+Install `func` as the uncaught-raise traceback handler.
+
+Replaces any previously installed hook. The handler receives the
+recorded frames in most-recent-last order, up to `FRAME_STACK_MAX`
+entries.
+
+**Parameters**
+
+- `func: Function(list[Frame])[none]` — Callback invoked after an uncaught raise's error header has been printed, with the frames captured at the raise.
+
+---
+
+<a id="traceback.traceback_hook_set" />
+```gust
+def foreign traceback_hook_set() -> bool
+```
+
+True when a traceback hook is currently installed.
+
+---
+
+<a id="traceback.current_frames" />
+```gust
+def foreign current_frames() -> list[Frame]
+```
+
+Snapshot the current call stack, outermost-first.
+
+Captures the thread's shadow call stack at the moment of the call,
+without raising, so logging and diagnostics can inspect the active
+frames exactly as the traceback hook would see them. The innermost
+frame (the caller's own) is the last entry; its `line`, `col`, and
+`end_col` point at the call site of `current_frames` itself.
+
+**Returns** `list[Frame]`
+
+A list of `Frame` values, outermost-first, truncated at
+`FRAME_STACK_MAX` entries.

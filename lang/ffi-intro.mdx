@@ -38,9 +38,9 @@ Every Gust type has one C representation that both the generated code and hand-w
 | `list[T]` | `GSlice *` | Opaque — accessors give data pointer, length, and element size. |
 | `dict[K, V]` | `GDict *` | Opaque — `g_dict_get`/`g_dict_set`/`g_dict_has`/`g_dict_len`. |
 | `Any` / union types | `GValue` | Tagged union, passed **by value**. |
-| `ref[T]` | a refcounted cell payload pointer (`GBox_*`) | Managed by `g_refcell_new`/`g_refcell_inc`/`g_refcell_dec`. |
-| Structs (value) | a C `typedef struct` with the same field order | Passed by pointer. |
-| Structs (class / `extends`) | a refcounted heap object with a `GClassInfo` vtable prefix | Upcast is a pointer cast. |
+| `ref[T]` | a refcounted cell's payload pointer | Managed by `g_refcell_new`/`g_refcell_inc`/`g_refcell_dec`. |
+| `struct` | a C `typedef struct` with the same field order | Passed by pointer. |
+| `class` | a refcounted heap object with a `GClassInfo` vtable prefix | Upcast is a pointer cast. |
 | Interfaces | a vtable struct of function pointers | Not normally touched from hand-written C. |
 | `Function(...)` / lambdas | `GClosure *` | `{ header; void *fn; void *env; }` — call as `((R(*)(void*,P...))clo->fn)(clo->env, args...)`. |
 
@@ -56,19 +56,20 @@ That gives you every `GStr`, `GBytes`, `GSlice`, `GDict`, `GValue`, `GClosure`, 
 
 ### Every heap value starts with a `GObjectHeader`
 
-`GStr`, `GBytes`, `GSlice`, `GDict`, `GClosure`, a `ref[T]` cell, and every class struct all begin with the same object header:
+`GStr`, `GBytes`, `GSlice`, `GDict`, `GClosure`, a `ref[T]` cell, and every `class` object all begin with the same object header:
 
 ```c
 typedef struct GObjectHeader {
-    atomic_int ref_count;
+    _Atomic int64_t refcount;
     GDestructor destructor;
-    /* ...flags for immortal strings, cyclic collection, etc. */
+    int32_t cycle_color;   /* reserved for a future cycle collector */
+    int32_t flags;         /* bit 0 (G_OBJ_IMMORTAL) marks a never-freed object */
 } GObjectHeader;
 ```
 
-A plain value struct (`def Name` with no `extends`) does **not** carry this header — it is a bare `typedef struct` passed by pointer. Only managed types do.
+A plain `struct` value type does **not** carry this header — it is a bare `typedef struct` passed by pointer. Only managed types do.
 
-The header is why there is one reference-counting rule for every runtime type: `g_inc_ref(ptr)` and `g_dec_ref(ptr)` work on anything with a header, picking up the right destructor from the header itself. Type-specific entry points (`g_str_inc_ref`, `g_slice_free`, …) exist as fast paths and for debugging, but the generic pair is always correct.
+The header is why there is one reference-counting rule for every runtime type: `g_inc_ref(ptr)` and `g_dec_ref(ptr)` work on anything with a header, picking up the right destructor from the header itself. One type-specific pair exists as a fast path — `g_str_inc_ref` / `g_str_dec_ref` — but the generic pair is always correct, and is the only option for every other type.
 
 ### `GValue` — the tagged union for `Any` and unions
 
@@ -87,11 +88,12 @@ typedef enum {
 typedef struct {
     GValueTag tag;
     union {
-        int64_t int_val;
-        double  float_val;
-        GStr   *str_val;
-        bool    bool_val;
-        void   *ptr_val;
+        int64_t  int_val;
+        double   float_val;
+        GStr    *str_val;
+        bool     bool_val;
+        void    *ptr_val;
+        uint64_t inline_val;
     };
     char *(*ptr_repr)(const void *, int mode);  /* G_VAL_PTR only */
     const char *ptr_type;                       /* G_VAL_PTR only, e.g. "[]string" */
@@ -103,10 +105,10 @@ A `GValue` is passed **by value**, not by pointer — it is small enough that th
 
 ### Struct and class representation
 
-A plain struct (no `extends`) compiles to an ordinary C struct in declaration order, passed and stored by pointer:
+A `struct` compiles to an ordinary C struct in declaration order, passed and stored by pointer:
 
 ```gust
-def Point
+struct Point
     x: float
     y: float
 end

@@ -162,7 +162,6 @@
               "tooling/project-config",
               "tooling/targets",
               "tooling/packages",
-              "tooling/repl",
               "tooling/tracing",
               "tooling/vscode"
             ]
@@ -214,7 +213,8 @@
               "stdlib/math",
               "stdlib/convert",
               "stdlib/time",
-              "stdlib/uuid"
+              "stdlib/uuid",
+              "stdlib/logging"
             ]
           },
           {
@@ -229,7 +229,6 @@
               "stdlib/serial",
               "stdlib/ioctl",
               "stdlib/mmap",
-              "stdlib/cec",
               "stdlib/exitcode",
               "stdlib/signal",
               "stdlib/sync",
@@ -400,9 +399,11 @@
             ]
           },
           {
-            "group": "Testing",
+            "group": "Testing & diagnostics",
             "pages": [
-              "stdlib/testing"
+              "stdlib/testing",
+              "stdlib/trace",
+              "stdlib/traceback"
             ]
           }
         ]

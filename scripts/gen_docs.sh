@@ -73,9 +73,10 @@ fi
 # every page they produce carries the targets it is really available on.
 # Excluded on purpose: `orm` (its `@model` derive is still WIP and does not
 # compile standalone) and `twmerge`.
-ALL_PKGS="ansi ast autodoc barcode bluetooth bluetooth.classic buffer cec compression convert csv database derive dl drivers.sht41 drm exitcode ffi \
-fibers framebuffer hashmap highlight http i2c images imports inspect ioctl json lvgl math mime mmap os pin posix profile regex \
-sdcard serial signal socket spi subprocess sync fs testing time trace toml unsafe url usb usb.device uuid websockets wifi yaml \
+# gust.targets gust.analyzer gust.backend gust.codegen gust.config gust.diagnostics gust.driver gust.formatter gust.pkg gust.rules gust.support
+ALL_PKGS="ansi ast autodoc barcode bluetooth bluetooth.classic buffer compression convert csv database derive dl drivers.sht41 drm exitcode ffi \
+fibers framebuffer fs hashmap highlight http i2c images imports inspect ioctl json lvgl math mime mmap os pin posix profile regex \
+logging sdcard serial signal socket spi subprocess sync testing time toml trace traceback unsafe url usb usb.device uuid websockets wifi xml yaml \
 cli.app cli.ui gust.formatter \
 machine.adc machine.clocks machine.dma machine.flash machine.interp \
 machine.multicore machine.otp machine.pio machine.power machine.pwm machine.touch \

@@ -13,10 +13,16 @@ and no table of package names anywhere in the compiler.
 ## Listing what you can build for
 
 ```bash
-gust targets
+gust targets list
 ```
 
 ```
+nrf5
+  nrf52840dk      Nordic nRF52840 DK
+  nrf52840        Nordic nRF52840
+ti
+  ti84pce         TI-84 Plus CE
+  ti_ez80         TI eZ80 calculator SoC (48 MHz)
 rp2
   pico_w          Raspberry Pi Pico W
   pico            Raspberry Pi Pico
@@ -26,12 +32,14 @@ rp2
   rp2350          Raspberry Pi RP2350
 esp
   esp32s3_lcd_147 Waveshare ESP32-S3-LCD-1.47
+  esp32c3         Espressif ESP32-C3
+  esp32p4         Espressif ESP32-P4
   esp32s3         Espressif ESP32-S3
+  esp32s2         Espressif ESP32-S2
+  esp32           Espressif ESP32
+  esp32h2         Espressif ESP32-H2
+  esp32c2         Espressif ESP32-C2
   esp32c6         Espressif ESP32-C6
-ti
-  ti84pce         TI-84 Plus CE
-  ti_ez80         TI eZ80 calculator SoC (48 MHz)
-  ...
 ```
 
 Names fold case and separators, so `esp32-s3`, `esp32_s3` and `ESP32S3` all
@@ -53,6 +61,7 @@ pico2_w  (board)
   triple        arm-none-eabi
   os            none
   arch          arm
+  abi           eabi
   flavor        pico
   family        rp2
   chip          rp2350
@@ -66,7 +75,8 @@ pico2_w  (board)
   capabilities  gpio, i2c, spi, adc, adc-temperature, pwm, clocks, clock-retune,
                 flash, otp, multicore, dma, interp, pio, power, usb-host,
                 usb-device, random, wifi, ble, bt-classic, sockets, tls
-  pins          LED=cyw43:0, UART0_TX=0, UART0_RX=1, I2C0_SDA=4, I2C0_SCL=5, ...
+  pins          LED=cyw43:0, UART0_TX=0, UART0_RX=1, I2C0_SDA=4, I2C0_SCL=5,
+                SPI0_SCK=18, SPI0_TX=19, SPI0_RX=16, SPI0_CS=17
 ```
 
 A chip whose image cannot be produced without knowing the board resolves
@@ -75,7 +85,7 @@ needs a board for its pin and flash layout. An ESP32 chip is built directly.
 
 ## The tree
 
-The directory layout *is* the hierarchy. A descriptor's parents are where it
+The directory layout _is_ the hierarchy. A descriptor's parents are where it
 sits, not a list it repeats.
 
 ```
@@ -91,12 +101,12 @@ targets/
       pico2_w.gust.toml
 ```
 
-| Path | Kind | Parents |
-| --- | --- | --- |
-| `arch/<name>.gust.toml` | `arch` | none |
-| `<family>/<family>.gust.toml` | `family` | none |
-| `<family>/chips/<name>.gust.toml` | `chip` | its family, plus the `arch` it names |
-| `<family>/boards/<name>.gust.toml` | `board` | the `chip` it names, and that chip's family and arch |
+| Path                               | Kind     | Parents                                              |
+| ---------------------------------- | -------- | ---------------------------------------------------- |
+| `arch/<name>.gust.toml`            | `arch`   | none                                                 |
+| `<family>/<family>.gust.toml`      | `family` | none                                                 |
+| `<family>/chips/<name>.gust.toml`  | `chip`   | its family, plus the `arch` it names                 |
+| `<family>/boards/<name>.gust.toml` | `board`  | the `chip` it names, and that chip's family and arch |
 
 Architecture is the one axis a directory cannot express, because it crosses
 families — an RP2040 is a Cortex-M0+ and an RP2350 a Cortex-M33, and both are
@@ -117,26 +127,29 @@ datasheet: silicon with no Gust backend behind it is not listed.
 Capabilities are feature names. A package name never appears in a descriptor:
 the package states what it needs, the target states what it has.
 
-| Capability | Enables |
-| --- | --- |
-| `gpio` | Digital input and output lines |
-| `i2c` / `spi` | The serial bus controllers |
-| `adc` | Analog-to-digital conversion on external channels |
-| `adc-temperature` | The on-chip temperature sensor |
-| `pwm` | Pulse-width-modulation output |
-| `clocks` | Reading the internal clock frequencies |
-| `clock-retune` | Retuning the system clock at run time |
-| `flash` | Program/erase of on-chip flash storage |
-| `sdmmc` | The SD/MMC host controller an SD card socket wires to |
-| `otp` | One-time-programmable memory / eFuse |
-| `multicore` | Running a function on a second core |
-| `dma` / `interp` / `pio` / `power` | The RP-series fixed-function blocks |
-| `usb-host` | Driving devices plugged into the board |
-| `usb-device` | Presenting the board to a host as a USB peripheral |
-| `wifi` | WiFi station and access-point control |
-| `ble` / `bt-classic` | The two Bluetooth roles |
-| `sockets` / `tls` | A TCP/IP stack, and TLS through the platform's own |
-| `random` | A random source seeded from hardware entropy |
+| Capability                         | Enables                                               |
+| ---------------------------------- | ----------------------------------------------------- |
+| `gpio`                             | Digital input and output lines                        |
+| `i2c` / `spi`                      | The serial bus controllers                            |
+| `adc`                              | Analog-to-digital conversion on external channels     |
+| `adc-temperature`                  | The on-chip temperature sensor                        |
+| `touch`                            | Capacitive touch sensing on a GPIO pad                |
+| `pwm`                              | Pulse-width-modulation output                         |
+| `clocks`                           | Reading the internal clock frequencies                |
+| `clock-retune`                     | Retuning the system clock at run time                 |
+| `flash`                            | Program/erase of on-chip flash storage                |
+| `sdmmc`                            | The SD/MMC host controller an SD card socket wires to |
+| `otp`                              | One-time-programmable memory / eFuse                  |
+| `multicore`                        | Running a function on a second core                   |
+| `dma` / `interp` / `pio` / `power` | The RP-series fixed-function blocks                   |
+| `usb-host`                         | Driving devices plugged into the board                |
+| `usb-device`                       | Presenting the board to a host as a USB peripheral    |
+| `wifi`                             | WiFi station and access-point control                 |
+| `wifi-monitor`                     | Promiscuous capture of 802.11 frames, and injection   |
+| `wifi-csi`                         | Channel-state-information reporting from the radio    |
+| `ble` / `bt-classic`               | The two Bluetooth roles                               |
+| `sockets` / `tls`                  | A TCP/IP stack, and TLS through the platform's own    |
+| `random`                           | A random source seeded from hardware entropy          |
 
 A package tests one with `has(...)` in a
 [cfg predicate](/lang/conditional-compilation), so what it needs is stated once
@@ -178,7 +191,7 @@ I2C0_SCL = 5
 ```
 
 Every key above the first `[section]` header is a top-level key. A top-level
-key written *after* a header belongs to that section instead — a mistake the
+key written _after_ a header belongs to that section instead — a mistake the
 checker reports with what to do about it.
 
 `[pins]` is the board's pin map. A name becomes a constant, so it is
@@ -207,7 +220,7 @@ set four registers, or ships nothing.
 `[builder] name = "direct"` needs no SDK. The linker script comes from
 `[memory]`, the interrupt vector table and reset path are generated from the
 architecture, and the C compiler is pointed at `cfg.triple`. It needs the whole
-memory map in exchange — both sizes *and* both origins — plus `cpu.name`; a
+memory map in exchange — both sizes _and_ both origins — plus `cpu.name`; a
 chain missing any of them is reported by `gust targets check` rather than
 linking a region at the wrong address.
 
@@ -231,7 +244,7 @@ ram-origin   = "0x20000000"
 
 The empty `capabilities` is deliberate. The silicon has GPIO, I2C, SPI, an ADC,
 PWM, USB and a Bluetooth LE radio — but a capability names what Gust can
-*build* for a target today, and no `pin`, `i2c`, `spi` or `bluetooth` backend
+_build_ for a target today, and no `pin`, `i2c`, `spi` or `bluetooth` backend
 selects on this family yet. Declaring them would make `use pin` compile and then
 fail to link.
 
@@ -286,8 +299,7 @@ native code and answer `ERR: INVALID` — on those, install
 [arTIfiCE](https://yvantt.github.io/arTIfiCE/) and launch the program from the
 shell it opens. It is not needed on OS 5.4 or earlier.
 
-`print` reaches the calculator's home screen. There is no console to read back,
-so `gust monitor` has nothing to attach to.
+`print` reaches the calculator's home screen. There is no console to read back.
 
 What a program can use is the language, the runtime and the packages that need
 nothing of a host: `math`, `json`, `time`, `regex`, `toml`, `yaml`, `csv`,
@@ -319,7 +331,7 @@ The name comes from the descriptor, so a family arrives by writing its
 descriptor and its backends — no list of families exists in the compiler, and
 the guards in every other family's `.c` stay as they are.
 
-`GUST_FREESTANDING` is a different question and is also defined: it means *any*
+`GUST_FREESTANDING` is a different question and is also defined: it means _any_
 bare-metal target, and selects the runtime profile with no OS threads, sockets
 or signals.
 
@@ -329,9 +341,9 @@ or signals.
 writes `use board` and gets the pinout of the target it is being built for.
 Each name in the map becomes two `constant[integer]` declarations:
 
-| Constant | Value |
-| --- | --- |
-| `<NAME>` | The line number. |
+| Constant      | Value                                  |
+| ------------- | -------------------------------------- |
+| `<NAME>`      | The line number.                       |
 | `<NAME>_CHIP` | The GPIO controller that line sits on. |
 
 The pair is what `pin.output` and `pin.input` take, so one call reaches the pin
@@ -373,7 +385,7 @@ gust targets check
 ```
 
 ```
-ok: 24 descriptors, 15 buildable targets
+ok: 32 descriptors, 19 buildable targets
 ```
 
 Every problem is reported at the line and column that caused it:

@@ -132,7 +132,7 @@ Any docstring attached to the declaration is included below the signature. The c
 Three related "go to" requests answer different questions about the symbol under the cursor:
 
 - **Go-to-definition** (`textDocument/definition`) jumps to where the symbol is declared — the `def`, field, parameter, or `use` that introduced it. It resolves across files and across packages.
-- **Go-to-type-definition** (`textDocument/typeDefinition`) jumps to the declaration of the symbol's *type* rather than the symbol itself. On a variable of type `Foo`, it lands on `def Foo`.
+- **Go-to-type-definition** (`textDocument/typeDefinition`) jumps to the declaration of the symbol's *type* rather than the symbol itself. On a variable of type `Foo`, it lands on `struct Foo`.
 - **Go-to-implementation** (`textDocument/implementation`) jumps from an interface (or an interface method) to the concrete types that implement it.
 
 **Find references** (`textDocument/references`) lists every use of the symbol under the cursor. **Document highlight** (`textDocument/documentHighlight`) does the same thing scoped to the current file, so your editor can highlight all occurrences of the identifier you're on.

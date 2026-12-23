@@ -30,41 +30,49 @@ end
 
 <CardGroup cols={2}>
   <Card title="Readable by design" icon="book-open">
-    Python-style syntax with explicit `end` keywords. No braces, no semicolons, no significant-whitespace gotchas.
+    Python-style syntax with explicit `end` keywords. No braces, no semicolons,
+    no significant-whitespace gotchas.
   </Card>
   <Card title="Native performance" icon="gauge">
-    Source → C → native binary via your C toolchain. Benchmarks land within 2-3× of hand-written C.
+    Source → C → native binary via your C toolchain. Benchmarks land within 2-3×
+    of hand-written C.
   </Card>
   <Card title="Concurrent when you ask" icon="zap">
-    Mark a `def!`, `for!`, or `while!` and the compiler spawns and joins threads for you. Plain code stays sequential.
+    Mark a `def!`, `for!`, or `while!` and the compiler spawns and joins threads
+    for you. Plain code stays sequential.
   </Card>
   <Card title="Types without ceremony" icon="shapes">
     `name := "hi"` infers. `name: string = "hi"` annotates. Pick per line.
   </Card>
   <Card title="Honest error handling" icon="octagon-alert">
-    Custom `error` types, `try` / `catch`, and stack messages with source context — not a wall of C traceback.
+    Custom `error` types, `try` / `catch`, and stack messages with source
+    context — not a wall of C traceback.
   </Card>
   <Card title="Batteries included" icon="battery-charging">
-    A real standard library: `math`, `fs`, `os`, `json`, `regex`, `socket`, `http`, `websockets`, `cryptography`, `database`, and more.
+    A real standard library: `math`, `fs`, `os`, `json`, `regex`, `socket`,
+    `http`, `websockets`, `cryptography`, `database`, and more.
   </Card>
   <Card title="A modern core" icon="cube">
-    Closures and lambdas, enums that carry data with `match`, interfaces with default methods, `def Sub extends Parent` subclassing, unions and optionals, generics.
+    Closures and lambdas, enums that carry data with `match`, interfaces with
+    default methods, `class Sub extends Parent` subclassing, unions and optionals,
+    generics.
   </Card>
   <Card title="Tooling in the box" icon="wrench">
-    Formatter, language server with a VS Code extension, REPL, `@test` runner, package manager, and a WebAssembly target — all in one `gust` binary.
+    Formatter, language server with a VS Code extension, `@test` runner, package
+    manager, and a WebAssembly target — all in one `gust` binary.
   </Card>
 </CardGroup>
 
 ## A taste
 
 ```gust
-def LatencyError implements Error
+struct LatencyError implements Error
     message: string
     server: string
 end
 
 
-def Server
+struct Server
     name: string
     ip:   string
     online: bool
@@ -111,6 +119,6 @@ end
     The batteries that ship in the box.
   </Card>
   <Card title="Tooling" icon="wrench" href="/tooling/formatter">
-    Formatter, LSP, REPL, and project config.
+    Formatter, LSP, and project config.
   </Card>
 </CardGroup>

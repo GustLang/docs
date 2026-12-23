@@ -62,7 +62,7 @@ end
 `@inline` works on a method too:
 
 ```gust
-def Point
+struct Point
 
     x: integer
     y: integer
@@ -98,7 +98,7 @@ On a method, `@static` drops the implicit `self` receiver and makes it an
 **associated function** — invoked on the type itself, not on an instance:
 
 ```gust
-def Vec
+struct Vec
 
     x: integer
     y: integer
@@ -153,7 +153,7 @@ Use it to derive a computed field, normalize inputs, or validate the built
 value in one place, no matter how the value is constructed:
 
 ```gust
-def Circle
+struct Circle
 
     radius: float
     area: float = 0.0
@@ -169,7 +169,7 @@ end
 
 def main() -> none
     c := Circle(radius: 2.0)
-    print(c.area)    # 12.56636 — filled in by the hook
+    print(c.area)    # 12.5664 — filled in by the hook
 end
 ```
 
@@ -223,7 +223,7 @@ use unsafe
 
 
 @raw
-def Handle
+struct Handle
 
     ptr: integer
 
@@ -377,7 +377,7 @@ spell the parameter explicitly, or leave it as the bare `Function` wildcard and
 let the compiler fill it in per use.
 
 ```gust
-def Point
+struct Point
 
     x: integer
     y: integer
@@ -492,7 +492,7 @@ use "./myd_pkg" as myd
 
 
 @hello
-def Foo
+struct Foo
 
     x: integer
 
@@ -518,7 +518,39 @@ the real handler as a subprocess of itself:
 - The handler function is genuine Gust, so it can use the full language to build
   its output.
 
-See [derive](/stdlib/derive) for the `Struct`, `Field`, and `Code` types, the
-`quote … end` quasi-quotation construct with `${expr}` interpolation holes, and
-the helpers (`derive.str`, `derive.raw`, `derive.join`) used to assemble
-generated source.
+### `quote … end`
+
+`quote … end` is how a handler builds its output. It is a **quasi-quotation**:
+the body is written as real Gust source rather than as a string, and the
+construct evaluates to a `derive.Code` fragment carrying that source.
+
+Two interpolation holes splice a value into the quoted source as it is built:
+
+| Hole | Takes |
+| --- | --- |
+| `$name` | A bare name, including a dotted path — `$s.name`, `$f.name`. |
+| `${expr}` | Any expression, rendered through `as string` — so a nested `Code` fragment splices its own source. |
+
+```gust
+@derive("columns")
+def columns(s: derive.Struct) -> derive.Code
+    cols := derive.join([quote $f.name end, for f in s.fields], ", ")
+    return quote
+        @static
+        def $s.name.columns() -> list[string]
+            return [$cols]
+        end
+    end
+end
+```
+
+`quote` is reserved by the lexer, so it cannot name a variable or function even
+in a file that never writes a derive. Outside a derive handler there is nothing
+to return a `Code` fragment to; quasi-quotation is only meaningful there.
+
+For source a `quote` genuinely cannot express, `derive.raw("...")` builds a
+fragment from a literal string. Prefer `quote`.
+
+See [derive](/stdlib/derive) for the `Struct`, `Field`, and `Code` types and the
+helpers (`derive.str`, `derive.raw`, `derive.join`) used to assemble generated
+source.

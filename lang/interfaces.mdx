@@ -51,12 +51,12 @@ A conforming struct satisfies a property two ways, interchangeably:
 Either way you read it through the interface value as `iface.name` — no parentheses. The access dispatches through a vtable getter slot, so the same call site works whether the concrete type backs the property with a field or with a method.
 
 ```gust
-def Person implements Named
+struct Person implements Named
     name: string
     age: integer
 end
 
-def Robot implements Named
+struct Robot implements Named
     id: integer
 end
 
@@ -111,7 +111,7 @@ Behind the scenes the compiler splices each inherited default into the conformin
 Add `implements InterfaceName` to a struct's declaration, then define the required methods with `def Struct.method()`:
 
 ```gust
-def Server implements Pingable
+struct Server implements Pingable
     name:   string
     online: bool
 end
@@ -130,11 +130,11 @@ Method bodies read the struct's fields directly by name — `online`, not `self.
 A struct may implement several interfaces in one comma-separated clause, and each interface name may be package-qualified:
 
 ```gust
-def Buf implements Loggable, Sized
+struct Buf implements Loggable, Sized
     n: integer
 end
 
-def Widget implements Renderable
+struct Widget implements Renderable
     label: string
 end
 ```
@@ -187,7 +187,7 @@ A concrete struct returned by value is heap-boxed as it widens, so the interface
 ### Struct fields
 
 ```gust
-def Monitor
+struct Monitor
     target: Pingable
 end
 
@@ -200,7 +200,7 @@ print(m.target.ping())
 A `list[Pingable]` (or any collection with an interface element type) holds any mix of implementers:
 
 ```gust
-def Service implements Pingable
+struct Service implements Pingable
     name: string
     healthy: bool
 end

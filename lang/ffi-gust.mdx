@@ -5,6 +5,7 @@ description: The Gust-side spellings for crossing the C boundary — @c_name, @c
 
 This page covers everything you write on the Gust side of a C boundary. For the C side — accessors, refcount rules, worked examples — see [In C](/lang/ffi-c). For the representation each Gust type takes in C, see the [introduction](/lang/ffi-intro#how-gust-values-look-in-c).
 
+<a id="c_name-bind-to-an-existing-c-symbol" />
 ## `@c_name` — bind to an existing C symbol
 
 `@c_name("sym")` attaches a bodyless `def foreign` declaration to a fixed C symbol. Use it when a libc, OS, or runtime function's signature already lines up with Gust's C type mapping — most commonly a `float`/`float`, `integer`/`int`, or no-argument function:
@@ -24,6 +25,7 @@ end
 
 `@c_name` does **not** change how a parameter is represented in C — a `string` parameter is still emitted as `GStr *` in the generated prototype. It only works when the target C symbol's real signature matches Gust's own type mapping exactly (as `sqrt`, `exit`, and `_Exit` do). For a C library whose header declares `char *`, `void *`, `int32_t`, or a struct pointer, use [`@c_shim`](#c_shim-export-a-gust-body-under-a-fixed-abi) instead.
 
+<a id="c_shim-export-a-gust-body-under-a-fixed-abi" />
 ## `@c_shim` — export a Gust body under a fixed ABI
 
 `@c_shim("c_symbol", "ret_type", "arg_types"...)` marks a Gust function that **has a real body** to be compiled and exported under a fixed C symbol with an explicit, hand-specified C ABI signature — return type first, then one C type spelling per parameter. This is the direction for binding a third-party C library whose functions take `void *` handles, `int32_t`s, or other types that don't match Gust's native C representation: write the logic in Gust using `integer` as an opaque pointer-sized handle, and let the shim do the narrowing/widening casts.
@@ -139,6 +141,7 @@ Nothing implicit is added to the call: a C function that expects a count or a te
 - Elements may be `integer`, `bool`, `float`, `string`, or an enum backed by one of them. A `string` element needs a `char *` spelling and passes its borrowed bytes.
 - `@c_name` alone cannot bind a variadic function, since it carries no C types. Foreign methods, `inout` parameters, and exporting a Gust variadic body to C are not supported.
 
+<a id="def-foreign-a-bodyless-declaration-backed-by-c" />
 ## `def foreign` — a bodyless declaration backed by C
 
 Dropping `@c_name`/`@c_shim` entirely still works: a bodyless `def foreign` (a free function or `def foreign Struct.method(...)`) is implemented by a same-named C function, found one of two ways:
@@ -276,7 +279,7 @@ end
 use unsafe
 
 @raw
-def Handle
+struct Handle
     ptr: integer
     len: integer
 end
@@ -304,25 +307,38 @@ An `address` here is just an `integer` — no element type, no length, no lifeti
 | Group | Entry points | Purpose |
 |---|---|---|
 | Allocation | `alloc`, `alloc_zeroed`, `resize`, `free` | Return / release memory the managed heap never sees. |
+| Checked allocation | `heap_alloc`, `heap_alloc_named`, `heap_realloc`, `heap_free` | The same, but routed through the runtime's own checked allocator, so a failure raises instead of returning null. `heap_alloc_named` tags the block with a profiler label. |
 | Loads | `load8`, `load16`, `load32`, `load64`, `load_address`, `load_float` (64-bit), `load_float32` | Read a fixed-width value at `addr + offset`. |
 | Stores | `store8`, `store16`, `store32`, `store64`, `store_address`, `store_float`, `store_float32` | Write the matching value at `addr + offset`. |
+| Atomics | `atomic_load`, `atomic_store`, `atomic_add`, `atomic_sub`, `atomic_cas` | Read, write, and read-modify-write a 64-bit cell atomically. `atomic_cas(addr, expected, desired)` returns whether the swap happened. |
 | Block ops | `copy`, `move`, `fill`, `compare` | `memcpy`, `memmove`, `memset`, `memcmp`-equivalent. |
+| Bytes bridge | `read_bytes`, `write_bytes`, `strlen` | Copy a raw region into a managed `bytes` and back, and measure a NUL-terminated C string. |
 | Calls | `call1`, `sort` | Invoke a raw function pointer with a fixed C shape (`void(*)(void*)` and `int(*)(const void*,const void*)`). |
+| Object plumbing | `object_header_size`, `object_init`, `is_null`, `grow_capacity`, `raise_error` | Build a refcounted object by hand: the header's size, installing it on a fresh allocation, a null test, the runtime's shared capacity-growth policy, and raising a catchable error by type name. |
 
-`alloc`/`alloc_zeroed`/`resize` return memory you own and must `free` exactly once. `load_float32` exists for C `float` arrays and GPU buffers; everywhere else, Gust `float` is 64-bit.
+`alloc`/`alloc_zeroed`/`resize` return memory you own and must `free` exactly once. `load_float32` exists for C `float` arrays and GPU buffers; everywhere else, Gust `float` is 64-bit. Every entry point's exact signature is on the [`unsafe` reference](/stdlib/unsafe).
 
 ### `c_symbol_address`
 
-`c_symbol_address("name")` (a compiler builtin, not part of `unsafe`) resolves a linked C symbol to its address as an `integer` handle — the usual way to obtain the function pointer `unsafe.call1`/`unsafe.sort` expect, or to pass a callback into a C API that wants one:
+`c_symbol_address("name")` (a compiler builtin, not part of `unsafe`) resolves a linked C symbol to its address as an `integer` handle — the way to obtain the function pointer `unsafe.call1`/`unsafe.sort` expect:
 
 ```gust
 use unsafe
 
 def main() -> none
     cell := unsafe.alloc(16)
-    unsafe.call1(c_symbol_address("my_destructor"), cell)
+    unsafe.call1(c_symbol_address("g_dec_ref"), cell)
 end
 ```
+
+<Warning>
+It only resolves a symbol the **runtime headers already declare**. Codegen emits
+a bare `&symbol` with no `extern` declaration of its own, so naming a function
+from your project's own sibling `.c` file fails the C compile with
+`'<name>' undeclared` reported as a `gustc internal error`. To hand a callback
+of your own to a C API, declare it `def foreign` and let the sibling `.c` pass
+its address along.
+</Warning>
 
 `unsafe` is available everywhere (it is itself one of the ways a file becomes "trusted" for `@manual`/`@raw`) — this package needs no `G0608` opt-in of its own, only the two decorators above do.
 

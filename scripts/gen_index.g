@@ -106,7 +106,7 @@ def build_index(names: list[string], descs: list[string]) -> string
     buf.append(
         "## Importing\n\n```gust\nuse math\nuse time\n\ndef main() -> none\n    print(math.sqrt(2.0))\n    print((time.now() as integer))\nend\n```\n\n",
     )
-    render_group(buf, names, descs, "Core", ["math", "convert", "time", "uuid"])
+    render_group(buf, names, descs, "Core", ["math", "convert", "time", "uuid", "logging"])
     render_group(
         buf,
         names,

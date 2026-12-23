@@ -58,7 +58,7 @@ end
 
 payload: string | integer = 42                 # variable annotation
 
-def Box                                         # struct field
+struct Box                                     # struct field
     slot: string | integer
 end
 
@@ -170,7 +170,7 @@ union-typed local is itself proof of which arm it holds, so the statements after
 the write read the plain type.
 
 ```gust
-def Config
+struct Config
 
     retries: integer
 
@@ -247,12 +247,12 @@ when every arm carries that field with a common type**. This lets a union of
 records that share a field read that field without a match:
 
 ```gust
-def Cat
+struct Cat
     name: string
     lives: integer
 end
 
-def Dog
+struct Dog
     name: string
     legs: integer
 end
@@ -264,6 +264,13 @@ end
 
 Reading a field that only some arms carry (`p.lives` above) is rejected — narrow
 with a `match` first.
+
+<Warning>
+This passes the type-checker but does not currently compile: the union lowers to
+a `GValue`, and codegen reads the field off the box rather than off the arm, so
+the build fails in the generated C. Until that is fixed, `match` on the arms and
+read the field from the narrowed value.
+</Warning>
 
 ## Chaining member access on an optional
 
@@ -426,7 +433,7 @@ written bare, package-qualified (`e is ast.Ident`), or qualified by its own enum
 Three rules bound where a binding form may appear, all for the same reason —
 the binds exist only where the match is known to have happened:
 
-- Only in an `if` or `elseif` condition, reached from the condition through
+- Only in an `if` or `else if` condition, reached from the condition through
   `and`. Under `or` the test may never have run.
 - Never under `is not`: the branch it guards is the one where the variant did
   **not** match, so there is no payload to read.

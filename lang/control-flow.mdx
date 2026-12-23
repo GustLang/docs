@@ -45,8 +45,8 @@ condition and the value bound to the name, which is in scope for the whole
 chain:
 
 ```gust
-if match := pattern.find(line)
-    print(match)
+if matches := pattern.find(line)
+    print(matches)
 end
 ```
 
@@ -100,8 +100,8 @@ whichever branch the condition selects:
 status := "online" if connected else "offline"
 ```
 
-Read it left to right: *the value is `"online"` if `connected` else
-`"offline"`.* The `if` and `else` are both required — there is no one-sided
+Read it left to right: _the value is `"online"` if `connected` else
+`"offline"`._ The `if` and `else` are both required — there is no one-sided
 form. A conditional expression can appear anywhere an expression is expected: an
 argument, a return value, a list element, or the right-hand side of an
 assignment.
@@ -181,7 +181,7 @@ for name in names
 end
 ```
 
-When the elements are structs, the loop variable *is* the element, not a copy
+When the elements are structs, the loop variable _is_ the element, not a copy
 of it. Writing a field, calling a method that updates the struct, or assigning
 the variable a new value changes the list:
 
@@ -238,7 +238,7 @@ Any type that defines a `__iter` method returning a list becomes iterable. The
 loop calls `__iter` once and walks the returned collection, binding each element:
 
 ```gust
-def Squares
+struct Squares
     limit: integer
 end
 
@@ -290,6 +290,7 @@ end
 A plain `for` loop runs one iteration at a time. `for!` only parallelizes when
 every iteration is independent — no shared mutable state and no `break` or
 `continue`. See [Concurrency](/lang/concurrency).
+
 </Info>
 
 ## `break` and `continue`
@@ -327,6 +328,7 @@ a function that `return`s.
 A `for!` loop only parallelizes when every iteration is independent. A `break` or
 `continue` threads control flow through the loop, so the compiler falls back to
 sequential execution for that loop. See [Concurrency](/lang/concurrency).
+
 </Warning>
 
 ## `pass`
@@ -367,7 +369,19 @@ with open_file(path) as f
 end
 ```
 
-Any type with `__enter` and `__exit` methods can serve as a context.
+Any type with `__enter` and `__exit` methods can serve as a context. Their
+signatures are fixed:
+
+```gust
+def T.__enter() -> T
+def T.__exit(err: CaughtError | none) -> bool
+```
+
+`__enter` returns the value `as` binds. `__exit` receives the error that is
+unwinding, or `none` on a normal exit, and returns `true` to swallow that error
+or `false` to let it keep propagating. A different `__exit` signature is not
+rejected at check time — write this one. See
+[Structs → Context managers](/lang/structs#context-managers).
 
 ## `match`
 

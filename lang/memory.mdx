@@ -14,7 +14,7 @@ Everything in this page is observable from Gust. The tables are measurements, no
 Binding a value to a new name performs a **shallow copy**: each field is duplicated according to that field's own semantics.
 
 ```gust
-def Bag
+struct Bag
     x: integer
     nums: list[integer]
 end
@@ -37,46 +37,44 @@ This is why a struct does not have a single answer to "is it shared?" — each f
 | `bytes` | **Yes** — and `bytes` is mutable, so the sharing is observable |
 | `list[T]`, `dict[K, V]` | **Yes** |
 | `ref[T]` | **Yes** |
-| A value struct | No — recursively shallow-copied by this same rule |
-| A class struct (`extends`) | **Yes** |
+| A `struct` field | No — recursively shallow-copied by this same rule |
+| A `class` field | **Yes** |
 
 ## Value types and reference types
 
-A **value struct** is copied by the rule above. A **class struct** is a refcounted heap object, so a copy duplicates only the pointer and every holder sees every write.
+A `struct` is copied by the rule above. A `class` is a refcounted heap object, so a copy duplicates only the pointer and every holder sees every write.
 
-Exactly one thing makes a struct a reference type: **`extends`**, in either direction.
+Exactly one thing decides which you get: **the keyword the type is declared with**.
 
 ```gust
-def Base            # a reference type — Obj extends it
+class Base          # a reference type — declared `class`
     n: integer
 end
 
-def Obj extends Base    # a reference type — it extends Base
+class Obj extends Base    # a class, as every `extends` participant must be
 end
 
-def Plain           # a value type
+struct Plain        # a value type
     n: integer
 end
 ```
 
-<Warning>
-Being a base counts. `Base` above extends nothing, but `Obj extends Base` exists, so `Base` is a reference type too. Adding a subclass anywhere in the program changes what `b := someBase` means in files that never mention the subclass, and nothing warns about it.
-</Warning>
+Reference-ness is a property of the declaration, not of the program around it. Adding a subclass elsewhere cannot change how `Base` copies, and a type can be a reference type without any hierarchy at all — a lone `class` is perfectly ordinary.
 
 Two things that look like they should matter and do not:
 
-- **`implements` does not.** An interface implementor stays a value struct. Assigning one into an interface-typed binding copies its body into the box, so writes through the box do not reach the original.
+- **`implements` does not.** A `struct` that implements an interface stays a value type. Assigning one into an interface-typed binding copies its body into the box, so writes through the box do not reach the original.
 - **A `ref[T]` field does not.** It makes the struct *managed* — the compiler gives it a destructor — but the struct still copies on `b := a`. The copy shares the cell while the struct's other fields diverge.
 
-### Why `extends` forces this
+### Why `extends` requires a class
 
-Inheritance means a `Base`-typed slot must hold any subclass, including ones written later. A value slot is sized for `Base`, so storing an `Obj` by value would truncate `Obj`'s extra fields, and the dynamic type needed by virtual dispatch and by `as` would be lost with them. Making the slot a pointer avoids both: a subclass's layout is a prefix-extension of its parent's, so an upcast is a plain pointer cast.
+Inheritance means a `Base`-typed slot must hold any subclass, including ones written later. A value slot is sized for `Base`, so storing an `Obj` by value would truncate `Obj`'s extra fields, and the dynamic type needed by virtual dispatch and by `as` would be lost with them. Making the slot a pointer avoids both: a subclass's layout is a prefix-extension of its parent's, so an upcast is a plain pointer cast. That is why `struct` is rejected on either side of an `extends` clause (`G0609`) rather than silently promoted.
 
 Reference semantics are the consequence of that choice, not a separate one. The alternative — boxing on upcast, the way interface slots do — would mean every write through a `Base`-typed handle landed on a copy, which is wrong for the identity-bearing object graphs that inheritance exists to model.
 
 ## Copy or alias, per path
 
-For a value struct, whether you observe the original depends on the **path you reach it through**, not only on its type. A value struct aliases when reached through a **place** — an element, a field, a loop variable, a method receiver — and copies when bound to a **new name**.
+For a `struct`, whether you observe the original depends on the **path you reach it through**, not only on its type. A `struct` aliases when reached through a **place** — an element, a field, a loop variable, a method receiver — and copies when bound to a **new name**.
 
 ### Aliases the original
 
@@ -149,7 +147,7 @@ x := Counter(val: 10)
 bump(inout x)
 ```
 
-`inout` is the only fully uniform mechanism in the language. It aliases for every type — primitives, strings, lists, dicts, tuples, value structs, class structs, `ref`, `Any`, enums, sum types, interfaces — both when the parameter is rebound wholesale and when it is mutated in place, and it forwards through a second `inout`. The argument side accepts a place as well as a local:
+`inout` is the only fully uniform mechanism in the language. It aliases for every type — primitives, strings, lists, dicts, tuples, structs, classes, `ref`, `Any`, enums, sum types, interfaces — both when the parameter is rebound wholesale and when it is mutated in place, and it forwards through a second `inout`. The argument side accepts a place as well as a local:
 
 ```gust
 bump(inout xs[0])
@@ -159,7 +157,7 @@ bump(inout d[k])
 
 ## `ref[T]`: shared mutable identity
 
-A `ref[T]` is a refcounted heap cell. It is the one construct that gives a *value struct* unconditional shared identity, because the struct lives inside the cell rather than beside it:
+A `ref[T]` is a refcounted heap cell. It is the one construct that gives a `struct` unconditional shared identity, because the struct lives inside the cell rather than beside it:
 
 ```gust
 a := ref(Pt(x: 1))
@@ -175,7 +173,7 @@ Keep the distinction clear:
 | | Where the struct lives | Result |
 | --- | --- | --- |
 | `ref(Pt(x: 1))` | inside the cell | fully shared |
-| a `cell: ref[T]` field on a value struct | beside the struct's other fields | the cell is shared; the other fields are not |
+| a `cell: ref[T]` field on a `struct` | beside the struct's other fields | the cell is shared; the other fields are not |
 
 ## What the compiler catches
 
@@ -211,7 +209,7 @@ Reaching for the place directly (`xs[0].x = 99`) is what makes that case correct
 
 ## Ownership and release
 
-A struct **owns** its managed fields — `string`, `list`, `dict`, `bytes`, `ref`, nested managed structs, and class-struct references. The compiler synthesizes the retain and release calls and emits them at the right points: copying a struct retains each managed field, and leaving a scope releases everything that scope owns. Blocks count, not just function bodies, so a value created inside an `if` or a loop body is released at the end of that block.
+A struct **owns** its managed fields — `string`, `list`, `dict`, `bytes`, `ref`, nested managed structs, and class references. The compiler synthesizes the retain and release calls and emits them at the right points: copying a struct retains each managed field, and leaving a scope releases everything that scope owns. Blocks count, not just function bodies, so a value created inside an `if` or a loop body is released at the end of that block.
 
 You never write these calls. The model is deterministic: release happens at scope exit, not at some later collection point, so a file handle or a buffer is freed at a predictable place.
 
@@ -223,19 +221,19 @@ This is measurable. Running a workload 50 times and watching the live-object cou
 
 | Workload | Net objects after 50 rounds |
 | --- | --- |
-| Two class structs, one referencing the other | 0 |
-| Two class structs referencing **each other** | 300 |
+| Two classes, one referencing the other | 0 |
+| Two classes referencing **each other** | 300 |
 
 Acyclic graphs are reclaimed exactly. A cycle of two nodes leaks six objects per round and is never reclaimed.
 
 Until the collector lands, break cycles yourself. Clearing the back edge before the graph goes out of scope takes the same workload from leaking to flat:
 
 ```gust
-def NodeBase
+class NodeBase
     tag: integer
 end
 
-def Node extends NodeBase
+class Node extends NodeBase
     children: list[NodeBase]
     parent: list[NodeBase]
 end
@@ -266,7 +264,7 @@ Two decorators disable the ownership machinery. Both require the file to `use un
 use unsafe
 
 @raw
-def RawSlot
+struct RawSlot
     base: integer      # a raw byte address is spelled `integer`
     len: integer
 end
@@ -308,6 +306,6 @@ print("ALIAS" if a.x == 99 else "COPY")
 
 ## See also
 
-- [Structs](/lang/structs) — declaring value and class structs, `inout`, subclassing
+- [Structs and classes](/lang/structs) — declaring value and reference types, `inout`, inheritance
 - [`ref`](/builtins/ref) — the cell type's own reference
 - [Runtime C API](/lang/runtime) — the `g_*` symbols the generated code calls

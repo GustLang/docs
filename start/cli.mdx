@@ -37,8 +37,7 @@ gust <command> [options] [file]
 | [`gust rules-doc`](#rules-doc) `[section]`                 | Print a rule-reference page (`formatter`, `errors`, or `warnings`) as MDX — used to generate the docs site's rules pages. |
 | [`gust unsafe-audit`](#unsafe-audit) `[path]`              | List every unsafe site in a project — `@raw`, `@manual`, `@c_shim`, `@c_name`, `unsafe.*` calls, and `use unsafe`.        |
 
-Running `gust` with no subcommand prints the top-level help. The help groups the commands into four sections — **Build & Run** (`build`, `flash`, `run`, `record`, `gen-device`), **Quality** (`test`, `check`, `format`, `explain`, `unsafe-audit`), **Project** (`add`, `install`/`sync`, `update`, `remove`, `clean`, `init`), and **Tooling** (`version`, `lsp`, `completion`, `emit`, `rules-doc`,
-`package-prebuilt-stdlib`).
+Running `gust` with no subcommand prints the top-level help. The help groups the commands into four sections — **Build & Run** (`build`, `flash`, `run`, `record`, `gen-device`), **Quality** (`test`, `check`, `format`, `explain`, `unsafe-audit`), **Project** (`add`, `install`/`sync`, `update`, `remove`, `clean`, `init`), and **Tooling** (`package-prebuilt-stdlib`, `targets`, `version`, `lsp`, `completion`, `emit`, `rules-doc`).
 
 Every subcommand also accepts `--help` (`gust <command> --help`) — it prints that command's own usage, its positional arguments, and its flags, then exits `0`.
 
@@ -105,8 +104,9 @@ gust build [FILE] [-o NAME]
           [--target TRIPLE|BOARD|wasm] [--cc DRIVER]
           [--static | --no-static]
           [--release | --debug]
-          [--cflag FLAG]...
+          [--cflag FLAG]... [--ldflag FLAG]...
           [--asan]
+          [--size]
           [--profile]
           [--trace]
           [--doc-cfg]
@@ -261,6 +261,16 @@ Extra C compiler flag, appended to `[build].cflags`. Pass once per flag:
 
 ```bash
 gust build --cflag=-Wall --cflag=-Wextra app.g
+```
+
+<a id="build.ldflag" />
+**`flag --ldflag FLAG (repeatable)`**
+
+Extra linker flag, placed **after every object** so it can satisfy a dependency
+any of them introduces. Pass once per flag:
+
+```bash
+gust build --ldflag=-lm --ldflag=-L/opt/lib app.g
 ```
 
 <a id="build.asan" />
@@ -508,7 +518,7 @@ outside a project with no path.
 ## `emit`
 
 ```
-gust emit FILE
+gust emit FILE [--ir gir|coverage]
 ```
 
 `FILE` is required (a single `.g` source). Compile as far as the code
@@ -523,12 +533,22 @@ $ gust emit hello.g | head
 ...
 ```
 
+<a id="emit.ir" />
+**`option --ir <form>`**
+
+Print an intermediate representation instead of C. Two forms:
+
+| Value | Prints |
+| --- | --- |
+| `gir` | A full dump of the Gust IR the backend consumes. |
+| `coverage` | A per-file report of how much of each file still lowers through RawC. |
+
 ---
 
 ## `check`
 
 ```
-gust check PATH [--fix] [--deep]
+gust check PATH [--fix] [--deep] [--jobs N] [--errors-only] [--no-tests] [--quiet]
 ```
 
 Run the pipeline through the **analyzer only** — lex, parse, type-check.
@@ -582,6 +602,27 @@ and `gust build` checks everything it compiles, so re-checking them for each
 file that merely imports them is the bulk of the work on a heavily-importing
 file and reports nothing about the file you asked about. Reach for `--deep`
 when you want one command to vet a package _and_ everything it pulls in.
+
+<a id="check.jobs" />
+**`option --jobs N`**
+
+How many directories to analyze at once. Defaults to the number of CPUs, capped
+by available memory.
+
+<a id="check.errors-only" />
+**`flag --errors-only`**
+
+Print only error diagnostics and suppress warnings.
+
+<a id="check.no-tests" />
+**`flag --no-tests`**
+
+When checking a directory, skip source files under any directory named `tests`.
+
+<a id="check.quiet" />
+**`flag --quiet`**
+
+Suppress the `ok:` line for each clean file, so only diagnostics print.
 
 ---
 

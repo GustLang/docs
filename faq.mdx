@@ -37,7 +37,7 @@ See [Constants](/lang/constants) for the only top-level data form.
 
 ### What about generics?
 
-Gust has user-defined generics: `def name[T, U](...)` for functions and `def Box[T] ... end` for structs. Type parameters are inferred from call and construction sites and monomorphized at codegen time. Built-ins (`list[T]`, `dict[K, V]`) are parameterized the same way.
+Gust has user-defined generics: `def name[T, U](...)` for functions and `struct Box[T] ... end` for structs. Type parameters are inferred from call and construction sites and monomorphized at codegen time. Built-ins (`list[T]`, `dict[K, V]`) are parameterized the same way.
 
 ### What about async / await?
 
@@ -49,7 +49,7 @@ Yes. Functions are values (typed `Function(Arg)[Return]`), and you can write inl
 
 ### Does Gust have classes / inheritance?
 
-Yes. `def Sub extends Parent` declares a subclass: instances are refcounted reference types, overridden methods dispatch through a vtable, `super` reaches the parent implementation, and `is` / `as` narrow a `Parent` value back to a `Sub`. For contracts without a base type, use interfaces (`def T implements Iface`) — interface methods can carry default bodies that implementers inherit. See [Structs](/lang/structs) and [Interfaces](/lang/interfaces).
+Yes. `class Sub extends Parent` declares a subclass: instances are refcounted reference types, overridden methods dispatch through a vtable, `super` reaches the parent implementation, and `is` / `as` narrow a `Parent` value back to a `Sub`. For contracts without a base type, use interfaces (`struct T implements Iface`) — interface methods can carry default bodies that implementers inherit. See [Structs](/lang/structs) and [Interfaces](/lang/interfaces).
 
 ### How is memory managed?
 
@@ -57,7 +57,7 @@ Reference counting, not a tracing garbage collector. Every heap value — string
 
 ### What platforms can Gust target?
 
-The native host by default. `gustc` also cross-compiles to other triples via `zig cc` (`--target x86_64-linux-musl`, `--static`, …), emits WebAssembly through Emscripten (`--target wasm`, producing a `.js`/`.wasm` bundle you can serve in a browser), builds bare-metal `.uf2` images for the Raspberry Pi Pico 2 / RP2350 (`--target pico`), and builds ESP32 firmware through ESP-IDF (`--target esp32s3`). See [Compiler internals → Targets](/compiler/internals#targets).
+The native host by default. `gustc` also cross-compiles to other triples via `zig cc` (`--target x86_64-linux-musl`, `--static`, …), emits WebAssembly through Emscripten (`--target wasm`, producing a `.js`/`.wasm` bundle you can serve in a browser), builds bare-metal `.uf2` images for the Raspberry Pi Pico family (`--target pico`, `pico_w`, `pico2`, `pico2_w`, `rp2040`, `rp2350`), and builds ESP32 firmware through ESP-IDF (`--target esp32s3`). See [Compiler internals → Targets](/compiler/internals#targets).
 
 ### Can I write Gust without knowing C?
 
@@ -75,7 +75,7 @@ If Go fits, use Go. If you like Go but want the ergonomics of Python for everyda
 
 ### How does Gust compare to Python?
 
-Gust is typed and compiled. You give up the Python ecosystem (huge) in exchange for native binaries (fast), compile-time errors (safe), and opt-in parallelism. The *syntax* feels Python-ish — explicit `end` keywords instead of indentation — which is a conscious choice to make Python users productive quickly.
+Gust is typed and compiled. You give up the Python ecosystem (huge) in exchange for native binaries (fast), compile-time errors (safe), and opt-in parallelism. The _syntax_ feels Python-ish — explicit `end` keywords instead of indentation — which is a conscious choice to make Python users productive quickly.
 
 ### How do I test my code?
 
@@ -83,7 +83,7 @@ Mark a function with `@test` — `@test def parses(t: testing.T)` — and assert
 
 ### What editor support is there?
 
-`gust lsp` is a full language server — diagnostics, hover, completion, go-to-definition, references, semantic tokens — and the [VS Code extension](/tooling/vscode) wires it up for you. A [REPL](/tooling/repl) (`gust repl`) and [formatter](/tooling/formatter) (`gust format`) round out the tooling.
+`gust lsp` is a full language server — diagnostics, hover, completion, go-to-definition, references, semantic tokens — and the [VS Code extension](/tooling/vscode) wires it up for you. A [formatter](/tooling/formatter) (`gust format`) rounds out the tooling.
 
 ### How do I debug a crash?
 
@@ -105,4 +105,4 @@ Open an issue at [github.com/GustLang/gust](https://github.com/GustLang/gust/iss
 
 ### Where does the name come from?
 
-A *gust* of wind — quick and forceful. Gust programs compile fast, run fast, and don't linger.
+A _gust_ of wind — quick and forceful. Gust programs compile fast, run fast, and don't linger.

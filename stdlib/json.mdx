@@ -186,9 +186,10 @@ def foreign encode(value: Any) -> string
 
 Serialize any value to a compact JSON string. Primitives, lists, tuples,
 and dicts map to the corresponding JSON forms; a struct serializes as a JSON
-object through its `__dict` conversion, which selects and names the fields
-(define `__dict` on the struct to customize the shape). Dict and tuple keys
-render as strings. Object member order follows the source value.
+object through its `__dict` conversion, which selects and names the fields.
+A field's `#gust:tag json:"..."` renames it in the output; define `__dict`
+on the struct to customize the shape beyond what the tags describe. Dict and
+tuple keys render as strings. Object member order follows the source value.
 
 **Parameters**
 

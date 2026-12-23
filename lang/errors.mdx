@@ -24,19 +24,19 @@ without importing anything.
 
 ## Declaring an error type
 
-An error is a `def` struct that lists `Error` in its `implements` clause. The
+An error type is a `struct` that lists `Error` in its `implements` clause. The
 struct must declare `message: string` as its first field — the contract the
 interface pins — and may add any number of its own fields after it, in any
 order and of any type:
 
 ```gust
-def LatencyError implements Error
+struct LatencyError implements Error
     message: string
     server: string
 end
 
 
-def ConfigError implements Error
+struct ConfigError implements Error
     message: string
     key: string
     value: string
@@ -47,20 +47,21 @@ An extra field can itself be a struct, a list, a dict, an enum, or another
 declared type:
 
 ```gust
-def SourcePos
+struct SourcePos
     file: string
     line: integer
 end
 
 
-def ParseError implements Error
+struct ParseError implements Error
     message: string
     pos: SourcePos
 end
 ```
 
-Convention: a type intended to be raised ends its name in `Error`
-(`ValueError`, `ConfigError`, …). This is a style guideline, not a hard rule.
+A type intended to be raised ends its name in `Error` (`ValueError`,
+`ConfigError`, …). This is more than a style note: a name that does not is
+`W0109`, which `gust check --fix` renames for you.
 
 ## Raising
 
@@ -119,7 +120,7 @@ type-specific fields:
 
 ```gust
 try
-    contents := os.read_file("/no/such/file")
+    contents := fs.read_file("/no/such/file")
     print(contents)
 catch IOError as e
     print(f"{e.message} (path: {e.path})")
@@ -248,6 +249,9 @@ The enclosing `try` need not be in the same function — it can be several
 frames up.
 
 ```gust
+use fs
+
+
 def read_port() -> integer
     raw := fs.read_file("port.txt")     # may raise IOError
     return raw.trim() as integer        # may raise ValueError
@@ -327,11 +331,18 @@ divide-by-zero from deep inside a call.
 
 ## Built-in error types
 
-Five error types are available in every program without `use`. They are also
-documented on the [built-in error types](/builtins/errors) page.
+Sixteen error types are available in every program without `use`. Five of them
+are the ones application code raises and catches, and they are described below.
+The other eleven are raised by the runtime, never by you: `AssertionError` from
+a failed `assert()`, and ten signal and fault types —
+`SegmentationViolationError`, `BusError`, `ArithmeticError`,
+`IllegalInstructionError`, `AbortError`, `TerminatedError`, `InterruptError`,
+`HangupError`, `QuitError`, and `SignalError` as the catch-all for any other
+terminating signal. All sixteen are catchable by name and are listed in full on
+the [built-in error types](/builtins/errors) page.
 
 <a id="ValueError" />
-**`def ValueError implements Error`**
+**`struct ValueError implements Error`**
 
 Invalid input: parse failure, out-of-range value, an argument that violates a
 precondition, division by zero, or a failed cast.
@@ -345,7 +356,7 @@ raise ValueError(message: "port must be positive")
 ```
 
 <a id="IOError" />
-**`def IOError implements Error`**
+**`struct IOError implements Error`**
 
 Filesystem, network, or device I/O failure.
 
@@ -355,7 +366,7 @@ Filesystem, network, or device I/O failure.
 - `path: string` — the path or URL involved (may be empty).
 
 <a id="IndexError" />
-**`def IndexError implements Error`**
+**`struct IndexError implements Error`**
 
 Out-of-range access on a `list`, `string`, or `bytes`.
 
@@ -365,7 +376,7 @@ Out-of-range access on a `list`, `string`, or `bytes`.
 - `index: integer` — the offending index.
 
 <a id="KeyError" />
-**`def KeyError implements Error`**
+**`struct KeyError implements Error`**
 
 Missing dict key.
 
@@ -375,7 +386,7 @@ Missing dict key.
 - `key: string` — the key that wasn't present.
 
 <a id="RuntimeError" />
-**`def RuntimeError implements Error`**
+**`struct RuntimeError implements Error`**
 
 Anything that doesn't fit the more specific errors: not-implemented paths,
 invariant violations, unexpected state.

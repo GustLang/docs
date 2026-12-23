@@ -29,7 +29,7 @@ end
 Because a variant pattern may bind a prefix of a variant's fields, an arm
 that ignores the trailing `span` still matches.
 
-**On this page:** [`NodeKind`](#NodeKind) · [`SrcSpan`](#SrcSpan) · [`NamedArg`](#NamedArg) · [`ElseIf`](#ElseIf) · [`CatchClause`](#CatchClause) · [`MatchArm`](#MatchArm) · [`FieldDef`](#FieldDef) · [`Import`](#Import) · [`Param`](#Param) · [`FuncSignature`](#FuncSignature) · [`InterfaceDef`](#InterfaceDef) · [`EnumMemberDef`](#EnumMemberDef) · [`EnumDef`](#EnumDef) · [`StructDef`](#StructDef) · [`FuncDecl`](#FuncDecl) · [`Decorator`](#Decorator) · [`FuncDef`](#FuncDef) · [`MethodDef`](#MethodDef) · [`VariantDef`](#VariantDef) · [`TypeDef`](#TypeDef) · [`AliasDef`](#AliasDef) · [`ConstDef`](#ConstDef) · [`GenericInst`](#GenericInst) · [`GenericStructInst`](#GenericStructInst) · [`Program`](#Program) · [`FieldTagError`](#FieldTagError) · [`FieldTag`](#FieldTag) · [`Lexer`](#Lexer) · [`Parser`](#Parser) · [`Token`](#Token) · [`FieldTagError`](#FieldTagError) · [`is_varargs_type`](#ast.is_varargs_type) · [`param_source_type`](#ast.param_source_type) · [`has_varargs`](#ast.has_varargs) · [`fixed_param_count`](#ast.fixed_param_count) · [`is_spread_arg`](#ast.is_spread_arg) · [`argument_param_index`](#ast.argument_param_index) · [`call_binding_errors`](#ast.call_binding_errors) · [`variadic_tail_args`](#ast.variadic_tail_args) · [`type_to_string`](#ast.type_to_string) · [`generic_mangle`](#ast.generic_mangle) · [`no_span`](#ast.no_span) · [`span_is_real`](#ast.span_is_real) · [`span_tok`](#ast.span_tok) · [`span_join`](#ast.span_join) · [`span_contains`](#ast.span_contains) · [`span_size`](#ast.span_size) · [`expr_span`](#ast.expr_span) · [`clone_type`](#ast.clone_type) · [`clone_named_arg`](#ast.clone_named_arg) · [`clone_fstring_part`](#ast.clone_fstring_part) · [`clone_comp_clause`](#ast.clone_comp_clause) · [`clone_expr`](#ast.clone_expr) · [`stmt_span`](#ast.stmt_span) · [`body_diverges`](#ast.body_diverges) · [`body_assigns_name`](#ast.body_assigns_name) · [`body_reaches_a_call`](#ast.body_reaches_a_call) · [`expr_reaches_a_call`](#ast.expr_reaches_a_call) · [`prog_error_struct_indices`](#ast.prog_error_struct_indices) · [`ch_is_lower`](#ast.ch_is_lower) · [`ch_is_upper`](#ast.ch_is_upper) · [`ch_is_digit`](#ast.ch_is_digit) · [`ch_is_alpha`](#ast.ch_is_alpha) · [`ch_is_ident_start`](#ast.ch_is_ident_start) · [`ch_is_ident`](#ast.ch_is_ident) · [`parse_field_tag`](#ast.parse_field_tag) · [`is_alnum_ch`](#ast.is_alnum_ch) · [`is_hex_ch`](#ast.is_hex_ch) · [`is_bin_ch`](#ast.is_bin_ch) · [`is_oct_ch`](#ast.is_oct_ch) · [`digit_val`](#ast.digit_val) · [`parse_int_base`](#ast.parse_int_base) · [`decimal_overflows_i64`](#ast.decimal_overflows_i64) · [`decode_string_escape`](#ast.decode_string_escape) · [`hex_nibble`](#ast.hex_nibble) · [`is_quote_block_opener`](#ast.is_quote_block_opener) · [`is_radix_digit`](#ast.is_radix_digit) · [`parse`](#ast.parse) · [`tok_span`](#ast.tok_span) · [`generic_type_form_hint`](#ast.generic_type_form_hint) · [`compound_op_kind`](#ast.compound_op_kind) · [`binop_prec`](#ast.binop_prec) · [`first_is_upper`](#ast.first_is_upper) · [`is_primary_literal`](#ast.is_primary_literal) · [`find_close_brace`](#ast.find_close_brace) · [`is_none_type`](#ast.is_none_type) · [`is_void_return_type`](#ast.is_void_return_type) · [`is_literal`](#ast.is_literal) · [`is_keyword`](#ast.is_keyword) · [`is_operator`](#ast.is_operator) · [`keyword_kind`](#ast.keyword_kind) · [`op_spelling`](#ast.op_spelling)
+**On this page:** [`NodeKind`](#NodeKind) · [`SrcSpan`](#SrcSpan) · [`NamedArg`](#NamedArg) · [`ElseIf`](#ElseIf) · [`CatchClause`](#CatchClause) · [`MatchArm`](#MatchArm) · [`FieldDef`](#FieldDef) · [`Import`](#Import) · [`Param`](#Param) · [`FuncSignature`](#FuncSignature) · [`InterfaceDef`](#InterfaceDef) · [`EnumMemberDef`](#EnumMemberDef) · [`EnumDef`](#EnumDef) · [`StructDef`](#StructDef) · [`FuncDecl`](#FuncDecl) · [`Decorator`](#Decorator) · [`FuncDef`](#FuncDef) · [`MethodDef`](#MethodDef) · [`VariantDef`](#VariantDef) · [`TypeDef`](#TypeDef) · [`AliasDef`](#AliasDef) · [`ConstDef`](#ConstDef) · [`GenericInst`](#GenericInst) · [`GenericStructInst`](#GenericStructInst) · [`Program`](#Program) · [`FieldTagError`](#FieldTagError) · [`FieldTag`](#FieldTag) · [`Lexer`](#Lexer) · [`Parser`](#Parser) · [`Token`](#Token) · [`FieldTagError`](#FieldTagError) · [`is_varargs_type`](#ast.is_varargs_type) · [`param_source_type`](#ast.param_source_type) · [`has_varargs`](#ast.has_varargs) · [`fixed_param_count`](#ast.fixed_param_count) · [`is_spread_arg`](#ast.is_spread_arg) · [`argument_param_index`](#ast.argument_param_index) · [`call_binding_errors`](#ast.call_binding_errors) · [`variadic_tail_args`](#ast.variadic_tail_args) · [`bind_call_args`](#ast.bind_call_args) · [`type_to_string`](#ast.type_to_string) · [`generic_mangle`](#ast.generic_mangle) · [`no_span`](#ast.no_span) · [`span_is_real`](#ast.span_is_real) · [`span_tok`](#ast.span_tok) · [`span_join`](#ast.span_join) · [`span_contains`](#ast.span_contains) · [`span_size`](#ast.span_size) · [`expr_span`](#ast.expr_span) · [`clone_type`](#ast.clone_type) · [`clone_named_arg`](#ast.clone_named_arg) · [`clone_fstring_part`](#ast.clone_fstring_part) · [`clone_comp_clause`](#ast.clone_comp_clause) · [`clone_expr`](#ast.clone_expr) · [`stmt_span`](#ast.stmt_span) · [`if_diverges`](#ast.if_diverges) · [`body_diverges`](#ast.body_diverges) · [`body_assigns_name`](#ast.body_assigns_name) · [`body_reaches_a_call`](#ast.body_reaches_a_call) · [`is_empty_list_lit`](#ast.is_empty_list_lit) · [`expr_reaches_a_call`](#ast.expr_reaches_a_call) · [`prog_error_struct_indices`](#ast.prog_error_struct_indices) · [`ch_is_lower`](#ast.ch_is_lower) · [`ch_is_upper`](#ast.ch_is_upper) · [`ch_is_digit`](#ast.ch_is_digit) · [`ch_is_alpha`](#ast.ch_is_alpha) · [`ch_is_ident_start`](#ast.ch_is_ident_start) · [`ch_is_ident`](#ast.ch_is_ident) · [`json_key_or_name`](#ast.json_key_or_name) · [`json_tag_options`](#ast.json_tag_options) · [`parse_field_tag`](#ast.parse_field_tag) · [`is_alnum_ch`](#ast.is_alnum_ch) · [`is_hex_ch`](#ast.is_hex_ch) · [`is_bin_ch`](#ast.is_bin_ch) · [`is_oct_ch`](#ast.is_oct_ch) · [`digit_val`](#ast.digit_val) · [`parse_int_base`](#ast.parse_int_base) · [`decimal_overflows_i64`](#ast.decimal_overflows_i64) · [`decode_string_escape`](#ast.decode_string_escape) · [`hex_nibble`](#ast.hex_nibble) · [`is_quote_block_opener`](#ast.is_quote_block_opener) · [`is_radix_digit`](#ast.is_radix_digit) · [`parse`](#ast.parse) · [`tok_span`](#ast.tok_span) · [`generic_type_form_hint`](#ast.generic_type_form_hint) · [`compound_op_kind`](#ast.compound_op_kind) · [`binop_prec`](#ast.binop_prec) · [`first_is_upper`](#ast.first_is_upper) · [`is_primary_literal`](#ast.is_primary_literal) · [`find_close_brace`](#ast.find_close_brace) · [`is_none_type`](#ast.is_none_type) · [`is_void_return_type`](#ast.is_void_return_type) · [`is_literal`](#ast.is_literal) · [`is_keyword`](#ast.is_keyword) · [`is_operator`](#ast.is_operator) · [`keyword_kind`](#ast.keyword_kind) · [`op_spelling`](#ast.op_spelling)
 
 ## Constants
 
@@ -70,6 +70,7 @@ that ignores the trailing `span` still matches.
 | `TT_RAISE` | `integer` | `27` |
 | `TT_USE` | `integer` | `28` |
 | `TT_INTERFACE` | `integer` | `29` |
+| `TT_STRUCT` | `integer` | `30` |
 | `TT_ENUM` | `integer` | `31` |
 | `TT_AUTO_ENUM` | `integer` | `32` |
 | `TT_AS` | `integer` | `33` |
@@ -88,44 +89,45 @@ that ignores the trailing `span` still matches.
 | `TT_EXTENDS` | `integer` | `46` |
 | `TT_WITH` | `integer` | `47` |
 | `TT_READONLY` | `integer` | `48` |
-| `TT_KEYWORD_END` | `integer` | `49` |
-| `TT_IS_NOT` | `integer` | `85` |
-| `TT_NOT_IN` | `integer` | `86` |
-| `TT_OPERATOR_BEG` | `integer` | `50` |
-| `TT_WALRUS` | `integer` | `51` |
-| `TT_ASSIGN` | `integer` | `52` |
-| `TT_OP_ASSIGN` | `integer` | `53` |
-| `TT_EQ` | `integer` | `54` |
-| `TT_NEQ` | `integer` | `55` |
-| `TT_LT` | `integer` | `56` |
-| `TT_GT` | `integer` | `57` |
-| `TT_LTE` | `integer` | `58` |
-| `TT_GTE` | `integer` | `59` |
-| `TT_PLUS` | `integer` | `60` |
-| `TT_MINUS` | `integer` | `61` |
-| `TT_STAR` | `integer` | `62` |
-| `TT_SLASH` | `integer` | `63` |
-| `TT_FLOORDIV` | `integer` | `64` |
-| `TT_PERCENT` | `integer` | `65` |
-| `TT_PIPE` | `integer` | `66` |
-| `TT_AMP` | `integer` | `67` |
-| `TT_CARET` | `integer` | `68` |
-| `TT_TILDE` | `integer` | `69` |
-| `TT_SHL` | `integer` | `70` |
-| `TT_SHR` | `integer` | `71` |
-| `TT_DOT` | `integer` | `72` |
-| `TT_COLON` | `integer` | `73` |
-| `TT_ARROW` | `integer` | `74` |
-| `TT_BANG` | `integer` | `75` |
-| `TT_AT` | `integer` | `76` |
-| `TT_COMMA` | `integer` | `77` |
-| `TT_LPAREN` | `integer` | `78` |
-| `TT_RPAREN` | `integer` | `79` |
-| `TT_LBRACKET` | `integer` | `80` |
-| `TT_RBRACKET` | `integer` | `81` |
-| `TT_LBRACE` | `integer` | `82` |
-| `TT_RBRACE` | `integer` | `83` |
-| `TT_OPERATOR_END` | `integer` | `84` |
+| `TT_CLASS` | `integer` | `49` |
+| `TT_KEYWORD_END` | `integer` | `50` |
+| `TT_IS_NOT` | `integer` | `90` |
+| `TT_NOT_IN` | `integer` | `91` |
+| `TT_OPERATOR_BEG` | `integer` | `51` |
+| `TT_WALRUS` | `integer` | `52` |
+| `TT_ASSIGN` | `integer` | `53` |
+| `TT_OP_ASSIGN` | `integer` | `54` |
+| `TT_EQ` | `integer` | `55` |
+| `TT_NEQ` | `integer` | `56` |
+| `TT_LT` | `integer` | `57` |
+| `TT_GT` | `integer` | `58` |
+| `TT_LTE` | `integer` | `59` |
+| `TT_GTE` | `integer` | `60` |
+| `TT_PLUS` | `integer` | `61` |
+| `TT_MINUS` | `integer` | `62` |
+| `TT_STAR` | `integer` | `63` |
+| `TT_SLASH` | `integer` | `64` |
+| `TT_FLOORDIV` | `integer` | `65` |
+| `TT_PERCENT` | `integer` | `66` |
+| `TT_PIPE` | `integer` | `67` |
+| `TT_AMP` | `integer` | `68` |
+| `TT_CARET` | `integer` | `69` |
+| `TT_TILDE` | `integer` | `70` |
+| `TT_SHL` | `integer` | `71` |
+| `TT_SHR` | `integer` | `72` |
+| `TT_DOT` | `integer` | `73` |
+| `TT_COLON` | `integer` | `74` |
+| `TT_ARROW` | `integer` | `75` |
+| `TT_BANG` | `integer` | `76` |
+| `TT_AT` | `integer` | `77` |
+| `TT_COMMA` | `integer` | `78` |
+| `TT_LPAREN` | `integer` | `79` |
+| `TT_RPAREN` | `integer` | `80` |
+| `TT_LBRACKET` | `integer` | `81` |
+| `TT_RBRACKET` | `integer` | `82` |
+| `TT_LBRACE` | `integer` | `83` |
+| `TT_RBRACE` | `integer` | `84` |
+| `TT_OPERATOR_END` | `integer` | `85` |
 | `TT_NEWLINE` | `integer` | `100` |
 | `TT_EOF` | `integer` | `101` |
 | `TT_QUOTE` | `integer` | `102` |
@@ -192,22 +194,22 @@ given as 1-based `(line, col)` pairs. `end_col` is one past the last
 character, so on a single line `end_col - start_col` is the length.
 
 ```gust
-def SrcSpan
+struct SrcSpan
 
-    start_line: integer
-    start_col: integer
-    end_line: integer
-    end_col: integer
+    start_line: i32
+    start_col: i32
+    end_line: i32
+    end_col: i32
 
 end
 ```
 
 **Fields**
 
-- `start_line: integer`
-- `start_col: integer`
-- `end_line: integer`
-- `end_col: integer`
+- `start_line: i32`
+- `start_col: i32`
+- `end_line: i32`
+- `end_col: i32`
 
 ## `NamedArg`
 
@@ -216,12 +218,12 @@ A keyword argument or struct-init field: a `name: value` pair, with
 the source `line`/`col` of the name for diagnostics.
 
 ```gust
-def NamedArg
+struct NamedArg
 
     name: string
     value: ref[Expr]
-    line: integer
-    col: integer
+    line: i32
+    col: i32
 
 end
 ```
@@ -230,8 +232,8 @@ end
 
 - `name: string`
 - `value: ref[Expr]`
-- `line: integer`
-- `col: integer`
+- `line: i32`
+- `col: i32`
 
 ## `ElseIf`
 
@@ -239,7 +241,7 @@ end
 One `else if` branch of an `IfStmt`: a guard condition and its body.
 
 ```gust
-def ElseIf
+struct ElseIf
 
     cond: ref[Expr]
     body: list[Stmt]
@@ -259,12 +261,12 @@ One `catch ErrorType as var` branch of a `TryStmt`: the error type to
 match, the binding name for the caught error, and the handler body.
 
 ```gust
-def CatchClause
+struct CatchClause
 
     error_type: string
     var_name: string
     body: list[Stmt]
-    line: integer
+    line: i32
 
 end
 ```
@@ -274,7 +276,7 @@ end
 - `error_type: string`
 - `var_name: string`
 - `body: list[Stmt]`
-- `line: integer`
+- `line: i32`
 
 ## `MatchArm`
 
@@ -283,13 +285,13 @@ One arm of a `MatchStmt`: the patterns it matches (multiple for an
 `a | b` alternation), the arm body, and an optional guard expression.
 
 ```gust
-def MatchArm
+struct MatchArm
 
     patterns: list[Expr]
     body: list[Stmt]
     has_guard: bool
     guard: ref[Expr]
-    line: integer
+    line: i32
 
 end
 ```
@@ -300,7 +302,7 @@ end
 - `body: list[Stmt]`
 - `has_guard: bool`
 - `guard: ref[Expr]`
-- `line: integer`
+- `line: i32`
 
 ## `FieldDef`
 
@@ -311,7 +313,7 @@ only accessible within its defining package (same model as a `private`
 function/constant), defaulting to public.
 
 ```gust
-def FieldDef
+struct FieldDef
 
     name: string
     ftype: ref[TypeNode]
@@ -319,7 +321,7 @@ def FieldDef
     default_expr: ref[Expr]
     is_private: bool
     is_readonly: bool
-    line: integer
+    line: i32
     tags: list[FieldTag]
 
 end
@@ -333,14 +335,14 @@ end
 - `default_expr: ref[Expr]`
 - `is_private: bool`
 - `is_readonly: bool` — Set by the `readonly` modifier. The field is written at construction and by the declaring struct's own methods; an assignment from anywhere else is rejected.
-- `line: integer` — 1-based source line of the field name, or 0 for a field synthesized by the compiler rather than parsed. Read by the `__LINE__` reflection dunder.
+- `line: i32` — 1-based source line of the field name, or 0 for a field synthesized by the compiler rather than parsed. Read by the `__LINE__` reflection dunder.
 - `tags: list[FieldTag]` — The `key:"value"` pairs of a trailing `#gust:tag` pragma, in source order; empty when the field carries none. Read by the `__TAGS__` reflection dunder and handed to derives.
 
 ## `Import`
 
 <a id="Import" />
 A `use` declaration: the imported package `path`, an optional `alias`
-(`use pkg as alias`), and `from_names` for the `use (a, b) from pkg`
+(`use pkg as alias`), and `from_names` for the `use (a, b) from gust.pkg`
 selective form. `source_file` records the `.g` file the import came from.
 
 `is_path` marks a path-based import (`use "../foo"`): until the package
@@ -351,11 +353,11 @@ ownership treat it like an ordinary name import; `is_path` stays true as
 provenance so import lint rules know the `as` alias names the package.
 
 ```gust
-def Import
+struct Import
 
     path: string
     alias: string
-    line: integer
+    line: i32
     from_names: list[string]
     source_file: string
     is_path: bool
@@ -367,7 +369,7 @@ end
 
 - `path: string`
 - `alias: string`
-- `line: integer`
+- `line: i32`
 - `from_names: list[string]`
 - `source_file: string`
 - `is_path: bool`
@@ -379,15 +381,15 @@ A function/method parameter: its name, declared type, and an optional
 default-value expression.
 
 ```gust
-def Param
+struct Param
 
     name: string
     ptype: ref[TypeNode]
     has_default: bool
     default_value: ref[Expr]
     is_inout: bool
-    line: integer
-    col: integer
+    line: i32
+    col: i32
     is_varargs: bool
 
 end
@@ -400,8 +402,8 @@ end
 - `has_default: bool`
 - `default_value: ref[Expr]`
 - `is_inout: bool`
-- `line: integer` — 1-based source line of the parameter name, or 0 for a parameter synthesized by the compiler rather than parsed.
-- `col: integer` — 1-based source column of the parameter name, or 0 when unknown.
+- `line: i32` — 1-based source line of the parameter name, or 0 for a parameter synthesized by the compiler rather than parsed.
+- `col: i32` — 1-based source column of the parameter name, or 0 when unknown.
 - `is_varargs: bool` — Collect trailing arguments into the list described by ptype.
 
 ## `FuncSignature`
@@ -413,7 +415,7 @@ requirement carries a *default* implementation (`body`) — inherited by any
 conforming struct that does not define its own method of the same name.
 
 ```gust
-def FuncSignature
+struct FuncSignature
 
     name: string
     params: list[Param]
@@ -449,11 +451,11 @@ dispatches through them.
 ```
 
 ```gust
-def InterfaceDef
+struct InterfaceDef
 
     name: string
     methods: list[FuncSignature]
-    line: integer
+    line: i32
     is_private: bool
     docstring: string
     properties: list[FieldDef]
@@ -466,7 +468,7 @@ end
 
 - `name: string`
 - `methods: list[FuncSignature]`
-- `line: integer`
+- `line: i32`
 - `is_private: bool`
 - `docstring: string`
 - `properties: list[FieldDef]` — Property requirements — bare `name: T` lines in the interface body. A conformer satisfies each via a struct field of
@@ -479,12 +481,12 @@ One member of an enum: its name and an optional explicit value
 expression (absent when the enum auto-assigns values).
 
 ```gust
-def EnumMemberDef
+struct EnumMemberDef
 
     name: string
     has_value: bool
     value: ref[Expr]
-    line: integer
+    line: i32
 
 end
 ```
@@ -494,7 +496,7 @@ end
 - `name: string`
 - `has_value: bool`
 - `value: ref[Expr]`
-- `line: integer` — 1-based source line of the member name, or 0 when unknown. Read by the `__LINE__` reflection dunder.
+- `line: i32` — 1-based source line of the member name, or 0 when unknown. Read by the `__LINE__` reflection dunder.
 
 ## `EnumDef`
 
@@ -504,13 +506,13 @@ of the underlying value, and `auto_values` (true when members are
 auto-numbered rather than given explicit values).
 
 ```gust
-def EnumDef
+struct EnumDef
 
     name: string
     backing_type: string
     auto_values: bool
     members: list[EnumMemberDef]
-    line: integer
+    line: i32
     is_private: bool
     docstring: string
     package: string
@@ -524,7 +526,7 @@ end
 - `backing_type: string`
 - `auto_values: bool`
 - `members: list[EnumMemberDef]`
-- `line: integer`
+- `line: i32`
 - `is_private: bool`
 - `docstring: string`
 - `package: string`
@@ -538,16 +540,17 @@ and any generic `type_params` (non-empty marks it a template that is
 monomorphized at codegen time).
 
 ```gust
-def StructDef
+struct StructDef
 
     name: string
     fields: list[FieldDef]
-    line: integer
+    line: i32
     is_private: bool
     iface_list: list[string]
     type_params: list[string]
     docstring: string
     parent: string
+    is_class: bool
     decorators: list[Decorator]
     package: string
 
@@ -558,13 +561,14 @@ end
 
 - `name: string`
 - `fields: list[FieldDef]`
-- `line: integer`
+- `line: i32`
 - `is_private: bool`
 - `iface_list: list[string]`
 - `type_params: list[string]`
 - `docstring: string`
-- `parent: string` — Name of the parent struct in a `def Sub extends Parent` declaration, or "" for a struct with no parent.
-- `decorators: list[Decorator]` — Decorators collected from `@name` / `@name(args...)` lines before `def`.
+- `parent: string` — Name of the parent struct in a `class Sub extends Parent` declaration, or "" for a struct with no parent.
+- `is_class: bool` — True when the declaration was introduced by `class` rather than `struct`, making it a reference type.
+- `decorators: list[Decorator]` — Decorators collected from `@name` / `@name(args...)` lines before the introducing keyword.
 - `package: string` — Package this struct was merged from ("" for user-defined structs in the entry program). Stamped by `merge_package_ast`; the collision pass uses it to mangle a cross-package name clash to `{package}_{name}`.
 
 ## `FuncDecl`
@@ -575,14 +579,14 @@ is provided in a linked `.c`, or a package function surfaced by name only.
 `package` records its owning package for symbol mangling.
 
 ```gust
-def FuncDecl
+struct FuncDecl
 
     name: string
     params: list[Param]
     has_return: bool
     return_type: ref[TypeNode]
     package: string
-    line: integer
+    line: i32
     is_private: bool
     is_foreign: bool
     type_params: list[string]
@@ -599,7 +603,7 @@ end
 - `has_return: bool`
 - `return_type: ref[TypeNode]`
 - `package: string`
-- `line: integer`
+- `line: i32`
 - `is_private: bool`
 - `is_foreign: bool`
 - `type_params: list[string]`
@@ -616,7 +620,7 @@ The decorated function is always passed first, with `args` appended:
 function taking the function plus its arguments.
 
 ```gust
-def Decorator
+struct Decorator
 
     name: string
     args: list[Expr]
@@ -636,14 +640,14 @@ A free function definition with a body. `type_params` (non-empty)
 marks a generic template; `is_async` marks a `def!`.
 
 ```gust
-def FuncDef
+struct FuncDef
 
     name: string
     params: list[Param]
     has_return: bool
     return_type: ref[TypeNode]
     body: list[Stmt]
-    line: integer
+    line: i32
     is_private: bool
     type_params: list[string]
     docstring: string
@@ -651,7 +655,7 @@ def FuncDef
     package: string
     decorators: list[Decorator]
     source_file: string
-    signature_end_line: integer
+    signature_end_line: i32
     is_specialization: bool
 
 end
@@ -664,7 +668,7 @@ end
 - `has_return: bool`
 - `return_type: ref[TypeNode]`
 - `body: list[Stmt]`
-- `line: integer`
+- `line: i32`
 - `is_private: bool`
 - `type_params: list[string]`
 - `docstring: string`
@@ -672,7 +676,7 @@ end
 - `package: string` — Package this function was merged from (empty string for user-defined functions in the entry program). Stamped by `Analyzer.merge_package_ast`; codegen uses it to mangle the C symbol to `{package}_{name}` so cross-package calls link.
 - `decorators: list[Decorator]` — Decorators collected from `@name` / `@name(args...)` lines before `def`.
 - `source_file: string` — The `.g` file this function was parsed from. Lets codegen resolve a qualified-call alias (`cli.foo`) against the imports of the *defining* file rather than the whole merged program, so two files aliasing the same name to different packages don't collide.
-- `signature_end_line: integer` — Source line of the signature's last token — the same as `line` unless the parameter list wraps. Diagnostics about a parameter show `line`..`signature_end_line` so the whole signature is visible. 0 for a synthesized function.
+- `signature_end_line: i32` — Source line of the signature's last token — the same as `line` unless the parameter list wraps. Diagnostics about a parameter show `line`..`signature_end_line` so the whole signature is visible. 0 for a synthesized function.
 - `is_specialization: bool`
 
 ## `MethodDef`
@@ -682,7 +686,7 @@ A method definition `def Struct.method(...)`: like `FuncDef` but bound
 to a receiver struct (`struct_name`). `is_async` marks a `def!` method.
 
 ```gust
-def MethodDef
+struct MethodDef
 
     struct_name: string
     method_name: string
@@ -690,7 +694,7 @@ def MethodDef
     has_return: bool
     return_type: ref[TypeNode]
     body: list[Stmt]
-    line: integer
+    line: i32
     is_private: bool
     type_params: list[string]
     docstring: string
@@ -699,7 +703,7 @@ def MethodDef
     package: string
     is_foreign: bool
     source_file: string
-    signature_end_line: integer
+    signature_end_line: i32
 
 end
 ```
@@ -712,7 +716,7 @@ end
 - `has_return: bool`
 - `return_type: ref[TypeNode]`
 - `body: list[Stmt]`
-- `line: integer`
+- `line: i32`
 - `is_private: bool`
 - `type_params: list[string]`
 - `docstring: string`
@@ -721,7 +725,7 @@ end
 - `package: string` — Package this method was merged from ("" for user code). Stamped by `merge_package_ast`; the collision pass uses it to retarget the method onto its struct's mangled name `{package}_{struct_name}`.
 - `is_foreign: bool` — `def foreign Struct.method(...)` — the implementation lives in a linked `.c`; `body` is empty and codegen emits only a prototype, letting the C symbol `Struct_method(Struct* self, ...)` supply the definition. The receiver crosses the FFI boundary as the struct value, so the C side reads its fields directly (no char*↔GStr* param adapter).
 - `source_file: string` — The `.g` file this method was parsed from — see `FuncDef.source_file`.
-- `signature_end_line: integer` — Source line of the signature's last token — see `FuncDef.signature_end_line`.
+- `signature_end_line: i32` — Source line of the signature's last token — see `FuncDef.signature_end_line`.
 
 ## `VariantDef`
 
@@ -730,11 +734,11 @@ One variant (`case`) of an ADT `TypeDef`: its name and the fields it
 carries.
 
 ```gust
-def VariantDef
+struct VariantDef
 
     name: string
     fields: list[FieldDef]
-    line: integer
+    line: i32
 
 end
 ```
@@ -743,7 +747,7 @@ end
 
 - `name: string`
 - `fields: list[FieldDef]`
-- `line: integer`
+- `line: i32`
 
 ## `TypeDef`
 
@@ -752,11 +756,11 @@ A sum-type declaration `enum Name` with its `case` variants. Non-empty
 `type_params` marks a generic sum-type template.
 
 ```gust
-def TypeDef
+struct TypeDef
 
     name: string
     variants: list[VariantDef]
-    line: integer
+    line: i32
     is_private: bool
     type_params: list[string]
     docstring: string
@@ -769,7 +773,7 @@ end
 
 - `name: string`
 - `variants: list[VariantDef]`
-- `line: integer`
+- `line: i32`
 - `is_private: bool`
 - `type_params: list[string]`
 - `docstring: string`
@@ -787,11 +791,11 @@ by `target` before analysis, so nothing downstream of that substitution
 ever sees the alias.
 
 ```gust
-def AliasDef
+struct AliasDef
 
     name: string
     target: ref[TypeNode]
-    line: integer
+    line: i32
     is_private: bool
     docstring: string
     package: string
@@ -803,7 +807,7 @@ end
 
 - `name: string` — The declared alias name.
 - `target: ref[TypeNode]` — The type the alias stands for.
-- `line: integer` — Source line of the declaration.
+- `line: i32` — Source line of the declaration.
 - `is_private: bool` — Whether the declaration is `private`.
 - `docstring: string` — The declaration's docstring, if any.
 - `package: string` — The owning package, stamped at merge time (empty for a user-program alias). A bare name inside `target` resolves in this package, wherever the alias is referenced from.
@@ -815,12 +819,12 @@ A top-level constant declaration `NAME: constant[Type] = value`, or a
 foreign one, `foreign NAME: constant[Type]`, whose value is defined in C.
 
 ```gust
-def ConstDef
+struct ConstDef
 
     name: string
     ctype: ref[TypeNode]
     value: ref[Expr]
-    line: integer
+    line: i32
     is_private: bool
     docstring: string
     package: string
@@ -835,7 +839,7 @@ end
 - `name: string` — The declared constant name.
 - `ctype: ref[TypeNode]` — Its declared type.
 - `value: ref[Expr]` — The initializer expression; a `NoneLit` placeholder for a foreign constant, which has none.
-- `line: integer` — Source line of the declaration.
+- `line: i32` — Source line of the declaration.
 - `is_private: bool` — Whether the declaration is `private`.
 - `docstring: string` — The declaration's docstring, if any.
 - `package: string` — The owning package, stamped at merge time (empty for a user-program constant). Codegen names the constant's C global `<package>_<name>` from it.
@@ -851,7 +855,7 @@ function name; `type_args` is the concrete type tag for each
 and consumed by codegen's monomorphization pass.
 
 ```gust
-def GenericInst
+struct GenericInst
 
     callee: string
     type_args: list[string]
@@ -874,7 +878,7 @@ driver consumes the list to clone the struct template with substituted
 fields and to specialize every method defined on the template.
 
 ```gust
-def GenericStructInst
+struct GenericStructInst
 
     struct_name: string
     type_args: list[string]
@@ -899,7 +903,7 @@ ownership / privacy / source-file metadata, the entry
 source path, and the module docstring — that codegen reads directly.
 
 ```gust
-def Program
+struct Program
 
     imports: list[Import]
     interfaces: list[InterfaceDef]
@@ -921,6 +925,8 @@ def Program
     source_path: string
     project_version: string
     tracing: bool
+    target_arch: string
+    target_os: string
     docstring: string
     package_doc_keys: list[string]
     package_doc_values: list[string]
@@ -956,6 +962,8 @@ end
 - `source_path: string` — Source path of the entry file. Used for compile-time predefines `__FILE__` / `__NAME__`; populated by the driver before codegen.
 - `project_version: string` — `[project].version` from the project's gust.toml, or "" outside a project. Readable at runtime via the `__VERSION__` predefine; populated by the driver before codegen.
 - `tracing: bool` — True when the build was invoked with `--trace`, so codegen instruments every generated function body with the trace hook. Readable at compile time via the `__TRACING__` predefine; populated by the driver before codegen.
+- `target_arch: string` — Processor architecture of the build target (`x86_64`, `aarch64`, `arm`, …), as `CfgTarget.arch` names it. Selects the target data layout the `gust.layout` module resolves type sizes against, so codegen emits the right allocation and element-stride constants when cross-compiling. "" means the 64-bit host layout. Populated by the driver before codegen.
+- `target_os: string` — Operating system of the build target (`linux`, `macos`, `windows`, `none`, …), as `CfgTarget.os` names it. `none` is the freestanding profile. Lets codegen resolve target conditionals (the stack-limit preamble, the boot handoff) at emit time instead of deferring them to C preprocessor `#if` guards. "" means the host the compiler runs on. Populated by the driver before codegen.
 - `docstring: string` — Module docstring — a leading file-scope docstring (before any declaration), or "" when absent. Readable at runtime via the bare `__DOC__` predefine (alongside `__FILE__` / `__NAME__`).
 - `package_doc_keys: list[string]` — Per-package module docstring, keyed by package name. Populated by `merge_package_ast` from each merged package file's leading docstring (the entry program's own doc stays in `docstring`). Lets codegen answer `inspect.doc(pkgalias)` — the package's one-line description for an `autodoc` page header.
 - `package_doc_values: list[string]`
@@ -974,7 +982,7 @@ Raised when a `#gust:tag` pragma's text is not a well-formed tag.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def FieldTagError implements prelude.Error, Error
+struct FieldTagError implements prelude.Error, Error
 
     message: string
 
@@ -991,10 +999,10 @@ end
 One `key:"value"` pair of a struct field's `#gust:tag` pragma.
 
 ```gust
-def FieldTag
+struct FieldTag
 
     key: string
-    value: string
+    value: list[string]
 
 end
 ```
@@ -1002,7 +1010,7 @@ end
 **Fields**
 
 - `key: string` — The tag key (`json` in `json:"name"`).
-- `value: string` — The unquoted, unescaped value (`name`).
+- `value: list[string]` — The unquoted, unescaped comma-separated parts, trimmed individually.
 
 ## `Lexer`
 
@@ -1019,7 +1027,7 @@ comment until the newline ending its line is emitted carrying it (see
 `CFG_PRAGMA` / `TAG_PRAGMA`).
 
 ```gust
-def Lexer
+struct Lexer
 
     source: string
     filename: string
@@ -1071,7 +1079,7 @@ def Lexer.bracket_depth() -> integer
 
 The number of brackets still open at the cursor — the count of
 `FR_BRACKET` frames on the stack. Used after `tokenize` to tell whether
-input is incomplete (e.g. the REPL's continuation prompt).
+input is incomplete .
 
 ---
 
@@ -1344,8 +1352,10 @@ Read a numeric literal whose first digit `first_char` has already been
 consumed, and return the resulting token tagged at `start_line`/`start_col`.
 A leading `0x`/`0b`/`0o` prefix selects a base-16/2/8 integer (decoded to a
 decimal TT_INT_LIT value); otherwise reads a decimal number, allowing `_`
-separators and a single `.` followed by a digit to make it a TT_FLOAT_LIT.
-Calls `fail` if a base prefix has no digits.
+separators and a single `.` followed by a digit, and an optional `e`/`E`
+exponent with an optional sign — any of the last two makes it a
+TT_FLOAT_LIT. Calls `fail` if a base prefix has no digits or if an `e`/`E`
+exponent has no digits.
 
 ---
 
@@ -1468,7 +1478,7 @@ cursor into it (`pos`), the source `filename` for diagnostics, an
 guarding expression/type recursion against native stack overflow.
 
 ```gust
-def Parser
+struct Parser
 
     tokens: list[Token]
     pos: integer
@@ -1674,6 +1684,17 @@ def Parser.expect_name() -> string
 Consume and return an identifier's text. Keywords are also accepted as
 names (their spelling is returned), so e.g. a method may be named after a
 keyword. Records a failure if the current token is neither.
+
+---
+
+<a id="Parser.at_named_arg" />
+```gust
+def Parser.at_named_arg() -> bool
+```
+
+True when the current token opens a `name: value` argument label.
+Keyword-spelled names are accepted, matching `expect_name`, so a field
+named after a keyword can still be passed by name.
 
 ---
 
@@ -2182,9 +2203,13 @@ unambiguous here.
 def Parser.parse_for_stmt() -> Stmt
 ```
 
-Parse a `for [!] vars in iter ... end` loop, returning a `ForStmt`. An
-optional `!` after `for` marks the loop async; `vars` may be one or more
-comma-separated names (for tuple unpacking).
+Parse a `for [!] vars in iter [if guard] ... end` loop, returning a
+`ForStmt`. An optional `!` after `for` marks the loop async; `vars` may be
+one or more comma-separated names (for tuple unpacking).
+
+A trailing `if guard` is filter sugar: iterations where `guard` is false are
+skipped. It desugars by wrapping the loop body in a guarding `if`, so the
+body still runs under a fresh binding of the loop variables each iteration.
 
 ---
 
@@ -2379,8 +2404,8 @@ def Parser.parse_import() -> Import
 ```
 
 Parse a `use` import statement, returning an `Import`. Handles the
-parenthesized selective form `use (A, B, ...) from pkg`, the comma/`from`
-selective form `use A, B from pkg`, and the whole-module form `use a.b.c
+parenthesized selective form `use (A, B, ...) from gust.pkg`, the comma/`from`
+selective form `use A, B from gust.pkg`, and the whole-module form `use a.b.c
 [as alias]`. The package source may be a dotted name or, for a path
 import, a quoted filesystem path (`use "../foo"`, `use (A) from "./bar"`).
 Records the path, alias, any selected names, and the `is_path` flag.
@@ -2451,11 +2476,33 @@ def Parser.parse_def_or_struct(decorators: list[Decorator]) -> TopLevel
 
 Parse a `def`-introduced top-level construct, dispatching on what
 follows: `def foreign` (→ `TLForeign`), `Name.method(...)`
-(→ `TLMethod`), `name(...)` (a function → `TLFunction`, or a bodyless
-declaration → `TLForeign` in decl mode), or otherwise a struct definition
-(→ `TLStruct`, including `implements` interface list and fields). Absorbs
-the optional `!` async marker and `private` modifier, and attaches any
+(→ `TLMethod`), or `name(...)` (a function → `TLFunction`, or a bodyless
+declaration → `TLForeign` in decl mode). Anything else is a parse error
+naming `struct` / `class`, the keywords that declare a type, and yields
+`TLNothing`. Absorbs the
+optional `!` async marker and `private` modifier, and attaches any
 `decorators` already collected by the caller.
+
+---
+
+<a id="Parser.parse_struct_def" />
+```gust
+def Parser.parse_struct_def(
+    is_class: bool,
+    decorators: list[Decorator],
+) -> TopLevel
+```
+
+Parse a `struct Name` / `class Name` declaration, from the introducing
+keyword through the closing `end`: the name and generic parameters, the
+optional `extends` / `implements` clauses, the docstring, and the field
+lines. `is_class` records which keyword opened it, and becomes
+`StructDef.is_class`.
+
+**Parameters**
+
+- `is_class` — True when the opener was `class`, false for `struct`.
+- `decorators` — Decorators already collected by the caller.
 
 ---
 
@@ -2512,12 +2559,12 @@ A single lexical token: its `kind` (one of the `TT_*` constants), the
 matched source text in `value`, and the 1-based `line`/`col` of its start.
 
 ```gust
-def Token
+struct Token
 
     kind: integer
     value: string
-    line: integer
-    col: integer
+    line: i32
+    col: i32
 
 end
 ```
@@ -2526,8 +2573,8 @@ end
 
 - `kind: integer`
 - `value: string`
-- `line: integer`
-- `col: integer`
+- `line: i32`
+- `col: i32`
 
 ## `FieldTagError`
 
@@ -2537,7 +2584,7 @@ Raised when a `#gust:tag` pragma's text is not a well-formed tag.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def FieldTagError implements prelude.Error, Error
+struct FieldTagError implements prelude.Error, Error
 
     message: string
 
@@ -2627,6 +2674,22 @@ def variadic_tail_args(params: list[Param], args: list[Expr]) -> list[Expr]
 ```
 
 Select tail expressions, keeping a spread separate from fixed slots.
+
+---
+
+<a id="ast.bind_call_args" />
+```gust
+def bind_call_args(
+    params: list[Param],
+    args: list[Expr],
+    named: list[NamedArg],
+) -> list[Expr]
+```
+
+Bind positional/named arguments and defaults without evaluating them.
+
+Keep a variadic tail in source form until the emitter chooses the Gust
+list ABI or the direct/forwarded C variadic ABI.
 
 ---
 
@@ -2789,6 +2852,31 @@ column precision expressions already have.
 
 ---
 
+<a id="ast.if_diverges" />
+```gust
+def if_diverges(
+    body: list[Stmt],
+    elseifs: list[ElseIf],
+    has_else: bool,
+    else_body: list[Stmt],
+) -> bool
+```
+
+Whether an `if` leaves its enclosing block on every path: it has an
+`else`, and each of its branches diverges.
+
+Takes the branches rather than the statement so code generation, which
+lowers an `if` from its decomposed parts, can ask the same question.
+
+**Parameters**
+
+- `body: list[Stmt]` — The `then` branch.
+- `elseifs: list[ElseIf]` — The `elseif` branches.
+- `has_else: bool` — Whether an `else` branch is present.
+- `else_body: list[Stmt]` — The `else` branch.
+
+---
+
 <a id="ast.body_diverges" />
 ```gust
 def body_diverges(body: list[Stmt]) -> bool
@@ -2841,6 +2929,20 @@ after it.
 **Parameters**
 
 - `body: list[Stmt]` — The statements to search.
+
+---
+
+<a id="ast.is_empty_list_lit" />
+```gust
+def is_empty_list_lit(e: Expr) -> bool
+```
+
+Whether `e` is the literal `[]`, which names no element type of its own
+and so takes one from the slot or the operand it meets.
+
+**Parameters**
+
+- `e: Expr` — The expression to test.
 
 ---
 
@@ -2926,6 +3028,38 @@ def ch_is_ident(ch: string) -> bool
 ```
 
 [a-zA-Z0-9_] — a character that may continue an identifier.
+
+---
+
+<a id="ast.json_key_or_name" />
+```gust
+def json_key_or_name(name: string, tags: list[FieldTag]) -> string
+```
+
+Return the JSON key for a field: the name portion of its `json:"..."`
+tag if present, falling back to `name` when the field has no `json` tag or
+the tag's name portion is empty. The name portion is the value up to the
+first comma, so `json:"email,omit_empty"` yields `email`.
+
+**Parameters**
+
+- `name: string` — The field's declared name.
+- `tags: list[FieldTag]` — The field's parsed `#gust:tag` pairs.
+
+---
+
+<a id="ast.json_tag_options" />
+```gust
+def json_tag_options(tags: list[FieldTag]) -> list[string]
+```
+
+Return the comma-separated options listed after the name in the field's
+`json:"..."` tag value. Empty when the field has no `json` tag, or when the
+value has only a name. `json:"email,omit_empty"` yields `["omit_empty"]`.
+
+**Parameters**
+
+- `tags: list[FieldTag]` — The field's parsed `#gust:tag` pairs.
 
 ---
 

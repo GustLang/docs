@@ -86,6 +86,16 @@ an ordinary build.
 `trace.enabled()` is an ordinary call saying whether a hook is registered right
 now. Registration works in any build; only an instrumented one ever reports.
 
+`trace.clear_hook()` removes the installed hook. Events stop being delivered and
+go back to costing a single null check, so it is how you scope tracing to one
+phase of a run:
+
+```gust
+trace.set_hook(on_event)
+run_the_interesting_part()
+trace.clear_hook()
+```
+
 ## Limits
 
 Read these before you trust a trace.

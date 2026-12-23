@@ -7,15 +7,15 @@ A single reference of every type Gust knows about.
 
 ## Primitives
 
-| Type      | Description                       | Example          | C mapping   |
-|-----------|-----------------------------------|------------------|-------------|
-| `string`  | UTF-8 text (heap-allocated)       | `"hello"`        | `GStr*`     |
-| `integer` | 64-bit signed integer             | `8080`           | `int64_t`   |
-| `float`   | 64-bit double-precision float     | `3.14`           | `double`    |
-| `bool`    | Boolean                           | `true` / `false` | `bool`      |
-| `none`    | The unit / void type              | `none`           | `void`      |
-| `Any`     | Tagged union that can hold any value | anything       | `GValue`    |
-| `bytes`   | Mutable sequence of raw octets (0-255) | `b"\x00\xff"`  | `GBytes*`   |
+| Type      | Description                            | Example          | C mapping |
+| --------- | -------------------------------------- | ---------------- | --------- |
+| `string`  | UTF-8 text (heap-allocated)            | `"hello"`        | `GStr*`   |
+| `integer` | 64-bit signed integer                  | `8080`           | `int64_t` |
+| `float`   | 64-bit double-precision float          | `3.14`           | `double`  |
+| `bool`    | Boolean                                | `true` / `false` | `bool`    |
+| `none`    | The unit / void type                   | `none`           | `void`    |
+| `Any`     | Tagged union that can hold any value   | anything         | `GValue`  |
+| `bytes`   | Mutable sequence of raw octets (0-255) | `b"\x00\xff"`    | `GBytes*` |
 
 ### `Any`
 
@@ -43,11 +43,17 @@ type pattern, and recover the value with `as`. See
 
 An operation that needs a static shape has to be told what to expect first. A
 bare `Any` cannot be indexed (`G0113`), read through (`G0110`), destructured
-(`G0901`), or used as an operand of arithmetic, ordering or `in` (`G0115`) —
-cast it to the concrete type, or prove the type with a runtime test, and operate
-on that. What does work unchanged is the boxed value itself: interpolating it,
-testing it with `is`, matching a type pattern against it, and iterating an `Any`
-that holds a list.
+(`G0901`), or used as an operand of arithmetic or ordering (`G0115`) — cast it
+to the concrete type, or prove the type with a runtime test, and operate on
+that. What does work unchanged is the boxed value itself: interpolating it,
+testing it with `is`, matching a type pattern against it, and `in` (`v in xs`
+compares the boxed value against each element).
+
+<Warning>
+Do **not** iterate an `Any` that holds a list. `for x in a` runs the right
+number of times but reads each element at the wrong type, yielding `none` or
+`<unknown>` with no diagnostic. Cast first — `for x in (a as list[integer])`.
+</Warning>
 
 ### `bytes`
 
@@ -78,6 +84,71 @@ print(b"a\x00b" == b"a\x00c") # false — the octets past the NUL differ
 
 Full reference → [bytes](/builtins/bytes).
 
+## Sized integer and float types
+
+Use these when a value's **width** is part of its meaning: a field in a C struct,
+a register or protocol field, a device descriptor. For ordinary arithmetic,
+`integer` and `float` are the right types.
+
+| Type  | Width   | Range                             | C mapping |
+| ----- | ------- | --------------------------------- | --------- |
+| `i64` | 64 bits | same as `integer`                 | `int64_t` |
+| `i32` | 32 bits | -2 147 483 648 … 2 147 483 647    | `int32_t` |
+| `i16` | 16 bits | -32 768 … 32 767                  | `int16_t` |
+| `i8`  | 8 bits  | -128 … 127                        | `int8_t`  |
+| `i1`  | 1 bit   | a single bit, stored in a byte    | `int8_t`  |
+| `f64` | 64 bits | same as `float`                   | `double`  |
+| `f32` | 32 bits | single precision                  | `float`   |
+
+`i1` is the odd one: its logical width is **one bit**, which is what governs
+shifting and masking, even though it occupies a whole `int8_t` in the emitted C.
+
+All of these are **signed**. There are no unsigned Gust types — an unsigned C
+field is spelled `uint8_t` / `uint32_t` in a
+[`@c_shim`](/lang/ffi-gust#c_shim-export-a-gust-body-under-a-fixed-abi)
+signature or in a `dl` call, and read into a signed Gust type of the same width.
+
+### Writing one
+
+There is no literal suffix. `x := 1` is always an `integer`, never an `i8`, so a
+sized value only ever comes from an annotation, a field, a parameter, a return
+type, or an `as` cast:
+
+```gust
+flags: i8 = 0b0000_0011
+mask: i32 = 0xFFFF
+scale: f32 = 1.5
+```
+
+### Converting
+
+Widening and narrowing against `integer` / `float` is **implicit** in both
+directions, and so is a conversion between two sized widths — an assignment, a
+parameter, a return, or a field accepts any of them with no cast:
+
+```gust
+small: i16 = 1000
+wide: integer = small     # exact
+back: i8 = small          # narrowed, truncated to 8 bits
+f: f32 = 1.5
+d: float = f              # exact
+```
+
+Only the *operand* rule is stricter: a bitwise or shift operator needs both
+sides at the same width, a plain `integer` coerces into a sized operand's width,
+and two different sized widths in one bitwise expression is an error. See
+[Operators](/lang/operators).
+
+### Overflow
+
+Narrowing keeps the low bits and discards the rest, and arithmetic that leaves a
+width's range wraps around it in two's complement — `127` plus `1` in an `i8` is
+`-128`, not an error and not a saturating clamp. Widening back to `integer` is
+always exact, so cast up before arithmetic that could leave the range.
+
+For reading and writing sized values at a raw address, pair these types with
+[`unsafe`](/stdlib/unsafe)'s `load32` / `store32` / `load_float32` family.
+
 ## Collections
 
 ### `list[T]`
@@ -106,7 +177,7 @@ status: dict[string, string] = {
     "db":  "offline",
 }
 status["cache"] = "online"
-v := status["web"]            # fatal runtime error if missing — use .get() to test
+v := status["web"]            # raises KeyError if missing — use .get() to test
 ```
 
 ## Union types (`A | B`)
@@ -155,7 +226,7 @@ declared `none` has no representation at all, so it is a compile error
 (`G0117`): drop it, give it the type it actually carries, or write `T | none` to
 mean "a value or nothing".
 
-A `A | B` union holds one of several *existing* types as-is. When you want each
+A `A | B` union holds one of several _existing_ types as-is. When you want each
 alternative to carry its own named fields, declare a **tagged union** — a
 sum-type `enum` — instead; see [Tagged unions](#tagged-unions-sum-type-enums).
 
@@ -192,7 +263,7 @@ reducer: Function(integer, integer)[integer] = add
 op: Function(string)[string] = shout              # any matching def works
 ```
 
-## Tuple types `(A, B, ...)`
+## Tuple types `tuple[A, B]`
 
 Tuples show up most often as multiple return values:
 
@@ -206,23 +277,25 @@ end
 host, port := parse_port("web:8080")
 ```
 
-Tuples are structural — two `(integer, string)` tuples are interchangeable.
+Tuples are structural — two `tuple[integer, string]` tuples are interchangeable.
 
 ## Structs
 
-User-defined records. Declared with `def`, just like functions:
+User-defined records. Declared with `struct`:
 
 ```gust
-def Server
+struct Server
     name: string
     ip:   string
     online: bool
 end
 ```
 
-A struct that `extends` another (`def Dog extends Animal`) becomes a **class**
-— a refcounted reference type with virtual dispatch. See
-[Structs → Classes](/lang/structs#classes-and-inheritance-extends).
+A `struct` is a **value type** — assigning or passing one copies it. Declare the
+record with `class` instead to get a **reference type**: a refcounted object that
+is shared rather than copied, and the only kind of type that can take part in an
+`extends` hierarchy with virtual dispatch. See
+[Structs → Classes and inheritance](/lang/structs#classes-and-inheritance-extends).
 
 Full treatment → [Structs](/lang/structs).
 
@@ -245,7 +318,7 @@ An error is an ordinary struct that `implements Error` — the prelude
 interface that pins `message: string` as every error's first field:
 
 ```gust
-def NetError implements Error
+struct NetError implements Error
     message: string
     host: string
 end
@@ -291,6 +364,7 @@ cell.value = 42
 print(cell.value)         # 42
 ```
 
+<a id="type-aliases-type-name" />
 ## Type aliases (`type Name = ...`)
 
 A `type` declaration gives an existing type a second name. It is most useful for
@@ -314,7 +388,7 @@ type Label = string
 type Row = list[Number]
 type Registry = dict[Label, Row]
 type Renderer = Function(Number)[Label]
-type Entry = (Label, Number)
+type Entry = tuple[Label, Number]
 ```
 
 An alias is **transparent**: it introduces a spelling, not a type. `Number` and
@@ -364,9 +438,16 @@ enum and the compiler boxes it for you. See
 
 ## Type conversions
 
-Gust does almost no implicit conversion. The one exception is conversion
-between the two numeric types, `integer` and `float`; everything else uses the
-explicit `as` operator.
+Gust does little implicit conversion. Four conversions happen with no cast;
+everything else uses the explicit `as` operator.
+
+- Between the two numeric types, `integer` and `float` (below).
+- Between `integer`/`float` and the [sized numeric types](#sized-integer-and-float-types),
+  which widen and narrow against them in either direction.
+- From an `integer` literal or value into a sized operand's width, so a sized
+  value and a plain `integer` mix in one expression. See
+  [Operators](/lang/operators).
+- From a [backed enum](#enums) to its backing primitive.
 
 ### Numeric conversion (implicit)
 
@@ -402,12 +483,12 @@ Each primitive defines the conversions that make sense for it. The `as` operator
 dispatches through per-type conversion methods (`__string`, `__integer`,
 `__float`, `__bool`).
 
-| From → to    | `string`               | `integer`         | `float`         | `bool`             |
-|--------------|------------------------|-------------------|-----------------|--------------------|
-| `integer`    | decimal text           | identity          | exact value     | `0` → `false`, else `true` |
-| `float`      | decimal text           | truncate toward 0 | identity        | `0.0` → `false`, else `true` |
-| `string`     | identity               | parse (or raise)  | parse (or raise)| `""` → `false`, else `true` |
-| `bool`       | `"true"` / `"false"`   | `1` / `0`         | `1.0` / `0.0`   | identity           |
+| From → to | `string`             | `integer`         | `float`          | `bool`                       |
+| --------- | -------------------- | ----------------- | ---------------- | ---------------------------- |
+| `integer` | decimal text         | identity          | exact value      | `0` → `false`, else `true`   |
+| `float`   | decimal text         | truncate toward 0 | identity         | `0.0` → `false`, else `true` |
+| `string`  | identity             | parse (or raise)  | parse (or raise) | `""` → `false`, else `true`  |
+| `bool`    | `"true"` / `"false"` | `1` / `0`         | `1.0` / `0.0`    | identity                     |
 
 A `string as integer` or `string as float` on non-numeric input raises
 `ValueError`:
@@ -421,25 +502,26 @@ end
 ```
 
 Casting an operand to the type it already has is a no-op. `x as integer` where
-`x` is already an `integer` is flagged as unnecessary (`W0506`).
+`x` is already an `integer` is flagged as unnecessary (`W0506`), and so is a
+cast to a struct, class, enum, or interface the value already has — including
+one it was narrowed to by an `is` test.
 
 ### Struct conversions with dunders
 
 A struct converts to a primitive or collection when it defines the matching
 zero-argument conversion method. The `as` target selects the method:
 
-| Target        | Method     |
-|---------------|------------|
-| `integer`     | `__integer`|
-| `float`       | `__float`  |
-| `string`      | `__string` |
-| `bool`        | `__bool`   |
-| `list[T]`     | `__list`   |
-| `dict[K, V]`  | `__dict`   |
-| a tuple type  | `__tuple`  |
+| Target       | Method      |
+| ------------ | ----------- |
+| `integer`    | `__integer` |
+| `float`      | `__float`   |
+| `string`     | `__string`  |
+| `bool`       | `__bool`    |
+| `list[T]`    | `__list`    |
+| `dict[K, V]` | `__dict`    |
 
 ```gust
-def Point
+struct Point
     x: integer
     y: integer
 end
@@ -459,6 +541,12 @@ The method must take no arguments and return exactly the target type, or the
 cast is rejected. Casting a struct to a target with no matching dunder is a
 compile error that names the method to add.
 
+<Note>
+A seventh hook, `__tuple`, is recognized by name for a cast to a tuple type, but
+`value as tuple[...]` does not currently compile — the build fails in the
+generated C. Return the tuple from an ordinary named method until that is fixed.
+</Note>
+
 ### A dict as a struct
 
 Casting a `dict` to a struct type builds the struct by reading each field from
@@ -466,7 +554,7 @@ the dict under its own name. The dict's value type may be `Any` (each value is
 unboxed to its field type) or already concrete:
 
 ```gust
-def Person
+struct Person
     name: string
     age:  integer
 end
@@ -502,14 +590,28 @@ end
 
 Casting any value `as Any` boxes it into a `GValue`; casting an `Any` back to a
 concrete type unboxes it and checks the runtime tag, raising `ValueError` on a
-mismatch. A boxed container keeps its element type — the tag captured at box
-time is what a later `is`/`as` compares against, so element types are not
-erased.
+mismatch.
+
+A boxed container keeps its element type **only when a typed container is what
+was boxed**. Box a *variable* and the tag is captured from its declared type:
 
 ```gust
-box: Any = [1, 2, 3]        # tag remembers list[integer]
-xs := box as list[integer]  # unboxed back to the concrete list
+xs: list[integer] = [1, 2, 3]
+box: Any = xs               # tag remembers list[integer]
+print(box is list[integer]) # true
+back := box as list[integer]
 ```
+
+A container **literal** written straight into an `Any` slot carries no such tag:
+
+```gust
+box: Any = [1, 2, 3]
+print(box is list[integer]) # false — no box-time element tag
+```
+
+The following `box as list[integer]` is then an unchecked pointer pass-through
+rather than a tag-checked unbox, so it cannot report a mismatch. Bind the
+literal to a typed name first whenever the element type has to survive the trip.
 
 Assigning or passing a concrete container where an `Any`-slot container is
 expected widens it — `list[T]` → `list[Any]` and `dict[K, T]` → `dict[K, Any]`
@@ -533,8 +635,12 @@ target — a collection to a number, a scalar to a collection, or anything
 
 Three sources have no conversion at all, and are rejected with the same code:
 
-- An **interface value**, whose concrete type is only known at runtime. Narrow
-  it with `value is Impl` first, then cast the narrowed value.
+- An **interface value**. Once a value is boxed into an interface-typed binding
+  there is no way back to the concrete type: `value as Impl` is `G0403`, and
+  `value is Impl` does not help — it evaluates `false` even for the type that
+  really is in the box. Keep the concrete value if you will need it, or declare
+  the type a `class` and use a base-class binding, which does narrow. See
+  [Interfaces](/lang/interfaces).
 - A **sum-type enum**, whose variants carry different payloads and so share no
   one scalar or textual form. `match` on the variants, or interpolate the value
   into an f-string for its text.
@@ -621,7 +727,7 @@ arguments in brackets, `Name[Arg, ...]`. This is the type you annotate a
 variable, field, parameter, or return with:
 
 ```gust
-def Cell[T]
+struct Cell[T]
     value: T
 end
 
@@ -638,15 +744,15 @@ The built-in generics — `list[T]`, `dict[K, V]`, `tuple[...]`, `ref[T]`, and
 
 ## Inference rules (quick reference)
 
-| You wrote                | Inferred type             |
-|--------------------------|---------------------------|
-| `x := 3`                 | `integer`                 |
-| `x := 3.0`               | `float`                   |
-| `x := "s"`               | `string`                  |
-| `x := [1, 2]`            | `list[integer]`           |
-| `x := []`                | **error** — annotate      |
-| `x := {"a": 1}`          | `dict[string, integer]`   |
-| `x := (1, "y")`          | `(integer, string)`       |
-| `x := f(y)`              | f's declared return type  |
-| `x := 7 / 2`             | `float`                   |
-| `x := 7 // 2`            | `integer`                 |
+| You wrote       | Inferred type                                                        |
+| --------------- | -------------------------------------------------------------------- |
+| `x := 3`        | `integer`                                                            |
+| `x := 3.0`      | `float`                                                              |
+| `x := "s"`      | `string`                                                             |
+| `x := [1, 2]`   | `list[integer]`                                                      |
+| `x := []`       | inference waits until the first item is appended to lock-in the type |
+| `x := {"a": 1}` | `dict[string, integer]`                                              |
+| `x := (1, "y")` | `tuple[integer, string]`                                             |
+| `x := f(y)`     | f's declared return type                                             |
+| `x := 7 / 2`    | `float`                                                              |
+| `x := 7 // 2`   | `integer`                                                            |

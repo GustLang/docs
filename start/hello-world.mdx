@@ -165,13 +165,20 @@ scaffold a project with `gust init`:
 
 ```bash
 $ gust init hello
+Created Gust project 'hello' in hello
+Next:
+  cd hello
+  gustc run
+  gustc test
 $ cd hello
 $ gust run
-Hello, world!
+built: hello/build/hello
+Hello from hello!
 ```
 
-`gust init` writes a `gust.toml`, a `src/main.g` entry point, and a `tests/`
-directory. Once a `gust.toml` exists, `gust run`, `gust build`, and `gust
+`gust init` writes a `gust.toml`, a `src/main.g` entry point that greets by the
+project's own name, a `tests/test_basic.g` sample test, and a `.gitignore`
+covering `build/` and `*.o`. Once a `gust.toml` exists, `gust run`, `gust build`, and `gust
 test` default to the entry declared in it — you no longer name a file on the
 command line. See [project configuration](/tooling/project-config) for the
 `gust.toml` format.

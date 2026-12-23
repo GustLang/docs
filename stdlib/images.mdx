@@ -13,15 +13,33 @@ JPEG, BMP, GIF (first frame), TGA, PSD, HDR, and PNM; encoding covers PNG,
 JPEG, BMP, and TGA. Images are 8-bit/channel in mode `L`, `LA`, `RGB`, or
 `RGBA`.
 
+A Radiance `.hdr` file carries more range than 8 bits can hold. `open` decodes
+it like any other image, tone-mapping it down to 8 bits on the way in; `open_hdr`
+instead keeps the linear float samples in an `HDRImage`, which `tone_map` turns
+into an 8-bit `Image` when the range is no longer needed.
+
+OpenEXR is the other high-range format, and it has its own pair of entry points
+rather than riding `open` and `save`: `open_exr` decodes a scanline `.exr` file
+into an `HDRImage` and `save_exr` writes one back out. Both are native-only,
+since the EXR compressors run on the system zlib.
+
 `open` decodes a file into an `Image` holding its pixels. Every operation —
 resize, thumbnail, crop, rotate, mode conversion, grayscale, and blur — is a
 method returning a new `Image`, so a pipeline runs entirely in memory and
 touches the disk once, at the closing `save`. Use `info` when only a file's
-dimensions and format are wanted: it reads the header without decoding.
+dimensions and format are wanted: it reads the header without decoding, and
+`decode` when the encoded bytes are already in memory rather than on disk.
 
-Decoding, encoding, and resizing run through the stb libraries; every other
-operation — channel conversion, colour fill, luma, sampling, blur, crop, and
-rotate — runs in pure Gust over the decoded pixels.
+Pictures that are built rather than processed want the other half of the
+package: `canvas` opens a mutable surface to draw rectangles, lines, circles,
+polygons, text and other images onto, and `to_image` hands the result back.
+Text is set with a `Font`, loaded from a file by `open_font` or found among
+the installed ones by `system_font`.
+
+Decoding, encoding, resizing, and glyph rasterizing run through the stb
+libraries; every other operation — channel conversion, colour fill, luma,
+sampling, blur, crop, rotate, and all drawing — runs in pure Gust over the
+decoded pixels.
 
 **Examples**
 
@@ -43,7 +61,537 @@ have, so it does not exist on that family.
 Only available where `family != "ti"`.
 </Note>
 
-**On this page:** [`Image`](#Image) · [`ImageInfo`](#ImageInfo) · [`open`](#images.open) · [`info`](#images.info) · [`new_image`](#images.new_image) · [`from_pixels`](#images.from_pixels)
+**On this page:** [`Canvas`](#Canvas) · [`Font`](#Font) · [`TextExtent`](#TextExtent) · [`TextMask`](#TextMask) · [`InkBox`](#InkBox) · [`HDRImage`](#HDRImage) · [`Image`](#Image) · [`ImageInfo`](#ImageInfo) · [`canvas`](#images.canvas) · [`canvas_from`](#images.canvas_from) · [`open_exr`](#images.open_exr) · [`save_exr`](#images.save_exr) · [`open_font`](#images.open_font) · [`system_font`](#images.system_font) · [`open_hdr`](#images.open_hdr) · [`open`](#images.open) · [`decode`](#images.decode) · [`info`](#images.info) · [`new_image`](#images.new_image) · [`from_pixels`](#images.from_pixels)
+
+## `Canvas`
+
+<a id="Canvas" />
+A pixel buffer drawn on in place.
+
+A canvas is a reference: a function handed one draws on its caller's
+surface. Use `canvas_from(surface.to_image())` for a copy to draw on
+separately.
+
+```gust
+class Canvas
+
+    pixels: bytes
+    width: integer
+    height: integer
+    channels: integer
+
+end
+```
+
+**Fields**
+
+- `pixels: bytes` — Row-major 8-bit pixel bytes, `width` × `height` × `channels`.
+- `width: integer` — Surface width in pixels.
+- `height: integer` — Surface height in pixels.
+- `channels: integer` — Bytes per pixel — 1 (`L`), 2 (`LA`), 3 (`RGB`), or 4 (`RGBA`). `mode` reports the same thing as a name.
+
+**Methods**
+
+<a id="Canvas.mode" />
+```gust
+def Canvas.mode() -> string
+```
+
+The pixel mode name — `L`, `LA`, `RGB`, or `RGBA`.
+
+---
+
+<a id="Canvas.pixel" />
+```gust
+def Canvas.pixel(x: integer, y: integer) -> list[integer]
+```
+
+The colour at `x`, `y` as red, green, blue and alpha, each 0 to 255.
+A point outside the surface reads as transparent black.
+
+**Parameters**
+
+- `x` — Pixels from the left edge.
+- `y` — Pixels from the top edge.
+
+---
+
+<a id="Canvas.set_pixel" />
+```gust
+def Canvas.set_pixel(x: integer, y: integer, color: string) -> none
+```
+
+Paint the single pixel at `x`, `y`, compositing when `color` carries
+alpha. A point outside the surface is ignored.
+
+**Parameters**
+
+- `x` — Pixels from the left edge.
+- `y` — Pixels from the top edge.
+- `color` — The colour to paint.
+
+**Raises**
+
+- `ValueError` — The colour cannot be parsed.
+
+---
+
+<a id="Canvas.fill_rect" />
+```gust
+def Canvas.fill_rect(
+    x: integer,
+    y: integer,
+    w: integer,
+    h: integer,
+    color: string,
+) -> none
+```
+
+Paint the rectangle whose top-left corner is `x`, `y`.
+
+**Parameters**
+
+- `x` — Left edge, in pixels from the left of the surface.
+- `y` — Top edge, in pixels from the top of the surface.
+- `w` — Width in pixels.
+- `h` — Height in pixels.
+- `color` — The colour to paint.
+
+**Raises**
+
+- `ValueError` — The colour cannot be parsed.
+
+---
+
+<a id="Canvas.draw_rect" />
+```gust
+def Canvas.draw_rect(
+    x: integer,
+    y: integer,
+    w: integer,
+    h: integer,
+    color: string,
+    thickness: integer,
+) -> none
+```
+
+Outline the rectangle whose top-left corner is `x`, `y`, the border
+drawn inside the rectangle.
+
+**Parameters**
+
+- `x` — Left edge, in pixels from the left of the surface.
+- `y` — Top edge, in pixels from the top of the surface.
+- `w` — Width in pixels.
+- `h` — Height in pixels.
+- `color` — The colour to draw in.
+- `thickness` — Border width in pixels. A thickness of zero or less draws nothing.
+
+**Raises**
+
+- `ValueError` — The colour cannot be parsed.
+
+---
+
+<a id="Canvas.draw_line" />
+```gust
+def Canvas.draw_line(
+    x0: integer,
+    y0: integer,
+    x1: integer,
+    y1: integer,
+    color: string,
+    thickness: integer,
+) -> none
+```
+
+Draw a straight line from `x0`, `y0` to `x1`, `y1`.
+
+**Parameters**
+
+- `x0` — Where the line starts, in pixels from the left of the surface.
+- `y0` — Where the line starts, in pixels from the top of the surface.
+- `x1` — Where the line ends, in pixels from the left of the surface.
+- `y1` — Where the line ends, in pixels from the top of the surface.
+- `color` — The colour to draw in.
+- `thickness` — Line width in pixels. A thickness of zero or less draws nothing.
+
+**Raises**
+
+- `ValueError` — The colour cannot be parsed.
+
+---
+
+<a id="Canvas.fill_circle" />
+```gust
+def Canvas.fill_circle(
+    cx: integer,
+    cy: integer,
+    radius: integer,
+    color: string,
+) -> none
+```
+
+Paint the disc of `radius` pixels centred on `cx`, `cy`.
+
+**Parameters**
+
+- `cx` — Centre, in pixels from the left of the surface.
+- `cy` — Centre, in pixels from the top of the surface.
+- `radius` — Radius in pixels.
+- `color` — The colour to paint.
+
+**Raises**
+
+- `ValueError` — The colour cannot be parsed.
+
+---
+
+<a id="Canvas.draw_circle" />
+```gust
+def Canvas.draw_circle(
+    cx: integer,
+    cy: integer,
+    radius: integer,
+    color: string,
+    thickness: integer,
+) -> none
+```
+
+Draw the outline of the circle of `radius` pixels centred on `cx`,
+`cy`, the stroke drawn inside the radius.
+
+**Parameters**
+
+- `cx` — Centre, in pixels from the left of the surface.
+- `cy` — Centre, in pixels from the top of the surface.
+- `radius` — Radius in pixels.
+- `color` — The colour to draw in.
+- `thickness` — Stroke width in pixels. A thickness of zero or less draws nothing.
+
+**Raises**
+
+- `ValueError` — The colour cannot be parsed.
+
+---
+
+<a id="Canvas.fill_polygon" />
+```gust
+def Canvas.fill_polygon(points: list[integer], color: string) -> none
+```
+
+Paint the polygon through `points`, which is read as alternating x and
+y coordinates and closed automatically. Self-intersecting outlines are
+filled by the even-odd rule.
+
+**Parameters**
+
+- `points` — The corners, as `x0, y0, x1, y1, …`. Fewer than three corners paints nothing.
+- `color` — The colour to paint.
+
+**Raises**
+
+- `ValueError` — The colour cannot be parsed, or `points` holds an odd number of values.
+
+---
+
+<a id="Canvas.draw_mask" />
+```gust
+def Canvas.draw_mask(
+    x: integer,
+    y: integer,
+    mask: TextMask,
+    color: string,
+) -> none
+```
+
+Paint `color` through `mask`, its top-left corner at `x`, `y`: where
+the mask covers a pixel completely the colour lands as it is, and where it
+covers it partly the colour is composited in proportion. This is what
+makes set text look smooth at its edges.
+
+**Parameters**
+
+- `x` — Left edge, in pixels from the left of the surface.
+- `y` — Top edge, in pixels from the top of the surface.
+- `mask` — The coverage mask to paint through.
+- `color` — The colour to paint.
+
+**Raises**
+
+- `ValueError` — The colour cannot be parsed.
+
+---
+
+<a id="Canvas.draw_text" />
+```gust
+def Canvas.draw_text(
+    x: integer,
+    y: integer,
+    text: string,
+    typeface: Font,
+    size: float,
+    color: string,
+) -> none
+```
+
+Set `text` with its box's top-left corner at `x`, `y`.
+
+The box is what `Font.measure` reports: as tall as the font's ascent over
+its descent, so text set at the same `y` lines up whether or not it has
+tall or descending letters. Use `measure` when the text has to be placed
+by its baseline or centred.
+
+**Parameters**
+
+- `x` — Left edge, in pixels from the left of the surface.
+- `y` — Top edge, in pixels from the top of the surface.
+- `text` — The string to set. Newlines start a new line.
+- `typeface` — The font to set it in.
+- `size` — The em size in pixels.
+- `color` — The colour to set it in.
+
+**Raises**
+
+- `ValueError` — The colour cannot be parsed, or the font cannot be read.
+
+---
+
+<a id="Canvas.paste" />
+```gust
+def Canvas.paste(source: Image, x: integer, y: integer) -> none
+```
+
+Draw `source` with its top-left corner at `x`, `y`, compositing where
+the source has alpha. The source is converted to this surface's pixel mode
+if it is in another.
+
+**Parameters**
+
+- `source` — The image to draw.
+- `x` — Left edge, in pixels from the left of the surface.
+- `y` — Top edge, in pixels from the top of the surface.
+
+---
+
+<a id="Canvas.to_image" />
+```gust
+def Canvas.to_image() -> Image
+```
+
+The surface as an immutable image, sharing no pixels with it.
+
+---
+
+<a id="Canvas.save" />
+```gust
+def Canvas.save(path: string, format: string) -> string
+```
+
+Encode the surface to `path` and return the canonical format written.
+
+**Parameters**
+
+- `path` — Destination path to write.
+- `format` — Output format — `PNG`, `JPEG`, `BMP`, or `TGA`. Empty infers it from the `path` extension.
+
+**Raises**
+
+- `IOError` — The format is unknown, cannot be inferred, or the write fails.
+
+## `Font`
+
+<a id="Font" />
+A font file held in memory.
+
+```gust
+struct Font
+
+    data: bytes
+    path: string
+
+end
+```
+
+**Fields**
+
+- `data: bytes` — The font file's bytes.
+- `path: string` — Where the file was read from, for error messages.
+
+**Methods**
+
+<a id="Font.measure" />
+```gust
+def Font.measure(text: string, size: float) -> TextExtent
+```
+
+The box `text` would occupy, set at `size` pixels per em, without
+rasterizing it.
+
+**Parameters**
+
+- `text` — The string to measure. Newlines start a new line.
+- `size` — The em size in pixels.
+
+**Raises**
+
+- `ValueError` — The font cannot be read.
+
+---
+
+<a id="Font.render" />
+```gust
+def Font.render(text: string, size: float) -> TextMask
+```
+
+Set `text` at `size` pixels per em and return its coverage mask.
+
+**Parameters**
+
+- `text` — The string to set. Newlines start a new line.
+- `size` — The em size in pixels.
+
+**Raises**
+
+- `ValueError` — The font cannot be read.
+
+## `TextExtent`
+
+<a id="TextExtent" />
+The box a string sets into.
+
+```gust
+struct TextExtent
+
+    width: integer
+    height: integer
+    baseline: integer
+
+end
+```
+
+**Fields**
+
+- `width: integer` — Width in pixels.
+- `height: integer` — Height in pixels, over every line the string sets to.
+- `baseline: integer` — Pixels from the top of the box down to the first line's baseline — what to subtract from a baseline position to get the top of the box.
+
+## `TextMask`
+
+<a id="TextMask" />
+A rasterized string: how much of each pixel the glyphs cover.
+
+```gust
+struct TextMask
+
+    coverage: bytes
+    width: integer
+    height: integer
+    baseline: integer
+
+end
+```
+
+**Fields**
+
+- `coverage: bytes` — One byte per pixel, row by row, 0 where no glyph falls and 255 where one covers the pixel completely.
+- `width: integer` — Mask width in pixels.
+- `height: integer` — Mask height in pixels.
+- `baseline: integer` — Pixels from the top of the mask down to the first line's baseline.
+
+**Methods**
+
+<a id="TextMask.ink_box" />
+```gust
+def TextMask.ink_box() -> InkBox
+```
+
+The tight box around the ink in the mask — what to place text by when
+it has to sit centred in something, since the mask's own box is as tall as
+the font's ascent over its descent whether or not the string reaches
+either. A mask with no ink at all reports a box of no size.
+
+## `InkBox`
+
+<a id="InkBox" />
+The tight box around the ink of a rasterized string.
+
+```gust
+struct InkBox
+
+    left: integer
+    top: integer
+    width: integer
+    height: integer
+
+end
+```
+
+**Fields**
+
+- `left: integer` — Pixels from the left of the mask to the first marked column.
+- `top: integer` — Pixels from the top of the mask to the first marked row.
+- `width: integer` — Width of the marked area in pixels.
+- `height: integer` — Height of the marked area in pixels.
+
+## `HDRImage`
+
+<a id="HDRImage" />
+A decoded high-dynamic-range image: linear-light samples and the geometry
+describing them.
+
+Obtain one from `open_hdr`. Unlike `Image`, the samples are `float`, so
+values above 1.0 that an 8-bit image would clip are preserved. `tone_map`
+produces an 8-bit `Image` for display or saving.
+
+```gust
+struct HDRImage
+
+    pixels: list[float]
+    width: integer
+    height: integer
+    channels: integer
+
+end
+```
+
+**Fields**
+
+- `pixels: list[float]` — Row-major linear samples, `width` × `height` × `channels`, channels interleaved.
+- `width: integer` — Image width in pixels.
+- `height: integer` — Image height in pixels.
+- `channels: integer` — Samples per pixel — 1 (`L`), 2 (`LA`), 3 (`RGB`), or 4 (`RGBA`). A Radiance file always decodes to 3; the other counts arise when `open_hdr` is pointed at an ordinary image. `mode` reports the same thing as a name.
+
+**Methods**
+
+<a id="HDRImage.mode" />
+```gust
+def HDRImage.mode() -> string
+```
+
+The pixel mode name — `L`, `LA`, `RGB`, or `RGBA`.
+
+---
+
+<a id="HDRImage.tone_map" />
+```gust
+def HDRImage.tone_map(exposure: float, gamma: float) -> Image
+```
+
+Map the linear samples into an 8-bit `Image` for display or saving.
+
+Each colour sample is scaled by `exposure`, gamma-encoded, and clamped to
+`0..255`. The alpha channel of an `LA` or `RGBA` image is carried through
+linearly, without exposure or gamma.
+
+**Parameters**
+
+- `exposure` — Linear multiplier applied before gamma encoding. Values above 1.0 brighten; below 1.0 darken.
+- `gamma` — Encoding gamma. The common display value is 2.2.
+
+**Raises**
+
+- `ValueError` — `gamma` is zero or negative.
 
 ## `Image`
 
@@ -55,7 +603,7 @@ new `Image` and never modify the receiver, so an intermediate result can be
 reused. `save` writes the pixels to disk.
 
 ```gust
-def Image
+struct Image
 
     pixels: bytes
     width: integer
@@ -116,6 +664,16 @@ def Image.is_square() -> bool
 ```
 
 True when width and height are equal.
+
+---
+
+<a id="Image.to_canvas" />
+```gust
+def Image.to_canvas() -> Canvas
+```
+
+A drawing surface holding a copy of this image's pixels. The image is
+untouched, so an original can be kept while a copy is drawn on.
 
 ---
 
@@ -259,7 +817,7 @@ What a file's header says about the image in it, read without decoding
 the pixels. Obtain one from `info`.
 
 ```gust
-def ImageInfo
+struct ImageInfo
 
     path: string
     width: integer
@@ -316,6 +874,157 @@ True when width and height are equal.
 
 ## Functions
 
+<a id="images.canvas" />
+```gust
+def canvas(
+    width: integer,
+    height: integer,
+    mode: string,
+    color: string,
+) -> Canvas
+```
+
+A new surface of a single solid colour.
+
+**Parameters**
+
+- `width: integer` — Surface width in pixels.
+- `height: integer` — Surface height in pixels.
+- `mode: string` — Pixel mode (`L`, `LA`, `RGB`, or `RGBA`).
+- `color: string` — The colour to fill with.
+
+**Raises**
+
+- `ValueError` — The mode is unknown, a dimension is not positive, or the colour cannot be parsed.
+
+---
+
+<a id="images.canvas_from" />
+```gust
+def canvas_from(image: Image) -> Canvas
+```
+
+A surface holding a copy of `image`, ready to be drawn on. The image
+itself is untouched.
+
+**Parameters**
+
+- `image: Image` — The image to copy.
+
+---
+
+<a id="images.open_exr" />
+```gust
+def open_exr(path: string) -> HDRImage
+```
+
+<Note>
+Only available on native builds.
+</Note>
+
+Decode an OpenEXR file into an `HDRImage` of linear samples.
+
+The result covers the file's data window, in mode `RGB` / `RGBA` for a
+colour file or `L` / `LA` for a luminance one. Call `tone_map` on it to
+reduce the range to an 8-bit `Image` for display or saving.
+
+**Parameters**
+
+- `path: string` — Filesystem path to the `.exr` file to open.
+
+**Raises**
+
+- `IOError` — The file is missing, is not an EXR file, is tiled, deep, or multi-part, uses a compressor this package cannot decode, carries no channels that map to an image, or is truncated.
+
+---
+
+<a id="images.save_exr" />
+```gust
+def save_exr(image: HDRImage, dst: string) -> none
+```
+
+<Note>
+Only available on native builds.
+</Note>
+
+Write `image` to `dst` as a single-part scanline EXR with 32-bit float
+samples and ZIP compression.
+
+The channels are named from the image's mode: `R`, `G`, `B`, and `A` for an
+`RGB` or `RGBA` image, and `Y` plus `A` for an `L` or `LA` one.
+
+**Parameters**
+
+- `image: HDRImage` — The high-dynamic-range image to write.
+- `dst: string` — Destination path to write.
+
+**Raises**
+
+- `ValueError` — A dimension is not positive, or the sample buffer does not match the stated geometry.
+- `IOError` — The file cannot be written.
+
+---
+
+<a id="images.open_font" />
+```gust
+def open_font(path: string) -> Font
+```
+
+Load the font file at `path`.
+
+**Parameters**
+
+- `path: string` — A `.ttf`, `.ttc` or `.otf` file.
+
+**Raises**
+
+- `IOError` — The file cannot be read.
+
+---
+
+<a id="images.system_font" />
+```gust
+def system_font(name: string) -> Font
+```
+
+Load an installed font by file name — `"DejaVuSans"`, `"Arial"`,
+`"LiberationSerif-Bold"` — searching the directories the platform installs
+fonts in. A name that matches a font file's stem exactly wins over one that
+only appears within it, so `"DejaVuSans"` finds the regular face rather
+than `DejaVuSans-Bold`.
+
+**Parameters**
+
+- `name: string` — The font file's name, without its extension. Case is ignored.
+
+**Raises**
+
+- `IOError` — No installed font matches.
+
+---
+
+<a id="images.open_hdr" />
+```gust
+def open_hdr(path: string) -> HDRImage
+```
+
+Decode a Radiance `.hdr` file into an `HDRImage` of linear-light samples.
+
+The full dynamic range is preserved; use `tone_map` to reduce it to an
+8-bit `Image` for display or saving. Any other format the package can decode
+is accepted too and returned as linear float, but the high range only means
+something for a genuine HDR source.
+
+**Parameters**
+
+- `path: string` — Filesystem path to the image to open.
+
+**Raises**
+
+- `IOError` — The file is missing or not a supported image.
+
+---
+
 <a id="images.open" />
 ```gust
 def open(path: string) -> Image
@@ -330,6 +1039,28 @@ Decode an image file into an `Image` holding its pixels.
 **Raises**
 
 - `IOError` — The file is missing or not a supported image.
+
+---
+
+<a id="images.decode" />
+```gust
+def decode(data: bytes) -> Image
+```
+
+Decode an encoded image already held in memory into an `Image`.
+
+The counterpart to `open` for bytes that never touch the filesystem — an
+image embedded in a model file, read from a socket, or extracted from an
+archive. The format is detected from the data itself, and the pixels come
+back in the file's native mode; `convert` changes it.
+
+**Parameters**
+
+- `data: bytes` — The encoded image file's bytes (PNG, JPEG, BMP, GIF, TGA, PSD, HDR, or PNM).
+
+**Raises**
+
+- `IOError` — The buffer is empty or holds no supported image.
 
 ---
 

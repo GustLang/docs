@@ -193,31 +193,43 @@ idiom explicit: a spawned closure copies its receiver, so the only thing several
 copies can see is a reference-typed field they all point at.
 
 ```gust
-def SafeCounter
-    _lock: sync.Lock
-    # A one-element list, not a bare integer: spawning `c.bump()` snapshots the
-    # receiver by value, so only this reference-typed field is shared across the
-    # spawned copies. The lock serializes the writes.
+use sync
+
+
+struct SafeCounter
+    """A counter several spawned calls may bump.
+
+    Fields:
+        lock: Serializes the writes to `cell`.
+        cell: A one-element list, not a bare integer: spawning `c.bump()`
+            snapshots the receiver by value, so only this reference-typed
+            field is shared across the spawned copies.
+    """
+
+    lock: sync.Lock
     cell: list[integer]
+
 end
 
-def new_safe_counter() -> SafeCounter
-    return SafeCounter(_lock: sync.new_lock(), cell: [0])
-end
 
 def SafeCounter.bump() -> none
-    with _lock
+    with lock
         cell[0] = cell[0] + 1
     end
 end
+
+
+def new_safe_counter() -> SafeCounter
+    return SafeCounter(lock: sync.new_lock(), cell: [0])
+end
+
 
 def main() -> none
     c := new_safe_counter()
     for i in range(1000)
         spawn c.bump()
     end
-    ...
-    c._lock.close()
+    c.lock.close()
 end
 ```
 

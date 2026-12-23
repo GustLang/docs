@@ -1,0 +1,458 @@
+---
+title: xml
+description: "An XML 1.0 parser and serializer"
+---
+
+```gust
+use xml
+```
+
+An XML 1.0 parser and serializer. `parse` reads a document and returns its
+root `Element`; `encode` writes an `Element` tree back out as XML text.
+
+Each `Element` carries its tag `name`, its `attributes`, its child
+`children`, and the character data around them: `text` is the content
+before the first child and each child's `tail` is the content that follows
+its end tag, so mixed content keeps its original order. Look children up
+with `find` / `find_all`, and read an element's full text with
+`text_content`.
+
+The parser handles the XML declaration, processing instructions, comments,
+CDATA sections, the five predefined entities (`&lt;` `&gt;` `&amp;`
+`&quot;` `&apos;`), decimal and hexadecimal character references, and
+attribute-value whitespace normalization. Line endings are normalized to
+`\n`. A `<!DOCTYPE>` declaration is skipped without being processed, so
+entities it declares are not expanded — an undeclared entity reference is
+an error. Namespace prefixes are kept as part of the name (`svg:rect`),
+and whitespace between elements is preserved in `text` / `tail`.
+
+**Examples**
+
+```gust
+use xml
+
+def main() -> none
+    root := xml.parse("<config><server port=\"8080\">web</server></config>")
+    server := root.find("server")
+    if server is xml.Element
+        print(server.text)                      # web
+        print(server.attributes["port"])        # 8080
+    end
+end
+```
+
+**On this page:** [`Element`](#Element) · [`XmlParser`](#XmlParser) · [`XmlError`](#XmlError) · [`XmlError`](#XmlError) · [`encode`](#xml.encode) · [`parse`](#xml.parse)
+
+## Constants
+
+| Name | Type | Value |
+|------|------|-------|
+| `XML_MAX_DEPTH` | `integer` | `1000` |
+
+## `Element`
+
+<a id="Element" />
+One XML element and the character data around its children.
+
+```gust
+def Element
+
+    name: string
+    attributes: dict[string, string]
+    children: list[Element]
+    text: string
+    tail: string
+
+end
+```
+
+**Fields**
+
+- `name: string` — Tag name, including any namespace prefix (`svg:rect`).
+- `attributes: dict[string, string]` — Attribute values keyed by attribute name, with references decoded.
+- `children: list[Element]` — Child elements in document order.
+- `text: string` — Character data between the start tag and the first child (or the end tag when there are no children).
+- `tail: string` — Character data between this element's end tag and the next sibling or the parent's end tag.
+
+**Methods**
+
+<a id="Element.find" />
+```gust
+def Element.find(name: string) -> Element | none
+```
+
+Return the first direct child named `name`, or `none` when there is
+no such child.
+
+**Parameters**
+
+- `name` — The tag name to match.
+
+---
+
+<a id="Element.find_all" />
+```gust
+def Element.find_all(name: string) -> list[Element]
+```
+
+Return every direct child named `name`, in document order.
+
+**Parameters**
+
+- `name` — The tag name to match.
+
+---
+
+<a id="Element.text_content" />
+```gust
+def Element.text_content() -> string
+```
+
+Return all character data inside this element — its own text and
+that of every descendant — concatenated in document order. The
+element's own `tail` is not included.
+
+## `XmlParser`
+
+<a id="XmlParser" />
+Cursor over a line-ending-normalized XML source.
+
+```gust
+def XmlParser
+
+    src: string
+    pos: integer
+    depth: integer
+
+end
+```
+
+**Fields**
+
+- `src: string` — The XML text being parsed.
+- `pos: integer` — Current byte offset into `src`.
+- `depth: integer` — Current element nesting, capped at `XML_MAX_DEPTH`.
+
+**Methods**
+
+<a id="XmlParser.parse_document" />
+```gust
+def XmlParser.parse_document() -> Element
+```
+
+Parse the prolog, the root element, and the trailing misc content.
+
+**Raises**
+
+- `XmlError` — when the document is not well-formed.
+
+---
+
+<a id="XmlParser.parse_element" />
+```gust
+def XmlParser.parse_element() -> Element
+```
+
+Parse one element at the cursor (on its `<`), including its content
+and end tag. The element's `tail` is left for the caller to fill.
+
+**Raises**
+
+- `XmlError` — on a malformed tag, a mismatched or missing end tag, or nesting deeper than `XML_MAX_DEPTH`.
+
+---
+
+<a id="XmlParser.read_end_tag" />
+```gust
+def XmlParser.read_end_tag(name: string) -> none
+```
+
+Consume the `</name>` end tag at the cursor.
+
+**Raises**
+
+- `XmlError` — when the end tag names a different element.
+
+---
+
+<a id="XmlParser.read_attributes" />
+```gust
+def XmlParser.read_attributes() -> dict[string, string]
+```
+
+Read the attributes of a start tag, stopping before its `>` or `/>`.
+
+**Raises**
+
+- `XmlError` — on a missing `=`, an unquoted or unterminated value, a duplicate name, or attributes run together without whitespace.
+
+---
+
+<a id="XmlParser.read_attribute_value" />
+```gust
+def XmlParser.read_attribute_value() -> string
+```
+
+Read a single- or double-quoted attribute value, decoding references
+and folding literal whitespace characters into spaces.
+
+**Raises**
+
+- `XmlError` — when the value is unquoted, unterminated, or contains `<`.
+
+---
+
+<a id="XmlParser.read_char_data" />
+```gust
+def XmlParser.read_char_data() -> string
+```
+
+Read character data up to the next start or end tag, decoding
+references, unwrapping CDATA sections, and dropping comments and
+processing instructions.
+
+**Raises**
+
+- `XmlError` — on an unterminated comment, CDATA section, or processing instruction, or a malformed reference.
+
+---
+
+<a id="XmlParser.read_reference" />
+```gust
+def XmlParser.read_reference() -> string
+```
+
+Decode the entity or character reference at the cursor (on its `&`).
+
+**Raises**
+
+- `XmlError` — on an unterminated reference, an entity other than the five predefined ones, or an invalid code point.
+
+---
+
+<a id="XmlParser.read_name" />
+```gust
+def XmlParser.read_name() -> string
+```
+
+Read an XML name (tag or attribute) at the cursor.
+
+**Raises**
+
+- `XmlError` — when the cursor is not on a valid name start character.
+
+---
+
+<a id="XmlParser.read_until" />
+```gust
+def XmlParser.read_until(terminator: string, what: string) -> string
+```
+
+Return the text from the cursor up to `terminator` and move the
+cursor past it.
+
+**Parameters**
+
+- `terminator` — The closing delimiter to search for.
+- `what` — The construct being read, named in the error message.
+
+**Raises**
+
+- `XmlError` — when `terminator` never appears.
+
+---
+
+<a id="XmlParser.skip_misc" />
+```gust
+def XmlParser.skip_misc() -> none
+```
+
+Skip whitespace, comments, and processing instructions (including the
+XML declaration) outside the root element.
+
+**Raises**
+
+- `XmlError` — on an unterminated comment or processing instruction.
+
+---
+
+<a id="XmlParser.skip_doctype" />
+```gust
+def XmlParser.skip_doctype() -> none
+```
+
+Skip a `<!DOCTYPE ...>` declaration, including a bracketed internal
+subset and any quoted literals inside it.
+
+**Raises**
+
+- `XmlError` — when the declaration is unterminated.
+
+---
+
+<a id="XmlParser.skip_byte_order_mark" />
+```gust
+def XmlParser.skip_byte_order_mark() -> none
+```
+
+Skip a leading UTF-8 byte order mark.
+
+---
+
+<a id="XmlParser.skip_ws" />
+```gust
+def XmlParser.skip_ws() -> bool
+```
+
+Advance past spaces, tabs, and newlines. Returns true when at least
+one character was skipped.
+
+---
+
+<a id="XmlParser.expect" />
+```gust
+def XmlParser.expect(token: string) -> none
+```
+
+Consume `token` at the cursor.
+
+**Raises**
+
+- `XmlError` — when the cursor is not on `token`.
+
+---
+
+<a id="XmlParser.matches" />
+```gust
+def XmlParser.matches(token: string) -> bool
+```
+
+True if `token` occurs literally at the cursor.
+
+---
+
+<a id="XmlParser.at_end" />
+```gust
+def XmlParser.at_end() -> bool
+```
+
+True once the cursor has consumed the whole source.
+
+---
+
+<a id="XmlParser.fail" />
+```gust
+def XmlParser.fail(message: string) -> none
+```
+
+Abort the parse at the cursor.
+
+**Parameters**
+
+- `message` — Description of the problem.
+
+**Raises**
+
+- `XmlError` — always, with the line and column of the cursor.
+
+## `XmlError`
+
+<a id="XmlError" />
+Raised by `parse` on malformed XML: a mismatched or unclosed tag, a
+bad attribute, an unknown entity, or content outside the root element.
+
+**Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
+
+```gust
+def XmlError implements prelude.Error, Error
+
+    message: string
+    line: integer
+    column: integer
+
+end
+```
+
+**Fields**
+
+- `message: string` — human-readable description of the parse failure.
+- `line: integer` — the 1-based source line the error was detected on.
+- `column: integer` — the 1-based byte column the error was detected on.
+
+## `XmlError`
+
+<a id="XmlError" />
+Raised by `parse` on malformed XML: a mismatched or unclosed tag, a
+bad attribute, an unknown entity, or content outside the root element.
+
+**Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
+
+```gust
+def XmlError implements prelude.Error, Error
+
+    message: string
+    line: integer
+    column: integer
+
+end
+```
+
+**Fields**
+
+- `message: string` — human-readable description of the parse failure.
+- `line: integer` — the 1-based source line the error was detected on.
+- `column: integer` — the 1-based byte column the error was detected on.
+
+## Functions
+
+<a id="xml.encode" />
+```gust
+def encode(root: Element) -> string
+```
+
+Serialize an element tree to XML text.
+
+Attributes are written in the order of `attributes`, and an element with
+no children and no text is written as a self-closing tag. `&`, `<` and
+`>` are escaped in text; attribute values additionally escape `"` and
+the tab, newline and carriage-return characters so they survive
+attribute-value normalization. The root's `tail` is not written, and
+no XML declaration is emitted.
+
+The output round-trips through `parse`: `parse(encode(e))` reconstructs
+an equivalent tree.
+
+**Parameters**
+
+- `root: Element` — The element to serialize.
+
+**Examples**
+
+```gust
+use xml
+
+def main() -> none
+    item := xml.Element(name: "item", attributes: {"id": "1"}, text: "a < b")
+    print(xml.encode(item))   # <item id="1">a &lt; b</item>
+end
+```
+
+---
+
+<a id="xml.parse" />
+```gust
+def parse(source: string) -> Element
+```
+
+Parse an XML document and return its root element.
+
+Comments and processing instructions are dropped; CDATA sections and
+references are merged into the surrounding text.
+
+**Parameters**
+
+- `source: string` — The XML text to parse.
+
+**Raises**
+
+- `XmlError` — when the document is not well-formed or nests elements deeper than `XML_MAX_DEPTH`.

@@ -52,13 +52,13 @@ end
 
 The compiler injects retains and drops for every Gust-side variable. Hand-written C has no such injection — the three rules below are what you follow by hand.
 
-| Situation | What to do |
-|---|---|
-| Reading a field, or using an argument only during the call | **Borrow** — nothing to do. |
-| Assigning a refcounted pointer into a struct field, a global, a container, another thread | **Store** — call `g_inc_ref(ptr)` first. |
-| Done with a refcounted pointer you own | **Release** — call `g_dec_ref(ptr)`. Safe on `NULL`. |
+| Situation                                                                                 | What to do                                           |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Reading a field, or using an argument only during the call                                | **Borrow** — nothing to do.                          |
+| Assigning a refcounted pointer into a struct field, a global, a container, another thread | **Store** — call `g_inc_ref(ptr)` first.             |
+| Done with a refcounted pointer you own                                                    | **Release** — call `g_dec_ref(ptr)`. Safe on `NULL`. |
 
-The generic entry points work on any heap value with a `GObjectHeader` — `GStr`, `GBytes`, `GSlice`, `GDict`, `GClosure`, a `ref[T]` cell, every class struct. Type-specific fast paths (`g_str_inc_ref`, `g_slice_free`, etc.) exist as optimizations but are never required for correctness.
+The generic entry points work on any heap value with a `GObjectHeader` — `GStr`, `GBytes`, `GSlice`, `GDict`, `GClosure`, a `ref[T]` cell, every `class` object. Exactly one type-specific pair exists as a fast path, `g_str_inc_ref` / `g_str_dec_ref`; every other type uses the generic pair, which is always correct.
 
 ```c
 #include "g_runtime.h"
@@ -75,9 +75,7 @@ void cache_list(GSlice *s) {
 }
 ```
 
-A function's return value transfers ownership *out*: whoever receives it owns one reference. A function argument is *borrowed* — the caller still owns its reference, and your body does nothing on exit unless you called `g_inc_ref` to retain it.
-
-`g_ref_count(obj)` reads the current count for debugging.
+A function's return value transfers ownership _out_: whoever receives it owns one reference. A function argument is _borrowed_ — the caller still owns its reference, and your body does nothing on exit unless you called `g_inc_ref` to retain it.
 
 ## Strings — `GStr *`
 
@@ -249,7 +247,7 @@ A `GValue` is passed by value, built with constructors, and inspected by its `ta
 ```c
 GValue sum_two(GValue a, GValue b) {
     if (a.tag != G_VAL_INT || b.tag != G_VAL_INT) {
-        g_raisef("ValueError", "sum_two expects two integers");
+        g_raise("ValueError", "sum_two expects two integers");
     }
     return g_value_int(a.int_val + b.int_val);
 }
@@ -277,7 +275,7 @@ For boxed pointers (lists, dicts, structs stored as `Any`):
 
 ```c
 if (v.tag != G_VAL_STRING) {
-    g_raisef("ValueError", "expected string");
+    g_raise("ValueError", "expected string");
 }
 GStr *s = v.str_val;
 ```
@@ -309,7 +307,7 @@ Only refcounted payloads (`G_VAL_STRING`, `G_VAL_PTR` with a managed shape) actu
 A plain struct is a C `typedef struct`; `self` in a foreign method is a typed pointer:
 
 ```gust
-def Rect
+struct Rect
     w: float
     h: float
 end
@@ -369,7 +367,7 @@ def foreign run_twice(f: Function(integer)[integer], x: integer) -> integer
 end
 
 def main() -> none
-    print(run_twice(def(n: integer) -> integer: return n + 1 end, 10))
+    print(run_twice(def(n: integer) -> integer n + 1 end, 10))
     # 12
 end
 ```
@@ -380,13 +378,13 @@ Refcount with `g_inc_ref` / `g_dec_ref`. A closure you store past the call needs
 
 ## Raising from C
 
-`g_raisef(const char *error_name, const char *fmt, ...)` raises a catchable Gust error with a `printf`-style message. Use it when a C body's precondition is violated:
+`g_raise(const char *error_name, const char *fmt, ...)` raises a catchable Gust error with a `printf`-style message. It never returns. Use it when a C body's precondition is violated:
 
 ```c
 int64_t Matrix_at(Matrix *self, int64_t row, int64_t col) {
     if (row < 0 || row >= self->rows || col < 0 || col >= self->cols) {
-        g_raisef("IndexError", "Matrix.at(%" PRId64 ", %" PRId64 ") out of bounds",
-                 row, col);
+        g_raise("IndexError", "Matrix.at(%" PRId64 ", %" PRId64 ") out of bounds",
+                row, col);
     }
     return self->data[row * self->cols + col];
 }
@@ -395,9 +393,9 @@ int64_t Matrix_at(Matrix *self, int64_t row, int64_t col) {
 The matching Gust side can catch it:
 
 ```gust
-try:
+try
     print(m.at(10, 10))
-catch e: IndexError:
+catch IndexError as e
     print("out of bounds: " + e.message)
 end
 ```
@@ -440,7 +438,7 @@ int64_t Hist_get(Hist *self, GStr *word) {
 ```gust
 # histogram.g
 @raw
-def Hist
+struct Hist
     handle: integer
 end
 

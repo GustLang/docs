@@ -84,13 +84,13 @@ Two conditions stand on their own rather than comparing a key.
 
 ```gust
 @cfg(mcu)
-def now_ms() -> integer
-    return ticks_since_boot() / 1000
+def startup_banner() -> string
+    return f"running on {os.arch()} at {clocks.sys_hz() / 1000000} MHz"
 end
 
 @cfg(not mcu)
-def now_ms() -> integer
-    return time.monotonic_ms()
+def startup_banner() -> string
+    return f"running on {os.platform()} as pid {os.pid()}"
 end
 ```
 
@@ -121,8 +121,8 @@ A gated-out import is never resolved or fetched, so a package that exists only
 on another platform need not be present on the build host:
 
 ```gust
-use epoll from os.linux          #gust:cfg os == "linux"
-use iocp  from os.windows        #gust:cfg os == "windows"
+use clocks from machine          #gust:cfg mcu
+use framebuffer                  #gust:cfg os == "linux"
 ```
 
 Because the import is removed, any code that references what it brought in must

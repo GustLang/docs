@@ -5,7 +5,7 @@ description: Gust's match statement over literals, named constants, enum variant
 
 `match` is Gust's multi-way branch. It tests one scrutinee expression against a series of `case` patterns and runs the body of the first arm that matches. It works on integers, floats, strings, booleans, `none`, named constants, enum members, [tagged-union](/lang/unions) variants, and runtime type patterns.
 
-Use `match` when you are comparing a single value against many specific alternatives. For range checks (`x > 10`) or conditions that mix several variables, an [`if / elseif`](/lang/control-flow) chain reads better.
+Use `match` when you are comparing a single value against many specific alternatives. For range checks (`x > 10`) or conditions that mix several variables, an [`if / else if`](/lang/control-flow) chain reads better.
 
 ## Basic shape
 
@@ -130,7 +130,7 @@ match maybe
 end
 ```
 
-This works when the scrutinee is statically typed. Matching `case none` against a value whose static type is `Any` is not supported today — narrow with an [`is none`](/lang/unions) test in an `if` instead.
+This works for a statically typed scrutinee and for one typed `Any`: an `Any` holding `none` takes the arm, and an `Any` holding anything else does not.
 
 ## Matching against named constants
 
@@ -253,7 +253,7 @@ end
 The tested type may be:
 
 - a bare primitive keyword: `integer`, `string`, `float`, or `bool`;
-- a subscripted container type: `list[T]`, `dict[K, V]`, `tuple[...]`, or `ref[T]`.
+- a subscripted container type: `list[T]`, `dict[K, V]`, or `tuple[...]`. A `ref[T]` is **not** a type pattern — `case ref[integer]` is a parse error.
 
 The type in a type pattern must be fully concrete — it may not contain `Any`, because a boxed value records no box-time tag for an `Any` element and so could never match exactly. When the scrutinee already has a concrete static type, a type-pattern arm folds to a compile-time constant; when it is boxed (`Any` or a union), the arm compares the value's box-time type tag at runtime.
 
@@ -334,9 +334,8 @@ The full rules for binding with `is` are on [Tagged unions](/lang/unions#testing
 
 ## Other current limitations
 
-- **No range patterns** (`case 1..10`). Test a range with an `if` inside the arm body, or use an `if / elseif` chain instead of `match`.
+- **No range patterns** (`case 1..10`). Test a range with an `if` inside the arm body, or use an `if / else if` chain instead of `match`.
 - **No scalar binding patterns.** A bare name in a pattern is read as a value, not bound (see [Matching against named constants](#matching-against-named-constants)). Variant destructuring (`case Circle(r)`) is the only construct that introduces bindings.
-- **`case none` against `Any`** is not supported — narrow with an `if x is none` test instead.
 
 These are additive when they land; existing `match` blocks won't need to change.
 

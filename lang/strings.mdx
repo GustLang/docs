@@ -57,7 +57,7 @@ unchanged, and only an unescaped `"` ends the literal. Raw strings are the
 natural way to write regex patterns.
 
 ```gust
-pattern := r"\d+\n"    # the 4-char string: backslash, d, plus, backslash, n
+pattern := r"\d+\n"    # the 5-char string: backslash, d, plus, backslash, n
 ```
 
 Raw strings are single-line and are not combinable with the `f` prefix.
@@ -133,7 +133,7 @@ Each value is rendered by its own type:
   the one you define.
 
 ```gust
-def Point
+struct Point
     x: integer
     y: integer
 end
@@ -276,11 +276,15 @@ end
 Document declarations with docstrings rather than `#` comments. Comments are
 for the reasoning behind non-obvious code inside a body.
 
-## Runtime note on NUL
+## NUL bytes
 
-Gust strings are C-string-backed, so `chr(0)` cannot preserve an embedded NUL
-byte and returns the empty string. Use `bytes` for work that must carry raw
-octets, including NUL. See [bytes](/builtins/bytes).
+Strings are length-aware, so an embedded NUL is an ordinary byte: `chr(0)` is a
+one-character string, and `"a" + chr(0) + "b"` has length 3 with `byte_at(1)`
+reading `0`.
+
+Reach for `bytes` when the data is binary rather than text — not because NUL
+would be lost, but because `bytes` is mutable and indexes by octet. See
+[bytes](/builtins/bytes).
 
 ## Methods
 

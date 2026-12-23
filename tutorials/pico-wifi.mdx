@@ -93,11 +93,11 @@ The onboard LED goes solid once the board has an address.
 an explicit auth mode with `connect_with`:
 
 ```gust
-ok := wifi.connect_with("Cafe-Guest", "", wifi.AUTH_OPEN, 20000)
+ok := wifi.connect_with("Cafe-Guest", "", wifi.AuthMode.open, 20000)
 ```
 
-The `AUTH_*` constants cover open, WPA/WPA2/WPA3, and mixed modes — see the
-[`wifi` reference](/stdlib/wifi). When a connection fails, `wifi.link_status()`
+The mode is a `wifi.AuthMode` variant: `open`, `wpa`, `wpa2`, `wpa2_mixed`,
+`wpa3`, or `wpa3_wpa2` — see the [`wifi` reference](/stdlib/wifi). When a connection fails, `wifi.link_status()`
 tells you *why*: a negative value is `LINK_FAIL`, `LINK_NONET` (SSID not found),
 or `LINK_BADAUTH` (wrong password).
 

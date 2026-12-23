@@ -82,7 +82,7 @@ Raised when a payload cannot be encoded.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def BarcodeError implements prelude.Error, Error
+struct BarcodeError implements prelude.Error, Error
 
     message: string
     symbology: string
@@ -101,7 +101,7 @@ end
 A finished linear barcode.
 
 ```gust
-def Barcode
+struct Barcode
 
     symbology: string
     text: string
@@ -274,7 +274,7 @@ Overwrites any existing file at `path`.
 A finished QR symbol.
 
 ```gust
-def QrCode
+struct QrCode
 
     text: string
     size: integer
@@ -450,7 +450,7 @@ Arithmetic in GF(256), as the exponential and logarithm tables every
 multiplication in it is a pair of lookups into.
 
 ```gust
-def QrField
+struct QrField
 
     exp: list[integer]
     log: list[integer]
@@ -522,7 +522,7 @@ Raised when a payload cannot be encoded.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def BarcodeError implements prelude.Error, Error
+struct BarcodeError implements prelude.Error, Error
 
     message: string
     symbology: string

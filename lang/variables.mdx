@@ -176,7 +176,7 @@ When you need a fresh binding inside a nested block, pick a new name and declare
 The walrus declaration is a standalone statement — it does not nest inside a larger expression. You cannot embed it in the middle of a condition:
 
 ```gust
-while (line := next_line()) != ""   # parse error: ':=' is not allowed here
+while (line := next_line()) != ""   # parse error: expected ')', got ':='
 ```
 
 An `if` or `while` header is the one place a declaration joins a condition: `name := cond` binds `name` to the condition's value for the block, and the value itself is tested. See [Declaring a value for the condition](/lang/control-flow#declaring-a-value-for-the-condition).

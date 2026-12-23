@@ -323,7 +323,7 @@ where a beacon protocol built on an assigned service — rather than on a
 company identifier — carries its contents.
 
 ```gust
-def ServiceData
+struct ServiceData
 
     uuid: UUID
     data: bytes
@@ -343,7 +343,7 @@ One element of an advertising payload: a data-type code and the bytes
 carried under it, with the length prefix already consumed.
 
 ```gust
-def AdvertisingElement
+struct AdvertisingElement
 
     kind: integer
     data: bytes
@@ -362,7 +362,7 @@ end
 One characteristic, as its declaration attribute describes it.
 
 ```gust
-def CharacteristicDeclaration
+struct CharacteristicDeclaration
 
     declaration_handle: integer
     properties: integer
@@ -385,7 +385,7 @@ end
 One primary service, as its group declaration describes it.
 
 ```gust
-def ServiceGroup
+struct ServiceGroup
 
     start_handle: integer
     end_handle: integer
@@ -407,7 +407,7 @@ One attribute and its type, as a find-information response reports it.
 Descriptors are found this way, having no declaration of their own.
 
 ```gust
-def AttributeInfo
+struct AttributeInfo
 
     handle: integer
     uuid: UUID
@@ -426,7 +426,7 @@ end
 A value a peripheral pushed without being asked.
 
 ```gust
-def Notification
+struct Notification
 
     handle: integer
     data: bytes
@@ -451,7 +451,7 @@ the `value` field.
 UUIDs. Pass it to any API that takes a UUID.
 
 ```gust
-def UUID
+struct UUID
 
     value: integer | string
 
@@ -502,7 +502,7 @@ where a legal value would be indistinguishable from absence: `flags`,
 something in all three.
 
 ```gust
-def DeviceInfo
+struct DeviceInfo
 
     address: string
     address_kind: AddressKind
@@ -554,7 +554,7 @@ payload behind it. A field the link does not carry is empty rather than
 absent, matching `DeviceInfo`.
 
 ```gust
-def Central
+struct Central
 
     address: string
     address_kind: AddressKind
@@ -583,7 +583,7 @@ end, take what the other end pushed at us — so code driving a
 characteristic does not care which side of the link it runs on.
 
 ```gust
-def Characteristic
+struct Characteristic
 
     uuid: UUID
     properties: list[Property]
@@ -683,7 +683,7 @@ One GATT service and the characteristics under it — discovered from a
 connected peripheral, or declared on one this program serves.
 
 ```gust
-def Service
+struct Service
 
     uuid: UUID
     characteristics: list[Characteristic]
@@ -721,7 +721,7 @@ returns one; add the service's characteristics to it before declaring the
 next service.
 
 ```gust
-def ServiceBuilder
+struct ServiceBuilder
 
     service: Service
     _server: GattServer
@@ -766,7 +766,7 @@ One event received from the controller, with its packet indicator and
 length prefix consumed.
 
 ```gust
-def HciEvent
+struct HciEvent
 
     code: integer
     params: bytes
@@ -785,7 +785,7 @@ end
 What a controller reported about a command it finished processing.
 
 ```gust
-def CommandOutcome
+struct CommandOutcome
 
     opcode: integer
     status: integer
@@ -804,7 +804,7 @@ end
 One advertising packet the controller received while scanning.
 
 ```gust
-def AdvertisingReport
+struct AdvertisingReport
 
     address: string
     address_kind: AddressKind
@@ -836,7 +836,7 @@ leaving the `with` block holding it, ends the connection.
 **Implements:** [`GattPeer`](#GattPeer)
 
 ```gust
-def Device implements GattPeer
+struct Device implements GattPeer
 
     info: DeviceInfo
     timeout_ms: integer
@@ -1004,7 +1004,7 @@ its services, call `start`, and serve until `stop`.
 **Implements:** [`GattPeer`](#GattPeer), [`GattServer`](#GattServer)
 
 ```gust
-def Peripheral implements GattPeer, GattServer
+struct Peripheral implements GattPeer, GattServer
 
     name: string
     _handles: dict[string, integer]

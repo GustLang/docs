@@ -31,6 +31,12 @@ y: integer = 7 // 2   # 3   — floor division
 
 `+` is the only arithmetic operator that also works on strings, where it concatenates. Long concatenation chains such as `a + b + c + d` are lowered to a single allocation, so there is no penalty for writing them inline. There is no exponentiation operator; use the `math` package for powers.
 
+<Note>
+**Overflow wraps**
+
+`integer` is 64-bit, and `+`, `-`, and `*` wrap on overflow using two's-complement — a result past the 64-bit range is reduced modulo 2⁶⁴, never a crash or undefined value. `9223372036854775807 + 1` is `-9223372036854775808`. Division and modulo instead raise `ValueError` on a zero divisor.
+</Note>
+
 ## Comparison
 
 ```gust
@@ -95,7 +101,9 @@ m.get("y") or "default"    # "default" — get returns none, or falls through
 
 ## Bitwise
 
-Bitwise operators require `integer` operands. The type checker rejects `float` or `string` operands before code generation.
+Bitwise operators work on any signed integer type: `integer`, `i8`, `i16`, `i32`, `i64`. The type checker rejects `float`, `string`, and other non-integer operands before code generation.
+
+`&`, `|`, and `^` preserve width — `i32 & i32` yields `i32`, and both sides must agree, except that an `integer` literal or value coerces to the sized operand's width. Mixing two different sized widths (`i16 & i32`) is a compile error; cast one side first. `<<` and `>>` take their result type from the left operand; the count may be any non-negative integer. `~` keeps the operand's type.
 
 | Op   | Name        | Example           | Result   |
 |------|-------------|-------------------|----------|
@@ -110,6 +118,12 @@ Bitwise operators require `integer` operands. The type checker rejects `float` o
 **`|` is overloaded**
 
 In a **type position** (`string | integer`, `T | none`) `|` means "union". In an **expression position** with `integer` operands it means bitwise OR. The parser disambiguates from context — no manual escaping required.
+</Note>
+
+<Note>
+**Shift counts wrap modulo the operand width**
+
+A *constant* shift count outside `0`–`N-1` (where `N` is the operand's bit width — 64 for `integer`/`i64`, 32 for `i32`, …) is a compile error. A count computed at runtime is taken modulo `N`, so `x << n` with `n == N` is `x << 0`, not zero. `>>` on a negative value is an arithmetic shift that preserves the sign bit; `<<` on a sized int goes through the matching unsigned width, so overflow wraps cleanly within the type.
 </Note>
 
 ## Membership (`in`, `not in`)
@@ -146,7 +160,7 @@ d  is dict[string, integer]      # true
 (1, 2) is tuple[integer, integer]# true
 ```
 
-The same form narrows subclass and interface references and is what `case` patterns build on. Bare `is list` (with no element type) is rejected — give the full element type. See [Types](/lang/types) and [Structs](/lang/structs) for how narrowing flows through the surrounding code.
+The same form narrows subclass and interface references and is what `case` patterns build on. A bare `is list` or `is dict`, with no element type, is also valid: it tests only the container *kind*, so `a is list` is true for a list of any element type. See [Types](/lang/types) and [Structs and classes](/lang/structs) for how narrowing flows through the surrounding code.
 
 ## Type cast (`as`)
 
@@ -156,6 +170,8 @@ s := 42   as string      # integer → string
 f := 42   as float       # integer → float
 i := 3.9  as integer     # float → integer (truncates toward zero)
 ```
+
+A `float as integer` cast truncates toward zero and **saturates**: a value past the 64-bit integer range clamps to the nearest bound (`1e30 as integer` is `9223372036854775807`), and a `NaN` casts to `0`.
 
 `as` converts between the primitive types and unboxes a value from an `Any` or union slot. Unboxing to a number or `bool` parses a boxed string the same way a direct `string as integer` does, so a value pulled from a `dict[string, Any]` or a JSON field casts without an intermediate step — `user["uid"] as integer` parses `"0"` to `0`. When a conversion can fail at runtime — for example `"foo" as integer` — it raises `ValueError`. Wrap it in `try` / `catch` when the input is user-controlled.
 
@@ -175,7 +191,7 @@ rem := 10
 rem %= 3              # rem = rem % 3
 ```
 
-The five compound-assignment operators are `+=`, `-=`, `*=`, `/=`, and `%=`. There are no bitwise, shift, or floor-division compound forms. Each one desugars to `target = target OP value`, so the same type rules apply — notably `/=` follows `/` and produces a `float`, so its target must be a `float`.
+The five compound-assignment operators are `+=`, `-=`, `*=`, `/=`, and `%=`. There are no bitwise, shift, or floor-division compound forms. Each one desugars to `target = target OP value`, so the same type rules apply, except that `/=` keeps the target's type: an `integer` target divides as integers (`n := 10; n /= 4` leaves `2`), while a `float` target divides as floats.
 
 Compound assignments are statements, not expressions: they update a variable in place and do not yield a value.
 
@@ -184,7 +200,7 @@ Compound assignments are statements, not expressions: they update a variable in 
 | Op    | Name            | Applies to      | Result             |
 |-------|-----------------|-----------------|--------------------|
 | `-`   | negation        | numeric         | same numeric type  |
-| `~`   | bitwise NOT     | `integer`       | `integer`          |
+| `~`   | bitwise NOT     | any integer     | same integer type  |
 | `not` | logical NOT     | any value       | `bool` (falsy test)|
 
 ```gust

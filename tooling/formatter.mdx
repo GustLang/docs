@@ -103,12 +103,12 @@ Bare interface method signatures stay flat, while a default method with a body i
 
 - Two blank lines separate top-level declarations. Consecutive `use` imports stay tight against each other, and a declaration directly beneath a decorator (`@...`) stays attached to it with no blank in between.
 - Runs of consecutive blank lines collapse to a single blank (blank lines inside a multi-line docstring are prose and kept verbatim).
-- Struct bodies (`def PascalName`) and sum-type `enum` bodies get one blank line after the opener, no blanks between fields or variants, and exactly one blank before the closing `end`. A docstring directly under the opener is preserved.
+- Struct and class bodies (`struct PascalName`, `class PascalName`) and sum-type `enum` bodies get one blank line after the opener, no blanks between fields or variants, and exactly one blank before the closing `end`. A docstring directly under the opener is preserved.
 - Backed `enum`/`auto_enum` bodies (those with a `: backing` clause) get exactly one blank line before their closing `end`.
 - Interface bodies get one blank between members and before `end`; an interface-level docstring sits directly under the opener, and a method's trailing docstring nests one level under its signature.
 
 ```gust
-def Point
+struct Point
 
     x: integer
     y: integer

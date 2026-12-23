@@ -241,11 +241,11 @@ print(groups["evens"][1])        # 4
 
 ### Reading, membership, and `get`
 
-Indexing with `[key]` returns the value. A missing key is a fatal runtime error,
-so use `in` to test presence or `get` to read safely:
+Indexing with `[key]` returns the value. A missing key raises `KeyError`, which
+you can catch; use `in` to test presence or `get` to read safely:
 
 ```gust
-v := status["web"]               # fatal error if "web" is absent
+v := status["web"]               # raises KeyError if "web" is absent
 print("web" in status)           # true
 print("nope" not in status)      # true
 ```
@@ -285,7 +285,7 @@ The shape is `{<key>: <value> for <var> in <iterable>}` with an optional
 
 ```gust
 lookup: dict[string, integer] = {(n as string): n * 10 for n in range(3)}
-# {"0": 0, "1": 10, "2": 20}
+# {"2": 20, "1": 10, "0": 0} — string keys land in hash order, not insertion order
 
 evens: dict[string, integer] = {
     (n as string): n for n in range(10) if n % 2 == 0,
@@ -410,7 +410,7 @@ Values are unboxed per field, including nested collection fields. A missing key
 raises `KeyError`:
 
 ```gust
-def Point
+struct Point
     x: integer
     y: integer
 end

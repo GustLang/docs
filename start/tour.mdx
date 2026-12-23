@@ -17,7 +17,7 @@ port = 9090                # reassignment
 port += 10                 # compound assignment
 ```
 
-`:=` introduces a new binding. `=` reassigns an existing one. The compound forms `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, and the bitwise variants all desugar to a read-modify-write. Top-level mutable globals are not allowed — use a [`constant`](/lang/constants) or keep state inside a function. See [variables](/lang/variables).
+`:=` introduces a new binding. `=` reassigns an existing one. There are five compound forms — `+=`, `-=`, `*=`, `/=`, `%=` — and each desugars to a read-modify-write. There is no `//=`, `**=`, or bitwise compound form. Top-level mutable globals are not allowed — use a [`constant`](/lang/constants) or keep state inside a function. See [variables](/lang/variables).
 
 ## Primitive types
 
@@ -27,8 +27,10 @@ port += 10                 # compound assignment
 n: integer = 42
 x: float   = 3.14
 ok: bool   = true
-nothing: none = none
 ```
+
+`none` is the type of "no value" and appears in return types and union arms; it
+is not a type a variable may be annotated with (`G0117`).
 
 Cast between them with `as`, which dispatches through the type's cast dunders:
 
@@ -164,15 +166,18 @@ A type parameter in brackets makes a function generic:
 def identity[T](x: T) -> T
     return x
 end
-print(identity[integer](5))
+print(identity(5))        # T is inferred from the argument
 ```
+
+Type arguments are always inferred — there is no `identity[integer](5)` call
+form.
 
 See [functions](/lang/functions).
 
 ## Structs and methods
 
 ```gust
-def Server
+struct Server
     name: string
     ip:   string
     online: bool
@@ -189,10 +194,10 @@ print(s.status())
 Fields are accessed bare inside methods — no `self.` prefix. A struct is generic when it carries a type parameter:
 
 ```gust
-def Box[T]
+struct Box[T]
     value: T
 end
-b := Box[string](value: "hi")
+b := Box(value: "hi")     # Box[string], inferred from the field
 ```
 
 A `dict[string, Any]` casts *to* a struct field-by-field, and a struct casts *back to* a dict:
@@ -205,12 +210,12 @@ back := p as dict[string, Any]      # {"x": 3, "y": 4}
 
 See [structs](/lang/structs).
 
-## Subclassing
+## Classes and inheritance
 
-`extends` gives a struct the parent's fields and methods, and a child method overrides the parent's through the vtable:
+`extends` gives a class the parent's fields and methods, and a child method overrides the parent's through the vtable. Both sides must be declared `class` — a `class` is a reference type, which is what lets a parent-typed binding hold a subclass object:
 
 ```gust
-def Animal
+class Animal
     name: string
 end
 
@@ -218,7 +223,7 @@ def Animal.speak() -> string
     return "..."
 end
 
-def Dog extends Animal
+class Dog extends Animal
     breed: string
 end
 
@@ -248,16 +253,18 @@ interface Pingable
     def status() -> string
 end
 
-def Server implements Pingable
+struct Server implements Pingable
     name: string
     online: bool
 end
 
 def Server.ping() -> bool
-    return online end
+    return online
+end
 
 def Server.status() -> string
-    return "ok" if online else "down" end
+    return "ok" if online else "down"
+end
 
 def check(x: Pingable) -> none
     if x.ping()
@@ -270,7 +277,7 @@ end
 
 ## Enums
 
-A backed enum maps variants to integer or string values; `auto_enum` numbers them 0, 1, 2… for you:
+A backed enum maps variants to integer or string values; `auto_enum` numbers them 1, 2, 3… for you:
 
 ```gust
 auto_enum Status: integer
@@ -371,7 +378,7 @@ See [unions](/lang/unions).
 ## Errors
 
 ```gust
-def LatencyError implements Error
+struct LatencyError implements Error
     message: string
     server: string
 end
@@ -392,7 +399,7 @@ catch LatencyError as err
 end
 ```
 
-The prelude ships standard error types: `ValueError`, `IOError`, `IndexError`, `KeyError`, `RuntimeError`. A bare `raise` inside a `catch` re-throws. See [error handling](/lang/errors).
+The prelude ships sixteen error types; the five you raise yourself are `ValueError`, `IOError`, `IndexError`, `KeyError`, and `RuntimeError`, and the rest cover assertion failures and signals. A bare `raise` inside a `catch` re-throws. See [error handling](/lang/errors).
 
 ## Decorators
 

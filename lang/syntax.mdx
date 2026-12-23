@@ -65,15 +65,17 @@ none
 
 ```gust
 def
+struct
+class
 type
 interface
-error
 enum
 auto_enum
 foreign     # only ever written as `def foreign`
 implements
 extends
 private
+readonly
 end
 ```
 
@@ -84,11 +86,20 @@ use
 from
 ```
 
-Every block-opening keyword (`def`, `if`, `for`, `while`, `match`, `try`, `with`, `interface`, `enum`, `auto_enum`) is closed by a plain `end`. `pass` is an explicit empty body for a block that would otherwise be empty.
+Every block-opening keyword (`def`, `struct`, `class`, `if`, `for`, `while`, `match`, `try`, `with`, `interface`, `enum`, `auto_enum`) is closed by a plain `end`. `pass` is an explicit empty body for a block that would otherwise be empty.
 
-`quote` is reserved by the lexer even though it is not in the keyword table: it opens a `quote ... end` quasi-quote template used for compile-time metaprogramming, so it too cannot name a variable or function.
+`quote` is reserved by the lexer even though it is not in the keyword table: it opens a `quote … end` quasi-quotation, which builds generated Gust source inside a [derive macro](/lang/decorators#quote--end), so it too cannot name a variable or function.
 
-`constant` is the one **contextual** word. It is not reserved — the lexer treats it as an ordinary identifier — and is only meaningful in the constant-declaration form `NAME: constant[Type] = value`. You may still use `constant` as a variable name. `type`, by contrast, is fully reserved — it opens a [type alias](/lang/types#type-aliases-type-name) declaration, so `type := 5` is a syntax error.
+Four words are **contextual**: the lexer treats each as an ordinary identifier, and each is meaningful only in one position.
+
+| Word | Where it means something | Covered on |
+| --- | --- | --- |
+| `constant` | the declaration form `NAME: constant[Type] = value` | [Constants](/lang/constants) |
+| `inout` | a by-reference parameter, `def f(inout x: T)` | [Functions](/lang/functions#inout-parameters) |
+| `varargs` | a variadic parameter, `def f(xs: varargs[T])` | [Functions](/lang/functions#variadic-parameters) |
+| `super` | the inherited implementation, `super.method()`, inside a subclass method | [Structs and classes](/lang/structs#calling-the-parent-with-super) |
+
+Each may still name a variable. `type` and `readonly`, by contrast, are fully reserved: `type` opens a [type alias](/lang/types#type-aliases-type-name) declaration and `readonly` marks a [field closed to outside writes](/lang/structs#read-only-fields), so `type := 5` and `readonly := 5` are both syntax errors.
 
 ## The concurrency suffix
 

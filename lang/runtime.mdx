@@ -9,6 +9,14 @@ Use this reference when you write C that calls into Gust's runtime. Start with [
 
 This page lists file descriptions and non-static function definitions from `runtime/*.c`. It includes every conditional compilation branch, so a listed function may be unavailable on your target. Each distinct signature appears once, with comments from its platform variants. When a function has multiple distinct signatures, compilation conditions show the enclosing `#if`, `#ifdef`, and `#ifndef` branches, including exclusions for `#elif` and `#else`. Macro values are not evaluated; conditions inside function bodies do not change the listed signature. Check `g_runtime.h` for declarations and availability; header-only helpers and functions implemented in Gust are outside this inventory.
 
+## g_alloc_profile.c
+
+### g_alloc_profile_record
+
+```c
+void g_alloc_profile_record(size_t size, bool arena, const char* file, int line);
+```
+
 ## g_arena.c
 
 g_arena.c — thread-local region allocator for batch work.
@@ -357,7 +365,7 @@ array into adjacent thread-local storage.
 ### g_report_unhandled_error
 
 ```c
-void g_report_unhandled_error(const char* fallback_name, const char* fallback_message);
+void g_report_unhandled_error(void);
 ```
 
 Report an uncaught error in ordinary execution context. Fallback text is
@@ -936,7 +944,9 @@ Free the owned C string stored in an element slot; NULL is ignored.
 void* g_refcell_new(size_t payload_size, GDestructor payload_dtor);
 ```
 
-Allocate an aligned payload with one owned reference and an optional destructor.
+Allocate a payload with one owned reference. `payload_dtor` is a payload-level
+adapter stored as the header destructor and flagged `G_OBJ_REFCELL`, so the
+release path invokes it on the payload slot.
 
 ### g_refcell_inc
 
@@ -974,6 +984,12 @@ Gust-authored runtime modules can't see static-inline header helpers or
 checked allocation and the header size their layouts start after.
 
 Expose arena-aware checked allocation to Gust runtime modules.
+
+### g_heap_alloc_named
+
+```c
+void* g_heap_alloc_named(size_t n, const char* label);
+```
 
 ### g_heap_realloc
 
@@ -1105,7 +1121,7 @@ char* g_slice_float_repr(GSlice* s);
 ```
 
 Repr formatter for `[]float`, with each entry rendered through
-`g_float_display` so `3.0` prints as `"3.0"` rather than `%g`'s `3`.
+`g_str_float_display` so `3.0` prints as `"3.0"` rather than `%g`'s `3`.
 
 ### g_slice_gstr_repr
 
@@ -1138,6 +1154,25 @@ This helper never raises — on a setup failure it returns a negative
 G_SPAWN_ERR_* code with errno left set so each caller can raise its
 own message.
 
+### g_pipe_cloexec
+
+```c
+int g_pipe_cloexec(int fds[2]);
+```
+
+pipe2 is behind _GNU_SOURCE in glibc, and the runtime is built as strict
+C11; this TU is POSIX-only already, so widening it here costs nothing.
+
+Create a pipe whose ends both close on exec.
+
+Every spawn in this runtime forks and execs, and a fork inherits every
+descriptor the process holds. Two spawns running at once on different
+threads therefore hand each other's pipes to their children: the child of
+one keeps the write end of the other's stdin pipe open, that child never
+sees EOF on stdin, and both spawns block forever. Close-on-exec ends it at
+the exec, which is why the pipes are created this way rather than left for
+the child to close by hand.
+
 ### g_spawn_capture
 
 ```c
@@ -1166,9 +1201,9 @@ bridges) is authored in Gust in `runtime/g_str.g` over the ABI this file
 exports.
 
 GStr embeds `G_OBJECT_HEADER` so the ownership tracker handles it like any
-other refcounted heap pointer, and it stores `len` alongside `data` so
-`.length` is O(1) and payload operations use `memcpy`/`memcmp` rather than
-`strlen` sweeps.
+other refcounted heap pointer, and it stores `len` so `.length` is O(1)
+and payload operations use `memcpy`/`memcmp` rather than `strlen` sweeps.
+The payload follows inline at `(const char*)(s + 1)`.
 
 Static literals: a sentinel refcount marks a GStr that survives
 `g_dec_ref`. Source string literals never reach this file at all — codegen
@@ -1186,6 +1221,16 @@ GStr* g_str_new(const char* src, size_t len);
 Build a fresh GStr from `len` bytes of `src` (which may be NULL for an
 uninitialized payload the caller fills in place). Returns a refcount=1
 owned GStr; `len == 0` returns the shared immortal empty singleton.
+
+### string_concat_intern
+
+```c
+int64_t string_concat_intern(int64_t a_ptr, int64_t la, int64_t b_ptr, int64_t lb, int64_t total_len);
+```
+
+Two-argument concat with stack-buffer interning for short results. Called
+from the Gust-side g_str_concat_o when total > 0. Uses the Gust ABI
+(int64_t pointers) so the generated shim can bridge to it.
 
 ### g_str_static
 
@@ -1256,6 +1301,17 @@ compiler, runtime-built ones from `g_str_make_immortal`), so only ordinary
 heap strings reach the memoizing store. A literal lives in read-only
 memory, where that write would fault.
 
+### g_str_hash_cstr
+
+```c
+uint64_t g_str_hash_cstr(const char* s);
+```
+
+FNV-1a hash of the NUL-terminated bytes at `s`, byte-for-byte identical to
+g_str_hash over the same bytes. Lets a stack-built key probe a dict without
+allocating a GStr first; a NUL byte ends the key, so keys with embedded NUL
+must use the GStr path. NULL hashes as the empty string.
+
 ### g_str_one_byte
 
 ```c
@@ -1291,6 +1347,55 @@ GStr* g_str_fmt(const char* fmt, ...);
 printf-style formatted GStr. `fmt` is a plain C string (codegen passes
 `g_str_cstr(literal)` for a static format). Returns a fresh refcount=1
 owned GStr.
+
+Common-case path: format into a stack buffer first, then build the GStr
+from its bytes. Only results that overflow the stack buffer re-run
+vsnprintf through a heap buffer, so short f-strings pay one printf parse
+instead of two.
+
+### g_str_from_int
+
+```c
+GStr* g_str_from_int(int64_t v);
+```
+
+Decimal spelling of `v` as a fresh owned GStr. The GStr-returning
+replacement for `g_int_to_str`; codegen and the runtime adopt it
+directly instead of adopting a malloc'd `char*` through
+`g_str_takeover_cstr`.
+
+### g_itoa
+
+```c
+size_t g_itoa(char* dst, int64_t v);
+```
+
+Write the decimal spelling of `v` directly into `dst` (no NUL terminator),
+returning the number of bytes written. Digits are generated without a printf
+format parse, so a formatted key costs an itoa and a copy rather than a
+vsnprintf. `dst` must hold at least 20 bytes, or 21 for a negative value;
+key buffers reserve 21 bytes per integer slot.
+
+### g_str_from_float
+
+```c
+GStr* g_str_from_float(double v);
+```
+
+Format `v` as a plain "%g" GStr, canonicalized for the three
+non-finite spellings. The GStr-returning replacement for
+`g_float_to_str`; used where a bare float→string cast is requested.
+
+### g_str_float_display
+
+```c
+GStr* g_str_float_display(double v);
+```
+
+Format `v` for display inside a collection or f-string. Integer-valued
+floats render as "3.0" (not "%g"'s "3") so the printed type stays
+visibly float; everything else goes through "%g". The GStr-returning
+replacement for `g_float_display`.
 
 ## g_string.c
 
@@ -1395,17 +1500,20 @@ signal.h is included here, never in g_runtime.h: the umbrella header is
 included by generated code, where the SIGxxx macros would rewrite any
 Gust local, field or member spelled `SIGINT`.
 
-### g_frame_push
+### g_shadow_stack_enable
 
 ```c
-void g_frame_push(const char* func, const char* file, int64_t line);
+void g_shadow_stack_enable(void);
 ```
 
-Record a function entry on the thread's shadow call stack. Codegen emits
-one call per function via the G_FRAME macro. `func` and `file` are string
-literals owned by the TU — the stack stores pointers, not copies. The depth
-counter advances even when a slot would fall past G_FRAME_STACK_MAX so
-push/pop stay balanced; over-cap frames are counted but not stored.
+### g_frame_push_overflow
+
+```c
+void g_frame_push_overflow(void);
+```
+
+Enabled entries are inlined by G_FRAME. Only the cold over-cap case lives
+here; it still advances depth so cleanup and try restoration stay balanced.
 
 ### g_frame_top
 
@@ -1418,16 +1526,19 @@ Returns 0 when the shadow stack is empty or its top frame fell past the cap
 (over-cap frames are counted but not stored, so they have nothing to report).
 `func` and `package` are the literals codegen passed to G_FRAME.
 
-### g_frame_cleanup
+### g_sig_write_source_snippet
 
 ```c
-void g_frame_cleanup(int* unused);
+int g_sig_write_source_snippet(char* path, int64_t want, int64_t col, int64_t end_col);
 ```
 
-Pop one frame on any normal scope exit. Reached only through the
-`__attribute__((cleanup(g_frame_cleanup)))` the G_FRAME macro installs on
-a dummy local. longjmp does NOT run cleanups, so the try machinery restores
-g_frame_depth separately.
+Walk `path` and write the 1-based `want` line, plus a caret underline of the
+column range [col .. end_col), to stderr. Async-signal-safe: open/read/write
+only, a single static buffer, and no state preserved across calls. Returns 1
+on success, 0 if the file was unopenable, the line was not found, or the
+file looked too large to scan safely (snippet is best-effort — a missing
+snippet never fails the traceback). `col`/`end_col` of 0 suppresses the
+caret line but still prints the source line.
 
 ### g_print_frames_upto
 
@@ -1439,16 +1550,22 @@ Walk the shadow stack frames [0, depth) and write them to stderr,
 most-recent-first. Async-signal-safe (write(2) only), so the fatal-signal
 handler can share it; the writers are equally correct in normal context.
 
+### frames_to_slice
+
+```c
+GSlice* frames_to_slice(int64_t depth);
+```
+
 ### dispatch_traceback_hook
 
 ```c
 void dispatch_traceback_hook(void);
 ```
 
-### frames_to_slice
+### g_print_native_backtrace
 
 ```c
-GSlice* frames_to_slice(int64_t depth);
+void g_print_native_backtrace(void);
 ```
 
 ## g_trace_hook.c
@@ -1505,6 +1622,15 @@ void g_trace_return(const char* function, const char* package, const char* file,
 ```
 
 Report a function return at `line` with the boxed return value.
+
+### g_trace_return_p
+
+```c
+void g_trace_return_p(const char* function, const char* package, const char* file, int64_t line, const GValue* ret);
+```
+
+Pointer-ABI entry point for the `returns` event (plan §4.4): the box is
+passed by address, so none crosses the boundary by value.
 
 ### g_trace_exception
 
@@ -1643,14 +1769,34 @@ GValue g_trace_return_value(void);
 Boxed return value of the current return event. Caller owns the reference,
 for the same reason g_trace_frame_arg_value does.
 
+### g_trace_frame_arg_value_p
+
+```c
+void g_trace_frame_arg_value_p(GValue* out, int64_t i);
+```
+
+Pointer-ABI entry points for the two readers above (plan §4.4): the boxed
+result is written through the out-pointer so none is returned by value.
+
+### g_trace_return_value_p
+
+```c
+void g_trace_return_value_p(GValue* out);
+```
+
 ## g_value.c
 
 g_value.c — tagged union (GValue) for Any / union types.
 
-GValue travels by value through every box/unbox site: codegen emits its
-compound literals and field reads directly, so the layout is part of the
-emitted ABI. What lives here is by-value dispatch over that layout plus the
-repr/json formatters that need libc or the string runtime.
+GValue is the one aggregate that crosses the Gust↔C boundary pervasively.
+Generated code no longer hands it across by value: it calls the
+pointer-taking `g_value_*_p` entry points at the bottom of this file
+(returns through a leading out-pointer, takes `const GValue*` for a by-value
+operand), so neither the C printer nor the LLVM printer has to classify the
+40-byte struct into registers/stack per target (plan §4.4). The by-value
+forms stay for hand-written C, which still reads the layout directly. What
+lives here is by-value dispatch over that layout plus the repr/json
+formatters that need libc or the string runtime.
 
 ### g_value_int
 
@@ -1741,6 +1887,24 @@ GValue g_value_ptr_cell_rt(void* v, char* (*repr)(const void*, int), const char*
 Box a refcell-backed payload with both a repr thunk and a type tag. NULL
 collapses to g_value_none.
 
+### g_value_ptr_inline_t
+
+```c
+GValue g_value_ptr_inline_t(const void* value, size_t size, const char* type_tag);
+```
+
+### g_value_ptr_inline_rt
+
+```c
+GValue g_value_ptr_inline_rt(const void* value, size_t size, char* (*repr)(const void*, int), const char* type_tag);
+```
+
+### g_value_payload_copy
+
+```c
+void g_value_payload_copy(const GValue* value, void* out, size_t size);
+```
+
 ### g_value_truthy
 
 ```c
@@ -1772,7 +1936,20 @@ char* g_value_to_str(GValue v);
 Render a boxed value for `print` and `str`: a scalar formats like its
 unboxed form, a string renders unquoted, and a pointer payload runs its
 box-time repr thunk, or falls back to a bare address when none was
-recorded. Returns an owned char*.
+recorded. Returns an owned char*. Kept for the Ring-2 transition; the
+GStr*-returning `g_value_str` is preferred and is what codegen emits.
+
+### g_value_to_gstr
+
+```c
+GStr* g_value_to_gstr(GValue v);
+```
+
+GStr*-returning counterpart of `g_value_to_str`, without the strdup
+round-trip: a scalar formats like its unboxed form, a boxed string has
+its refcount bumped and is returned directly, and a pointer payload runs
+its box-time repr thunk (still char*) and the result is adopted into a
+fresh GStr.
 
 ### g_value_to_repr
 
@@ -1783,7 +1960,17 @@ char* g_value_to_repr(GValue v);
 Render a boxed value for inclusion in another repr: like g_value_to_str,
 but a boxed string prints quoted so an `Any`-typed element matches the
 statically-typed element's output. A bare `print(any_value)` keeps using
-g_value_to_str.
+g_value_to_str. Kept for the Ring-2 transition; `g_value_repr` is the
+GStr*-returning replacement codegen emits.
+
+### g_value_to_gstr_repr
+
+```c
+GStr* g_value_to_gstr_repr(GValue v);
+```
+
+GStr*-returning counterpart of `g_value_to_repr`. A boxed string is
+quoted; other tags defer to `g_value_to_gstr`.
 
 ### g_value_to_json
 
@@ -1793,7 +1980,14 @@ char* g_value_to_json(GValue v);
 
 Serialize a boxed value to compact JSON. A pointer payload defers to its
 box-time thunk in G_RENDER_JSON mode; a bare untyped pointer has no schema
-and encodes as null. Returns an owned char*.
+and encodes as null. Returns an owned char* (adopted into a GStr by the
+FFI adapter the `@c_name` binding in `stdlib/json` emits).
+
+### g_value_to_json_p
+
+```c
+char* g_value_to_json_p(const GValue* v);
+```
 
 ### g_value_inc_ref
 
@@ -1826,3 +2020,120 @@ void g_value_dec_ref_indirect(void* elem_slot);
 Release the payload of an Any stored at `*elem_slot` when its owning
 collection is destroyed. Installed as the element destructor for Any-slot
 containers, where the slot address is what the destroyer has in hand.
+
+### g_value_int_p
+
+```c
+void g_value_int_p(GValue* out, int64_t v);
+```
+
+Pointer-taking entry points (the Gust unit ABI, plan §4.4).
+
+Generated code calls these instead of the by-value forms above, so a GValue
+never crosses the boundary classified into registers/stack: a result is
+written through the leading out-pointer, and a by-value operand is passed as
+`const GValue*`. Each is a thin forwarder to the by-value implementation, so
+the dispatch logic lives in exactly one place and hand-written C keeps using
+the by-value spelling unchanged.
+
+### g_value_float_p
+
+```c
+void g_value_float_p(GValue* out, double v);
+```
+
+### g_value_str_p
+
+```c
+void g_value_str_p(GValue* out, GStr* v);
+```
+
+### g_value_bool_p
+
+```c
+void g_value_bool_p(GValue* out, bool v);
+```
+
+### g_value_none_p
+
+```c
+void g_value_none_p(GValue* out);
+```
+
+### g_value_ptr_p
+
+```c
+void g_value_ptr_p(GValue* out, void* v);
+```
+
+### g_value_ptr_t_p
+
+```c
+void g_value_ptr_t_p(GValue* out, void* v, const char* type_tag);
+```
+
+### g_value_ptr_rt_p
+
+```c
+void g_value_ptr_rt_p(GValue* out, void* v, char* (*repr)(const void*, int), const char* type_tag);
+```
+
+### g_value_ptr_cell_t_p
+
+```c
+void g_value_ptr_cell_t_p(GValue* out, void* v, const char* type_tag);
+```
+
+### g_value_ptr_cell_rt_p
+
+```c
+void g_value_ptr_cell_rt_p(GValue* out, void* v, char* (*repr)(const void*, int), const char* type_tag);
+```
+
+### g_value_ptr_inline_t_p
+
+```c
+void g_value_ptr_inline_t_p(GValue* out, const void* value, size_t size, const char* type_tag);
+```
+
+### g_value_ptr_inline_rt_p
+
+```c
+void g_value_ptr_inline_rt_p(GValue* out, const void* value, size_t size, char* (*repr)(const void*, int), const char* type_tag);
+```
+
+### g_value_truthy_p
+
+```c
+bool g_value_truthy_p(const GValue* v);
+```
+
+### g_value_eq_p
+
+```c
+bool g_value_eq_p(const GValue* a, const GValue* b);
+```
+
+### g_value_inc_ref_p
+
+```c
+void g_value_inc_ref_p(const GValue* v);
+```
+
+### g_value_dec_ref_p
+
+```c
+void g_value_dec_ref_p(const GValue* v);
+```
+
+### g_value_to_gstr_p
+
+```c
+GStr* g_value_to_gstr_p(const GValue* v);
+```
+
+### g_value_to_gstr_repr_p
+
+```c
+GStr* g_value_to_gstr_repr_p(const GValue* v);
+```

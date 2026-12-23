@@ -48,16 +48,19 @@ You don't have to read these in order, but this is the path we recommend for som
 6. [Collections](/lang/collections) — `list[T]`, `dict[K, V]`, tuples, slicing, comprehensions.
 7. [Control flow](/lang/control-flow) — `if`, `while`, `for`, `range`, `break`, `continue`.
 8. [Functions](/lang/functions) — declarations, multiple returns, named args, closures, lambdas.
-9. [Structs](/lang/structs) — records, methods, subclassing, associated functions.
-10. [Interfaces](/lang/interfaces) — vtable dispatch, `implements`.
-11. [Enums](/lang/enums) — `enum`, `auto_enum`, backing types, coercion.
-12. [Tagged unions](/lang/unions) — sum-type `enum`s whose variants carry data.
-13. [Pattern matching](/lang/match) — `match` / `case` / `else`.
-14. [Error handling](/lang/errors) — `error`, `raise`, `try`, `catch`.
-15. [Concurrency](/lang/concurrency) — explicit `!` on `def`/`for`/`while`.
-16. [Constants](/lang/constants) — top-level immutables.
-17. [Imports](/lang/imports) — `use`, `use X from Y`.
-18. [Decorators](/lang/decorators) — `@name` and `@name(args...)` on declarations, plus writing your own.
+9. [Structs and classes](/lang/structs) — records, value and reference types, methods, inheritance, associated functions.
+10. [Memory and ownership](/lang/memory) — when a value copies, when a binding aliases, when memory is released.
+11. [Interfaces](/lang/interfaces) — vtable dispatch, `implements`.
+12. [Enums](/lang/enums) — `enum`, `auto_enum`, backing types, coercion.
+13. [Tagged unions](/lang/unions) — sum-type `enum`s whose variants carry data.
+14. [Pattern matching](/lang/match) — `match` / `case` / `else`.
+15. [Error handling](/lang/errors) — declaring an error type, `raise`, `try`, `catch`.
+16. [Concurrency](/lang/concurrency) — explicit `!` on `def`/`for`/`while`.
+17. [Constants](/lang/constants) — top-level immutables.
+18. [Imports](/lang/imports) — `use`, `use X from Y`.
+19. [Conditional compilation](/lang/conditional-compilation) — `@cfg` and the `#gust:cfg` pragma.
+20. [Decorators](/lang/decorators) — `@name` and `@name(args...)` on declarations, plus writing your own.
+21. [C interop](/lang/ffi-intro) — the three seams, then [in Gust](/lang/ffi-gust) and [in C](/lang/ffi-c).
 
 ## Feature map
 
@@ -86,10 +89,10 @@ Every major capability of the language, and the page that covers it in full:
 ### Program units
 
 - **Functions** — typed parameters and return, multiple returns via tuples, named arguments, recursion, first-class function values, closures, and block lambdas. See [Functions](/lang/functions).
-- **Structs** — named records with fields and methods (`def Struct.method()`), associated functions (`@static`), subclassing (`def Sub extends Parent`) with vtable dispatch, and foreign methods. See [Structs](/lang/structs).
+- **Structs and classes** — named records with fields and methods (`def Struct.method()`), associated functions (`@static`), a `class` reference type with `class Sub extends Parent` inheritance and vtable dispatch, and foreign methods. See [Structs and classes](/lang/structs).
 - **Interfaces** — nominal method contracts satisfied with `implements` and dispatched through a vtable. See [Interfaces](/lang/interfaces).
 - **Enums** — backed enums (`enum Name: integer` / `: string`) and `auto_enum` for auto-numbered constants, with backing-type coercion. See [Enums](/lang/enums).
-- **Errors** — first-class `error` types, `raise`, `try` / `catch`, and re-raising. See [Error handling](/lang/errors).
+- **Errors** — first-class error types, declared `struct Name implements Error`, with `raise`, `try` / `catch`, and re-raising. See [Error handling](/lang/errors).
 - **Constants** — top-level `constant[T]` immutables. See [Constants](/lang/constants).
 
 ### The bigger picture
@@ -102,7 +105,7 @@ Every major capability of the language, and the page that covers it in full:
 
 - **Static, but not noisy.** Types are checked at compile time, but inference lets you skip annotations when they'd be redundant.
 - **One block terminator.** Every block ends with a bare `end`. No `}`, no `endif`.
-- **Top-level is declarative.** At the top level you may write `def` (functions, methods, structs, subclasses), `interface`, `error`, `enum` (both backed enums and tagged unions), `auto_enum`, `use`, `@decorator`-annotated declarations, and `constant[T]`. Loose statements are not allowed at the top level — executable code lives inside a `def`.
+- **Top-level is declarative.** At the top level you may write `def` (functions and methods), `struct` and `class` (records, including subclasses), `interface`, `enum` (both backed enums and tagged unions), `auto_enum`, `type`, `use`, `@decorator`-annotated declarations, and `constant[T]`. Loose statements are not allowed at the top level — executable code lives inside a `def`.
 - **No hidden cost.** Each feature compiles to a predictable C construct. When you want to see it, `gust emit` prints the generated C.
 - **Parallelism is explicit.** Nothing runs in parallel unless you ask for it. Opt in per construct with a `!` suffix on `def`, `for`, or `while`.
 
@@ -113,7 +116,7 @@ A Gust program is a set of top-level declarations, with a `main` function as the
 ```gust
 use math                          # package imports
 
-def NetError implements Error     # error types
+struct NetError implements Error  # error types
     message: string
 end
 
@@ -121,7 +124,7 @@ interface Pingable                # interfaces
     def ping() -> bool
 end
 
-def Server                        # structs
+struct Server                     # structs
     name: string
     online: bool
 end
