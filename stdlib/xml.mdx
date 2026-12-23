@@ -55,7 +55,7 @@ end
 One XML element and the character data around its children.
 
 ```gust
-def Element
+struct Element
 
     name: string
     attributes: dict[string, string]
@@ -118,7 +118,7 @@ element's own `tail` is not included.
 Cursor over a line-ending-normalized XML source.
 
 ```gust
-def XmlParser
+struct XmlParser
 
     src: string
     pos: integer
@@ -364,7 +364,7 @@ bad attribute, an unknown entity, or content outside the root element.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def XmlError implements prelude.Error, Error
+struct XmlError implements prelude.Error, Error
 
     message: string
     line: integer
@@ -388,7 +388,7 @@ bad attribute, an unknown entity, or content outside the root element.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def XmlError implements prelude.Error, Error
+struct XmlError implements prelude.Error, Error
 
     message: string
     line: integer

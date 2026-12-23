@@ -52,7 +52,7 @@ harness; never propagates to the process.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def SkipError implements prelude.Error, Error
+struct SkipError implements prelude.Error, Error
 
     message: string
 
@@ -72,7 +72,7 @@ been recorded. Caught by the harness; never propagates to the process.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def FailNowError implements prelude.Error, Error
+struct FailNowError implements prelude.Error, Error
 
     message: string
 
@@ -91,7 +91,7 @@ and skip state; the harness reads them after the test returns to decide its
 outcome.
 
 ```gust
-def T
+struct T
 
     name: string
     failures: list[string]
@@ -187,7 +187,7 @@ One registered test: its function `name` and the function itself, which
 the harness calls with a fresh `T`.
 
 ```gust
-def TestCase
+struct TestCase
 
     name: string
     fn: Function(T)[none]
@@ -209,7 +209,7 @@ the current test failed.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def AssertionError implements prelude.Error, Error
+struct AssertionError implements prelude.Error, Error
 
     message: string
 
@@ -229,7 +229,7 @@ harness; never propagates to the process.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def SkipError implements prelude.Error, Error
+struct SkipError implements prelude.Error, Error
 
     message: string
 
@@ -249,7 +249,7 @@ been recorded. Caught by the harness; never propagates to the process.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def FailNowError implements prelude.Error, Error
+struct FailNowError implements prelude.Error, Error
 
     message: string
 
@@ -269,7 +269,7 @@ the current test failed.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def AssertionError implements prelude.Error, Error
+struct AssertionError implements prelude.Error, Error
 
     message: string
 

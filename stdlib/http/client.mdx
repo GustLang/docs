@@ -53,7 +53,7 @@ Only available where `target == "native" or has("sockets")`.
 The result of an HTTP call.
 
 ```gust
-def Response
+struct Response
 
     status_code: integer
     method: string
@@ -118,7 +118,7 @@ returns empty bytes once the body is fully consumed. Obtain one from
 `stream` or `stream_request`, and `close` it when done.
 
 ```gust
-def StreamResponse
+struct StreamResponse
 
     status_code: integer
     headers: http.Headers

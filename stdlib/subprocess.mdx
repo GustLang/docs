@@ -52,7 +52,7 @@ both flags false), the stream closed for good (`eof` true), or the read
 deadline elapsed with nothing available (`timed_out` true).
 
 ```gust
-def ReadResult
+struct ReadResult
 
     data: string
     eof: bool
@@ -79,7 +79,7 @@ Release the child with `close` (or `wait`, which also reaps it) when done —
 an abandoned handle keeps the child and its pipes alive.
 
 ```gust
-def Process
+struct Process
 
     _handle: integer
 

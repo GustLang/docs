@@ -159,7 +159,7 @@ A content alignment. `left`/`center`/`right` apply horizontally,
 A single item in a list. Either a plain string or a nested BulletList.
 
 ```gust
-def ListItem
+struct ListItem
 
     text: string
     sublist_ref: string
@@ -179,7 +179,7 @@ A vertical list with configurable bullet/enumerator, indentation,
 and per-item styling.
 
 ```gust
-def BulletList
+struct BulletList
 
     items: list[ListItem]
     bullet_str: string
@@ -341,7 +341,7 @@ Render the list to a string.
 A free-text question. Create with `text(...)`, then call `.ask()`.
 
 ```gust
-def TextQuestion
+struct TextQuestion
 
     message: string
     default_value: string
@@ -404,7 +404,7 @@ password reader when configured as a password on an interactive TTY.
 A yes/no question. Create with `confirm(...)`, then call `.ask()`.
 
 ```gust
-def ConfirmQuestion
+struct ConfirmQuestion
 
     message: string
     default_value: bool
@@ -467,7 +467,7 @@ On an interactive TTY the choice is picked with arrow-key navigation;
 otherwise it falls back to a styled numbered list read from stdin.
 
 ```gust
-def SelectQuestion
+struct SelectQuestion
 
     message: string
     choices: list[string]
@@ -533,7 +533,7 @@ Interactive input accepts comma-separated numbers or exact choice values.
 Non-interactive flows can use `.skip_if(...)` for automation.
 
 ```gust
-def CheckboxQuestion
+struct CheckboxQuestion
 
     message: string
     choices: list[string]
@@ -600,7 +600,7 @@ A pause prompt. Create with `press_any_key_to_continue(...)`, then
 call `.ask()`. This line-input implementation waits for Enter.
 
 ```gust
-def PressAnyKeyQuestion
+struct PressAnyKeyQuestion
 
     message: string
     should_skip: bool
@@ -642,7 +642,7 @@ Display and timing options for `run`. Construct with `run_config()` and
 override fields as needed.
 
 ```gust
-def RunConfig
+struct RunConfig
 
     alt_screen: bool
     hide_cursor: bool
@@ -664,7 +664,7 @@ Diff-based frame writer. Remembers the previous frame and repaints only
 the lines that changed, so a steady TUI updates without full-screen flicker.
 
 ```gust
-def FrameRenderer
+struct FrameRenderer
 
     prev_lines: list[string]
     active: bool
@@ -709,7 +709,7 @@ A tabular view. Use the builder methods to add data and configure
 appearance, then call render() to produce a string.
 
 ```gust
-def Table
+struct Table
 
     header_row: list[string]
     data_rows: list[list[string]]
@@ -996,7 +996,7 @@ A TUI runtime configuration. Construct with
 `cli.setup(app)` before your loop and `cli.teardown(app)` after.
 
 ```gust
-def CLIUIApp
+struct CLIUIApp
 
     title: string
     alt_screen: bool
@@ -1018,7 +1018,7 @@ A styled, optionally bordered region of text. Builders mutate the
 receiver in place and return self for chaining.
 
 ```gust
-def View
+struct View
 
     body: string
     fg: string
@@ -1622,7 +1622,7 @@ A half-open [start, end) range of visible columns to style.
 Used with style_ranges().
 
 ```gust
-def Range
+struct Range
 
     start: integer
     end_col: integer
@@ -1644,7 +1644,7 @@ All box-drawing characters for one border preset. The middle_* fields
 are T-junction connectors used by tables and split layouts.
 
 ```gust
-def BorderChars
+struct BorderChars
 
     top_left: string
     top_right: string

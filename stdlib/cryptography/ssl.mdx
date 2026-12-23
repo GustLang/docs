@@ -79,7 +79,7 @@ SNI, binding the socket). Distinct from a certificate-trust failure
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def TLSError implements prelude.Error, Error
+struct TLSError implements prelude.Error, Error
 
     message: string
 
@@ -102,7 +102,7 @@ from `TLSError` so this security-relevant case is catchable on its own.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def CertificateError implements prelude.Error, Error
+struct CertificateError implements prelude.Error, Error
 
     message: string
 
@@ -123,7 +123,7 @@ across many connections. When you are done with every connection it backs,
 call `close()` to release it.
 
 ```gust
-def SSLContext
+struct SSLContext
 
     _ctx: integer
     _verify: bool
@@ -161,7 +161,7 @@ peer closed the connection.
 **Implements:** [`socket.Stream`](#socket.Stream)
 
 ```gust
-def SSLSocket implements socket.Stream
+struct SSLSocket implements socket.Stream
 
     _ssl: integer
     _sock: socket.Socket
@@ -377,7 +377,7 @@ SNI, binding the socket). Distinct from a certificate-trust failure
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def TLSError implements prelude.Error, Error
+struct TLSError implements prelude.Error, Error
 
     message: string
 
@@ -400,7 +400,7 @@ from `TLSError` so this security-relevant case is catchable on its own.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def CertificateError implements prelude.Error, Error
+struct CertificateError implements prelude.Error, Error
 
     message: string
 

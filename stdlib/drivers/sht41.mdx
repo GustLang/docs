@@ -55,7 +55,7 @@ Only available where `os == "linux" or has("i2c")`.
 One temperature and humidity measurement.
 
 ```gust
-def Reading
+struct Reading
 
     temperature_c: float
     humidity_percent: float
@@ -76,7 +76,7 @@ end
 An SHT4x sensor on an I2C bus.
 
 ```gust
-def Sht41
+struct Sht41
 
     bus: i2c.Bus
 

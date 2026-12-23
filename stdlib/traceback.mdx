@@ -35,10 +35,11 @@ frames; depths beyond it are counted but truncated from the trace.
 One recorded call-stack entry passed to a traceback hook.
 
 ```gust
-def Frame
+struct Frame
 
     func: string
     file: string
+    path: string
     line: integer
     col: integer
     end_col: integer
@@ -50,6 +51,7 @@ end
 
 - `func: string` — Name of the function the frame belongs to.
 - `file: string` — Path of the source file the function is defined in, or empty when the frame has no file information.
+- `path: string`
 - `line: integer` — Source line of the active statement within `func`.
 - `col: integer` — 1-based start column of the active statement, or 0 when no column information is available.
 - `end_col: integer` — 1-based one-past-end column on the same line, matching the width of the underlined statement, or 0 when unknown.

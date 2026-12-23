@@ -65,7 +65,7 @@ timezones with `to`. The calendar fields describe the instant as seen in
 `timezone`; `ms` is the same instant in every timezone.
 
 ```gust
-def DateTime
+struct DateTime
 
     year: integer
     month: integer
@@ -211,7 +211,7 @@ view of it, truncated toward zero. A span from a `since` that runs backwards
 is negative.
 
 ```gust
-def Duration
+struct Duration
 
     ms: integer
 

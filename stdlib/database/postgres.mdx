@@ -69,7 +69,7 @@ An open PostgreSQL session. Obtain one from `connect(...)`.
 **Implements:** [`database.Connection`](#database.Connection)
 
 ```gust
-def PgConnection implements database.Connection
+struct PgConnection implements database.Connection
 
     _conn: integer
     _open: bool
@@ -186,7 +186,7 @@ A forward-only walk over a materialized libpq result set.
 **Implements:** [`database.Cursor`](#database.Cursor)
 
 ```gust
-def PgCursor implements database.Cursor
+struct PgCursor implements database.Cursor
 
     _res: integer
     _cols: list[string]

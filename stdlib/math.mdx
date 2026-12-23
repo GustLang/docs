@@ -26,7 +26,17 @@ def main() -> none
 end
 ```
 
-**On this page:** [`copysign`](#math.copysign) · [`fmod`](#math.fmod) · [`remainder`](#math.remainder) · [`sqrt`](#math.sqrt) · [`cbrt`](#math.cbrt) · [`hypot`](#math.hypot) · [`pow`](#math.pow) · [`exp`](#math.exp) · [`exp2`](#math.exp2) · [`expm1`](#math.expm1) · [`log`](#math.log) · [`log2`](#math.log2) · [`log10`](#math.log10) · [`log1p`](#math.log1p) · [`sin`](#math.sin) · [`cos`](#math.cos) · [`tan`](#math.tan) · [`asin`](#math.asin) · [`acos`](#math.acos) · [`atan`](#math.atan) · [`atan2`](#math.atan2) · [`sinh`](#math.sinh) · [`cosh`](#math.cosh) · [`tanh`](#math.tanh) · [`asinh`](#math.asinh) · [`acosh`](#math.acosh) · [`atanh`](#math.atanh) · [`max_int`](#math.max_int) · [`min_int`](#math.min_int) · [`max_float`](#math.max_float) · [`min_float`](#math.min_float) · [`pi`](#math.pi) · [`tau`](#math.tau) · [`e`](#math.e) · [`inf`](#math.inf) · [`nan`](#math.nan) · [`abs_int`](#math.abs_int) · [`abs_float`](#math.abs_float) · [`floor`](#math.floor) · [`ceil`](#math.ceil) · [`trunc`](#math.trunc) · [`round_to`](#math.round_to) · [`sign`](#math.sign) · [`min_of`](#math.min_of) · [`max_of`](#math.max_of) · [`clamp`](#math.clamp) · [`degrees`](#math.degrees) · [`radians`](#math.radians) · [`is_nan`](#math.is_nan) · [`is_inf`](#math.is_inf) · [`is_finite`](#math.is_finite) · [`is_close`](#math.is_close) · [`gcd`](#math.gcd) · [`lcm`](#math.lcm) · [`factorial`](#math.factorial) · [`lerp`](#math.lerp)
+**On this page:** [`copysign`](#math.copysign) · [`fmod`](#math.fmod) · [`remainder`](#math.remainder) · [`sqrt`](#math.sqrt) · [`cbrt`](#math.cbrt) · [`hypot`](#math.hypot) · [`pow`](#math.pow) · [`exp`](#math.exp) · [`exp2`](#math.exp2) · [`expm1`](#math.expm1) · [`log`](#math.log) · [`log2`](#math.log2) · [`log10`](#math.log10) · [`log1p`](#math.log1p) · [`sin`](#math.sin) · [`cos`](#math.cos) · [`tan`](#math.tan) · [`asin`](#math.asin) · [`acos`](#math.acos) · [`atan`](#math.atan) · [`atan2`](#math.atan2) · [`sinh`](#math.sinh) · [`cosh`](#math.cosh) · [`tanh`](#math.tanh) · [`asinh`](#math.asinh) · [`acosh`](#math.acosh) · [`atanh`](#math.atanh) · [`max_float`](#math.max_float) · [`min_float`](#math.min_float) · [`pi`](#math.pi) · [`tau`](#math.tau) · [`e`](#math.e) · [`inf`](#math.inf) · [`nan`](#math.nan) · [`abs_int`](#math.abs_int) · [`abs_float`](#math.abs_float) · [`abs_f32`](#math.abs_f32) · [`floor`](#math.floor) · [`ceil`](#math.ceil) · [`trunc`](#math.trunc) · [`round_to`](#math.round_to) · [`sign`](#math.sign) · [`min_of`](#math.min_of) · [`max_of`](#math.max_of) · [`clamp`](#math.clamp) · [`degrees`](#math.degrees) · [`radians`](#math.radians) · [`is_nan`](#math.is_nan) · [`is_inf`](#math.is_inf) · [`is_finite`](#math.is_finite) · [`is_close`](#math.is_close) · [`gcd`](#math.gcd) · [`lcm`](#math.lcm) · [`factorial`](#math.factorial) · [`lerp`](#math.lerp)
+
+## Constants
+
+| Name | Type | Value |
+|------|------|-------|
+| `INTEGER_MAX` | `integer` | defined in C |
+| `I8_MAX` | `integer` | defined in C |
+| `I16_MAX` | `integer` | defined in C |
+| `I32_MAX` | `integer` | defined in C |
+| `I64_MAX` | `integer` | `INTEGER_MAX` |
 
 ## Functions
 
@@ -387,24 +397,6 @@ Inverse hyperbolic tangent. Defined for `-1 < x < 1`.
 
 ---
 
-<a id="math.max_int" />
-```gust
-def max_int() -> integer
-```
-
-Largest representable signed 64-bit integer (9223372036854775807).
-
----
-
-<a id="math.min_int" />
-```gust
-def min_int() -> integer
-```
-
-Smallest representable signed 64-bit integer (-9223372036854775808).
-
----
-
 <a id="math.max_float" />
 ```gust
 def max_float() -> float
@@ -496,6 +488,19 @@ Absolute value of a float.
 **Parameters**
 
 - `x: float` — The float whose magnitude is returned.
+
+---
+
+<a id="math.abs_f32" />
+```gust
+def abs_f32(x: f32) -> f32
+```
+
+Absolute value of a float.
+
+**Parameters**
+
+- `x: f32` — The float whose magnitude is returned.
 
 ---
 

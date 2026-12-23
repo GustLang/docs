@@ -15,7 +15,7 @@ end
 
 <a id="ValueError" />
 ```gust
-def ValueError implements Error
+struct ValueError implements Error
     message: string
 end
 ```
@@ -26,7 +26,7 @@ General-purpose error for invalid values or arguments.
 
 <a id="IOError" />
 ```gust
-def IOError implements Error
+struct IOError implements Error
     message: string
     path: string
 end
@@ -38,7 +38,7 @@ File or I/O operation failed.
 
 <a id="IndexError" />
 ```gust
-def IndexError implements Error
+struct IndexError implements Error
     message: string
     index: integer
 end
@@ -50,7 +50,7 @@ Index out of bounds.
 
 <a id="KeyError" />
 ```gust
-def KeyError implements Error
+struct KeyError implements Error
     message: string
     key: string
 end
@@ -62,7 +62,7 @@ Missing dictionary key.
 
 <a id="RuntimeError" />
 ```gust
-def RuntimeError implements Error
+struct RuntimeError implements Error
     message: string
 end
 ```
@@ -74,7 +74,7 @@ unsupported, or is not implemented.
 
 <a id="SegmentationViolationError" />
 ```gust
-def SegmentationViolationError implements Error
+struct SegmentationViolationError implements Error
     message: string
 end
 ```
@@ -85,7 +85,7 @@ Invalid memory access (SIGSEGV).
 
 <a id="BusError" />
 ```gust
-def BusError implements Error
+struct BusError implements Error
     message: string
 end
 ```
@@ -96,7 +96,7 @@ Misaligned or invalid memory access (SIGBUS).
 
 <a id="ArithmeticError" />
 ```gust
-def ArithmeticError implements Error
+struct ArithmeticError implements Error
     message: string
 end
 ```
@@ -107,7 +107,7 @@ Arithmetic fault, e.g. integer division by zero (SIGFPE).
 
 <a id="IllegalInstructionError" />
 ```gust
-def IllegalInstructionError implements Error
+struct IllegalInstructionError implements Error
     message: string
 end
 ```
@@ -118,7 +118,7 @@ Illegal CPU instruction (SIGILL).
 
 <a id="AbortError" />
 ```gust
-def AbortError implements Error
+struct AbortError implements Error
     message: string
 end
 ```
@@ -129,7 +129,7 @@ Process aborted (SIGABRT).
 
 <a id="TerminatedError" />
 ```gust
-def TerminatedError implements Error
+struct TerminatedError implements Error
     message: string
 end
 ```
@@ -140,7 +140,7 @@ Terminated by an external signal (SIGTERM).
 
 <a id="InterruptError" />
 ```gust
-def InterruptError implements Error
+struct InterruptError implements Error
     message: string
 end
 ```
@@ -151,7 +151,7 @@ Interrupted, e.g. Ctrl-C (SIGINT).
 
 <a id="HangupError" />
 ```gust
-def HangupError implements Error
+struct HangupError implements Error
     message: string
 end
 ```
@@ -162,7 +162,7 @@ Controlling terminal closed (SIGHUP).
 
 <a id="QuitError" />
 ```gust
-def QuitError implements Error
+struct QuitError implements Error
     message: string
 end
 ```
@@ -173,7 +173,7 @@ Quit requested (SIGQUIT).
 
 <a id="SignalError" />
 ```gust
-def SignalError implements Error
+struct SignalError implements Error
     message: string
 end
 ```
@@ -184,7 +184,7 @@ Fallback for any other terminating signal.
 
 <a id="AssertionError" />
 ```gust
-def AssertionError implements Error
+struct AssertionError implements Error
     message: string
 end
 ```

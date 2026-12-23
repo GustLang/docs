@@ -50,7 +50,7 @@ Line cursor over the YAML source. `lines` holds the raw lines
 boundary is reached.
 
 ```gust
-def YamlParser
+struct YamlParser
 
     lines: list[string]
     idx: integer
@@ -157,7 +157,7 @@ Cursor over an inline flow node string. `pos` is the byte offset;
 `line` is carried only for error reporting.
 
 ```gust
-def FlowScanner
+struct FlowScanner
 
     s: string
     pos: integer
@@ -263,7 +263,7 @@ collection or a non-mapping document root).
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def YamlError implements prelude.Error, Error
+struct YamlError implements prelude.Error, Error
 
     message: string
     line: integer
@@ -285,7 +285,7 @@ collection or a non-mapping document root).
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def YamlError implements prelude.Error, Error
+struct YamlError implements prelude.Error, Error
 
     message: string
     line: integer

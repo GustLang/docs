@@ -43,7 +43,7 @@ command.g  - the class-based `Subcommand` base and its `handle` contract
 One declared argument - positional, flag, or option.
 
 ```gust
-def Spec
+struct Spec
 
     name: string
     short_name: string
@@ -76,7 +76,7 @@ chain `.add_argument(...)` to declare arguments. `parse_args(p, argv)`
 produces a `Parsed` result.
 
 ```gust
-def CLIApp
+struct CLIApp
 
     name: string
     description: string
@@ -280,7 +280,7 @@ The caller checks `help_requested` (top-level help, or `<cmd> --help`) and
 `command` + `parsed`.
 
 ```gust
-def Dispatch
+struct Dispatch
 
     command: string
     parsed: Parsed
@@ -307,7 +307,7 @@ string signals a parse failure and `values` may be partial. Callers should
 check `help_requested` and `error_message` before consuming `values`.
 
 ```gust
-def Parsed
+struct Parsed
 
     help_requested: bool
     error_message: string
@@ -334,7 +334,7 @@ Base class for a subcommand. Subclass it and override `name`, `help`,
 carry shared state into `handle` (set them at construction).
 
 ```gust
-def Subcommand
+class Subcommand
 
     verbose: bool
     extras: list[string]

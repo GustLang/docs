@@ -57,7 +57,7 @@ Only available where `has("sdmmc")`.
 How a card socket is wired, and how fast the host may clock it.
 
 ```gust
-def Slot
+struct Slot
 
     clk: integer
     cmd: integer
@@ -88,7 +88,7 @@ end
 A card held open on the SD/MMC host.
 
 ```gust
-def Card
+struct Card
 
     handle: integer
 

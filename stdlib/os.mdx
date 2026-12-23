@@ -34,7 +34,7 @@ that family. What every target
 keeps is `platform`, `args`, `executable`, `stdout_write`, the TTY probes,
 `exit_process`, `errno`/`strerror` and the arena.
 
-**On this page:** [`Stream`](#Stream) · [`Platform`](#Platform) · [`BufferMode`](#BufferMode) · [`Process`](#Process) · [`platform`](#os.platform) · [`os_version`](#os.os_version) · [`arch`](#os.arch) · [`hostname`](#os.hostname) · [`username`](#os.username) · [`executable`](#os.executable) · [`pid`](#os.pid) · [`env`](#os.env) · [`set_env`](#os.set_env) · [`fputs`](#os.fputs) · [`fflush`](#os.fflush) · [`setvbuf`](#os.setvbuf) · [`exit_process`](#os.exit_process) · [`errno`](#os.errno) · [`strerror`](#os.strerror) · [`open_fd`](#os.open_fd) · [`umask`](#os.umask) · [`chmod_path`](#os.chmod_path) · [`close_fd`](#os.close_fd) · [`read_fd`](#os.read_fd) · [`read_char`](#os.read_char) · [`write_fd`](#os.write_fd) · [`fd_wait_readable`](#os.fd_wait_readable) · [`arena_push`](#os.arena_push) · [`arena_pop`](#os.arena_pop) · [`arena_pause`](#os.arena_pause) · [`arena_resume`](#os.arena_resume) · [`arena_active`](#os.arena_active) · [`byteorder`](#os.byteorder) · [`processor`](#os.processor) · [`architecture`](#os.architecture) · [`args`](#os.args) · [`environ`](#os.environ) · [`stdin_read`](#os.stdin_read) · [`stdin_readline`](#os.stdin_readline) · [`stdin_isatty`](#os.stdin_isatty) · [`stdout_isatty`](#os.stdout_isatty) · [`stdin_read_n`](#os.stdin_read_n) · [`stdout_write`](#os.stdout_write) · [`which`](#os.which) · [`process`](#os.process)
+**On this page:** [`Stream`](#Stream) · [`Platform`](#Platform) · [`BufferMode`](#BufferMode) · [`MemInfo`](#MemInfo) · [`Process`](#Process) · [`platform`](#os.platform) · [`os_version`](#os.os_version) · [`arch`](#os.arch) · [`hostname`](#os.hostname) · [`username`](#os.username) · [`executable`](#os.executable) · [`pid`](#os.pid) · [`env`](#os.env) · [`set_env`](#os.set_env) · [`fputs`](#os.fputs) · [`fflush`](#os.fflush) · [`setvbuf`](#os.setvbuf) · [`exit_process`](#os.exit_process) · [`errno`](#os.errno) · [`strerror`](#os.strerror) · [`open_fd`](#os.open_fd) · [`umask`](#os.umask) · [`chmod_path`](#os.chmod_path) · [`close_fd`](#os.close_fd) · [`fcntl_lock`](#os.fcntl_lock) · [`fcntl_unlock`](#os.fcntl_unlock) · [`read_fd`](#os.read_fd) · [`read_char`](#os.read_char) · [`write_fd`](#os.write_fd) · [`fd_wait_readable`](#os.fd_wait_readable) · [`arena_push`](#os.arena_push) · [`arena_pop`](#os.arena_pop) · [`arena_pause`](#os.arena_pause) · [`arena_resume`](#os.arena_resume) · [`arena_active`](#os.arena_active) · [`cpu_count`](#os.cpu_count) · [`byteorder`](#os.byteorder) · [`processor`](#os.processor) · [`architecture`](#os.architecture) · [`args`](#os.args) · [`environ`](#os.environ) · [`stdin_read`](#os.stdin_read) · [`stdin_readline`](#os.stdin_readline) · [`stdin_isatty`](#os.stdin_isatty) · [`stdout_isatty`](#os.stdout_isatty) · [`stdin_read_n`](#os.stdin_read_n) · [`stdout_write`](#os.stdout_write) · [`which`](#os.which) · [`meminfo`](#os.meminfo) · [`process`](#os.process)
 
 ## Constants
 
@@ -48,6 +48,7 @@ keeps is `platform`, `args`, `executable`, `stdout_write`, the TTY probes,
 | `O_RDWR` | `integer` | defined in C |
 | `O_NOCTTY` | `integer` | defined in C |
 | `O_CREAT` | `integer` | defined in C |
+| `O_EXCL` | `integer` | defined in C |
 | `O_TRUNC` | `integer` | defined in C |
 | `O_APPEND` | `integer` | defined in C |
 | `O_CLOEXEC` | `integer` | defined in C |
@@ -110,6 +111,139 @@ Represents a POSIX buffer mode.
 - `iolbf = "iolbf"`
 - `iofbf = "iofbf"`
 
+## `MemInfo`
+
+<a id="MemInfo" />
+```gust
+struct MemInfo
+
+    s_reclaimable: integer
+    active_anon: integer
+    vmalloc_chunk: integer
+    s_unreclaim: integer
+    slab: integer
+    direct_map_1g: integer
+    direct_map_4k: integer
+    file_huge_pages: integer
+    mlocked: integer
+    committed_as: integer
+    mem_total: integer
+    shmem_huge_pages: integer
+    anon_pages: integer
+    mem_available: integer
+    zswap: integer
+    hardware_corrupted: integer
+    page_tables: integer
+    mem_free: integer
+    gpu_reclaim: integer
+    commit_limit: integer
+    gpu_active: integer
+    huge_pages_surp: integer
+    direct_map_2m: integer
+    file_pmd_mapped: integer
+    buffers: integer
+    swap_cached: integer
+    cma_free: integer
+    swap_total: integer
+    sec_page_tables: integer
+    vmalloc_total: integer
+    shmem_pmd_mapped: integer
+    huge_pages_rsvd: integer
+    anon_huge_pages: integer
+    shmem: integer
+    swap_free: integer
+    nfs_unstable: integer
+    percpu: integer
+    active: integer
+    kernel_stack: integer
+    hugepagesize: integer
+    dirty: integer
+    balloon: integer
+    inactive_file: integer
+    active_file: integer
+    inactive_anon: integer
+    zswapped: integer
+    writeback_tmp: integer
+    huge_pages_total: integer
+    cma_total: integer
+    huge_pages_free: integer
+    mapped: integer
+    cached: integer
+    vmalloc_used: integer
+    writeback: integer
+    inactive: integer
+    k_reclaimable: integer
+    hugetlb: integer
+    unevictable: integer
+    unaccepted: integer
+    bounce: integer
+
+end
+```
+
+**Fields**
+
+- `s_reclaimable: integer`
+- `active_anon: integer`
+- `vmalloc_chunk: integer`
+- `s_unreclaim: integer`
+- `slab: integer`
+- `direct_map_1g: integer`
+- `direct_map_4k: integer`
+- `file_huge_pages: integer`
+- `mlocked: integer`
+- `committed_as: integer`
+- `mem_total: integer`
+- `shmem_huge_pages: integer`
+- `anon_pages: integer`
+- `mem_available: integer`
+- `zswap: integer`
+- `hardware_corrupted: integer`
+- `page_tables: integer`
+- `mem_free: integer`
+- `gpu_reclaim: integer`
+- `commit_limit: integer`
+- `gpu_active: integer`
+- `huge_pages_surp: integer`
+- `direct_map_2m: integer`
+- `file_pmd_mapped: integer`
+- `buffers: integer`
+- `swap_cached: integer`
+- `cma_free: integer`
+- `swap_total: integer`
+- `sec_page_tables: integer`
+- `vmalloc_total: integer`
+- `shmem_pmd_mapped: integer`
+- `huge_pages_rsvd: integer`
+- `anon_huge_pages: integer`
+- `shmem: integer`
+- `swap_free: integer`
+- `nfs_unstable: integer`
+- `percpu: integer`
+- `active: integer`
+- `kernel_stack: integer`
+- `hugepagesize: integer`
+- `dirty: integer`
+- `balloon: integer`
+- `inactive_file: integer`
+- `active_file: integer`
+- `inactive_anon: integer`
+- `zswapped: integer`
+- `writeback_tmp: integer`
+- `huge_pages_total: integer`
+- `cma_total: integer`
+- `huge_pages_free: integer`
+- `mapped: integer`
+- `cached: integer`
+- `vmalloc_used: integer`
+- `writeback: integer`
+- `inactive: integer`
+- `k_reclaimable: integer`
+- `hugetlb: integer`
+- `unevictable: integer`
+- `unaccepted: integer`
+- `bounce: integer`
+
 ## `Process`
 
 <a id="Process" />
@@ -120,7 +254,7 @@ Only available on Linux.
 A process as parsed from `/proc/[pid]/stat`.
 
 ```gust
-def Process
+struct Process
 
     pid: integer
     name: string
@@ -584,6 +718,50 @@ Close the file descriptor `fd`. Returns 0 on success or -1 on failure
 
 ---
 
+<a id="os.fcntl_lock" />
+```gust
+def foreign fcntl_lock(fd: integer, exclusive: bool, wait: bool) -> integer
+```
+
+<Note>
+Only available on Linux.
+</Note>
+
+Place a whole-file advisory lock on the open file description `fd`, using
+`fcntl` open file description locks (`F_OFD_*`). Returns 0 on success or -1
+on failure (with `errno` set).
+
+The lock is bound to this descriptor, not to the process, so opening and
+closing the same file through a different descriptor — as the per-call
+readers and writers do — cannot release it. Being advisory, it excludes only
+other callers that take the same kind of lock, not a plain read or write.
+
+**Parameters**
+
+- `fd: integer` — Descriptor identifying the open file description to lock.
+- `exclusive: bool` — A write lock (exclusive) when true, a read lock (shared, compatible with other read locks) when false.
+- `wait: bool` — Block until the lock is available when true; when false, fail immediately with `errno` set to `EAGAIN` if another holder has it.
+
+---
+
+<a id="os.fcntl_unlock" />
+```gust
+def foreign fcntl_unlock(fd: integer) -> integer
+```
+
+<Note>
+Only available on Linux.
+</Note>
+
+Release the `fcntl` lock held on the open file description `fd`. Returns 0
+on success or -1 on failure (with `errno` set).
+
+**Parameters**
+
+- `fd: integer` — Descriptor whose lock to release.
+
+---
+
 <a id="os.read_fd" />
 ```gust
 def foreign read_fd(fd: integer, max: integer) -> tuple[integer, bytes]
@@ -718,6 +896,15 @@ def foreign arena_active() -> bool
 True when an arena region is currently open on this thread (depth > 0).
 Lets a callee skip its own push/promote/pop when it is already running
 inside a caller's arena — the caller's pop will reclaim everything.
+
+---
+
+<a id="os.cpu_count" />
+```gust
+def foreign cpu_count() -> integer
+```
+
+Number of logical CPUs available to the process.
 
 ---
 
@@ -883,6 +1070,24 @@ directly and returned as-is when executable. Symlinks are not resolved.
 **Parameters**
 
 - `name: string` — Executable name to locate, or a path containing a `/`.
+
+---
+
+<a id="os.meminfo" />
+```gust
+def meminfo() -> MemInfo
+```
+
+<Note>
+Only available on Linux.
+</Note>
+
+Memory statistics read from `/proc/meminfo`. Sizes are reported in
+mebibytes, rounded down from the kibibytes the kernel reports, so a
+counter below 1 MiB reads as 0. The four `HugePages_*` fields are page
+counts rather than sizes and are passed through unscaled.
+
+Linux only — no other target exposes `/proc/meminfo`.
 
 ---
 

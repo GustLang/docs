@@ -37,7 +37,7 @@ A single formatter warning. `code` is the diagnostic code (e.g.
 can suppress it by code.
 
 ```gust
-def FormatWarning
+struct FormatWarning
 
     code: string
     message: string
@@ -56,7 +56,7 @@ end
 Result of formatting a source file.
 
 ```gust
-def FormatResult
+struct FormatResult
 
     formatted: string
     warnings: list[FormatWarning]
@@ -75,7 +75,7 @@ end
 The formatter and its configuration.
 
 ```gust
-def Formatter
+struct Formatter
 
     indent: integer
     line_width: integer

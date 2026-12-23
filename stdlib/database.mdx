@@ -87,7 +87,7 @@ more specific fits. Catch this to handle any database error at once.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def DatabaseError implements prelude.Error, Error
+struct DatabaseError implements prelude.Error, Error
 
     message: string
 
@@ -109,7 +109,7 @@ apart from "the statement was bad".
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def ConnectionError implements prelude.Error, Error
+struct ConnectionError implements prelude.Error, Error
 
     message: string
 
@@ -130,7 +130,7 @@ The `message` carries the driver's diagnostic verbatim.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def QueryError implements prelude.Error, Error
+struct QueryError implements prelude.Error, Error
 
     message: string
 
@@ -155,7 +155,7 @@ silently returning a zero value; guard nullable columns with `is_null()`
 first, or use the `*_or` variants to supply a fallback.
 
 ```gust
-def Value
+struct Value
 
     kind: ValueKind
     _i: integer
@@ -297,7 +297,7 @@ Look values up by column name with `get` or by zero-based position with
 Build a row with `make_row` so name lookups resolve in constant time.
 
 ```gust
-def Row
+struct Row
 
     columns: list[string]
     values: list[Value]
@@ -374,7 +374,7 @@ The number of columns in the row.
 What a non-`SELECT` statement reports back.
 
 ```gust
-def ExecResult
+struct ExecResult
 
     rows_affected: integer
     last_insert_id: integer
@@ -506,7 +506,7 @@ more specific fits. Catch this to handle any database error at once.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def DatabaseError implements prelude.Error, Error
+struct DatabaseError implements prelude.Error, Error
 
     message: string
 
@@ -528,7 +528,7 @@ apart from "the statement was bad".
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def ConnectionError implements prelude.Error, Error
+struct ConnectionError implements prelude.Error, Error
 
     message: string
 
@@ -549,7 +549,7 @@ The `message` carries the driver's diagnostic verbatim.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def QueryError implements prelude.Error, Error
+struct QueryError implements prelude.Error, Error
 
     message: string
 

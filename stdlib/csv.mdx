@@ -42,7 +42,7 @@ Raised by the parser on malformed CSV. `message` describes the problem;
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def CsvError implements prelude.Error, Error
+struct CsvError implements prelude.Error, Error
 
     message: string
     line: integer
@@ -64,7 +64,7 @@ Raised by the parser on malformed CSV. `message` describes the problem;
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def CsvError implements prelude.Error, Error
+struct CsvError implements prelude.Error, Error
 
     message: string
     line: integer

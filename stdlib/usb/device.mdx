@@ -207,7 +207,7 @@ another vendor's is how a device ends up claimed by a driver written for
 different hardware.
 
 ```gust
-def Identity
+struct Identity
 
     vendor_id: integer
     product_id: integer
@@ -331,7 +331,7 @@ Mount the card first — a drive is the card plus the descriptors that offer
 it, and `start` publishes both.
 
 ```gust
-def Drive
+class Drive
 
     card: sdcard.Card
 
@@ -387,7 +387,7 @@ them: it decides when Caps Lock is on and tells the keyboard, which is the
 only way a device learns that its own indicator changed.
 
 ```gust
-def LedState
+struct LedState
 
     num_lock: bool
     caps_lock: bool
@@ -415,7 +415,7 @@ Text goes out with `type`; a key by usage code goes out with `tap`, or with
 `press` and `release` when it has to stay down across other keys.
 
 ```gust
-def Keyboard
+class Keyboard
 
     held: list[integer]
     modifiers: integer
@@ -538,7 +538,7 @@ continuously, or enumeration never finishes.
 A standard mouse. Construct it, `start` it, and `poll` it.
 
 ```gust
-def Mouse
+class Mouse
 
     buttons: integer
 

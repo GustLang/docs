@@ -37,20 +37,20 @@ A message's severity.
 A configured destination and minimum severity for log messages.
 
 ```gust
-def Logger
+struct Logger
 
-    name: string
     level: Level
-    file_path: string
+    file_path: string | none
+    colorize: bool
 
 end
 ```
 
 **Fields**
 
-- `name: string` — Name included in each formatted line.
 - `level: Level` — Minimum severity to write. Messages below it are ignored.
-- `file_path: string` — Append destination, or empty to write to stdout.
+- `file_path: string | none` — Append destination, or `none` to write to stdout.
+- `colorize: bool` — Whether to color the severity label using ANSI styles.
 
 **Methods**
 

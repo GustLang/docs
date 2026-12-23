@@ -33,7 +33,7 @@ untouched. An `Origin` that no field below permits is served normally but
 without any CORS header, so the browser denies the page access.
 
 ```gust
-def CorsMiddleware
+class CorsMiddleware
 
     allow_origins: list[string]
     allow_methods: list[string]

@@ -56,7 +56,7 @@ connection.
 **Implements:** [`Stream`](#Stream)
 
 ```gust
-def Socket implements Stream
+struct Socket implements Stream
 
     _fd: integer
     _open: bool
@@ -235,7 +235,7 @@ A listening TCP server socket. Create with `listen(port)`, then call
 `.accept()` in a loop to take incoming connections.
 
 ```gust
-def Listener
+struct Listener
 
     _fd: integer
     _open: bool

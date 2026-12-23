@@ -47,7 +47,7 @@ One of the chip's PIO blocks: an instruction memory plus four state
 machines.
 
 ```gust
-def Block
+struct Block
 
     index: integer
 
@@ -80,7 +80,7 @@ than raising.
 A program resident in a PIO block's instruction memory.
 
 ```gust
-def Program
+struct Program
 
     block: integer
     offset: integer
@@ -125,7 +125,7 @@ call `enable` to start it.
 One of a PIO block's four state machines, loaded with a program.
 
 ```gust
-def StateMachine
+struct StateMachine
 
     block: integer
     index: integer

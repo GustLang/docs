@@ -1,13 +1,15 @@
 ---
 title: struct
-description: "A record type declared with `def Name`: a fixed set of named, typed"
+description: "A record type declared with `struct Name`: a fixed set of named, typed"
 ---
 
-A record type declared with `def Name`: a fixed set of named, typed
+A record type declared with `struct Name`: a fixed set of named, typed
 fields, constructed with keyword arguments (`Point(x: 1, y: 2)`) and carrying
 the methods defined on it. A struct is a value type and is copied on
 assignment unless it holds a `ref[T]` field, which makes it a managed
-reference type.
+reference type. A `class Name` declares the same shape as a refcounted
+reference type, and is the only form that may take part in an `extends`
+hierarchy.
 
 Beyond its own fields and methods, every struct answers to `__dict` (cast to
 a `dict` of its fields) and to the reflection properties below, which the

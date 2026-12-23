@@ -53,7 +53,7 @@ section with `with lock`, and release the backing cell with `close` when
 the lock is no longer needed.
 
 ```gust
-def Lock
+struct Lock
 
     _cell: integer
 

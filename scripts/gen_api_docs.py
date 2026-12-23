@@ -41,6 +41,7 @@ STDLIB = os.path.join(GUST, "stdlib")
 class Decl:
     def __init__(self, kind, name, sig=None, doc="", section=None):
         self.kind = kind  # function | method | struct | error | enum | constant
+        self.keyword = "def"  # the source keyword that opened the declaration
         self.name = name  # e.g. "now_ms", "DateTime.to", "ValueError"
         self.sig = sig  # display signature, e.g. "now_ms() → integer"
         self.doc = doc.strip()
@@ -58,7 +59,11 @@ METHOD = re.compile(r"^([A-Za-z_]\w*)\.(__?\w+|\w+)\s*\((.*)\)\s*(?:->\s*(.+))?$
 FUNC = re.compile(r"^(!?)([a-z_]\w*)\s*\((.*)\)\s*(?:->\s*(.+))?$")
 STRUCT = re.compile(
     r"^([A-Za-z_]\w*)(?:\s+implements\s+([A-Za-z_][\w,\s]*?))?\s*$"
-)  # `def Value`, builtin `def string`, or `def Err implements Error`
+)  # the name and optional `implements` tail of a type declaration
+# `struct Name` / `class Name` — a value struct and a reference type. The
+# built-in type pages keep the `def string` stub spelling, which the parser does
+# not accept (the names are keywords), so DEF still reaches STRUCT as well.
+TYPE_DECL = re.compile(r"^(struct|class)\s+(?:private\s+)?(.+?)\s*$")
 ENUM = re.compile(r"^(auto_enum|enum)\s+([A-Z]\w*)\s*(?::\s*(\w+))?\s*$")
 CONST = re.compile(r"^([A-Z][A-Z0-9_]*)\s*:\s*constant\[(.+?)\]\s*=\s*(.+?)\s*$")
 FIELD = re.compile(r"^\s*([a-z_]\w*)\s*:\s*(.+?)\s*$")
@@ -151,6 +156,29 @@ def read_docstring(lines, i):
     return "\n".join(dedented).strip(), j
 
 
+def read_type_decl(lines, i, ms, section, pending, keyword):
+    """Read the type declaration opening at `lines[i]` — its docstring and its
+    field lines, up to the closing `end`. `ms` is the STRUCT match of the text
+    after the keyword and `keyword` the keyword itself. Returns (decl, index of
+    the `end` line).
+    """
+    name = ms.group(1)
+    ifaces = [t.strip() for t in (ms.group(2) or "").split(",") if t.strip()]
+    kind = "error" if "Error" in ifaces else "struct"
+    d = Decl(kind, name, sig=name, section=section)
+    d.keyword = keyword
+    d.ifaces = ifaces
+    doc, i2 = read_docstring(lines, i + 1)
+    d.doc = doc or "\n".join(pending).strip()
+    i = i2 if doc else i + 1
+    while i < len(lines) and lines[i].strip() != "end":
+        fm = FIELD.match(lines[i])
+        if fm and not lines[i].strip().startswith("#"):
+            d.fields.append(f"{fm.group(1)}: {fm.group(2)}")
+        i += 1
+    return d, i
+
+
 def parse_file(path):
     lines = open(path).read().split("\n")
     decls = []
@@ -234,27 +262,25 @@ def parse_file(path):
             i += 1
             continue
 
-        # ── def (struct | function | method) ──
+        # ── struct Name / class Name ──
+        mt = TYPE_DECL.match(stripped)
+        ms = STRUCT.match(mt.group(2)) if mt else None
+        if ms:
+            d, i = read_type_decl(lines, i, ms, section, pending, mt.group(1))
+            decls.append(d)
+            pending = []
+            i += 1
+            continue
+
+        # ── def (built-in type stub | function | method) ──
         m = DEF.match(stripped)
         if m:
             _, bang, rest = m.group(1), m.group(2), m.group(3)
             mm = METHOD.match(rest)
             ms = STRUCT.match(rest)
             mf = FUNC.match(rest)
-            if ms:  # struct definition
-                name = ms.group(1)
-                ifaces = [s.strip() for s in (ms.group(2) or "").split(",") if s.strip()]
-                kind = "error" if "Error" in ifaces else "struct"
-                d = Decl(kind, name, sig=name, section=section)
-                d.ifaces = ifaces
-                doc, i2 = read_docstring(lines, i + 1)
-                d.doc = doc or "\n".join(pending).strip()
-                i = i2 if doc else i + 1
-                while i < n and lines[i].strip() != "end":
-                    fm = FIELD.match(lines[i])
-                    if fm and not lines[i].strip().startswith("#"):
-                        d.fields.append(f"{fm.group(1)}: {fm.group(2)}")
-                    i += 1
+            if ms:  # built-in type doc stub
+                d, i = read_type_decl(lines, i, ms, section, pending, "def")
                 decls.append(d)
                 pending = []
                 i += 1
@@ -356,11 +382,11 @@ def parse_doc_section(doc, headers):
 
 def code_sig(d):
     """The Gust source spelling of a declaration for a fenced code block:
-    `def name(...) -> ret` for callables, `def Name implements Error` for
+    `def name(...) -> ret` for callables, `struct Name implements Error` for
     error structs (the parsed `→` arrow is downgraded to the `->` the source
     uses)."""
     if d.kind == "error":
-        header = f"def {d.sig} implements Error"
+        header = f"{d.keyword} {d.sig} implements Error"
         if not d.fields:
             return header
         body = "\n".join(f"    {f}" for f in d.fields)
@@ -710,7 +736,7 @@ TYPE_DESC = {
     "bytes": "The built-in bytes type — a mutable sequence of raw octets — and its methods",
     "tuple": "The built-in tuple type — a fixed-length group of differently typed values — and its methods",
     "ref": "The built-in ref[T] type — a refcounted, shared, mutable cell — and its members",
-    "struct": "Structs (def Name) — their fields, the __dict conversion, and reflection properties",
+    "struct": "Structs (struct Name) — their fields, the __dict conversion, and reflection properties",
     "enum": "Enums (enum Name) — their members and reflection properties",
     "function": "Functions (def name) — the reflection properties on a function name",
 }

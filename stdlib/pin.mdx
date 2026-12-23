@@ -102,7 +102,7 @@ An event with `level` below zero is the empty queue rather than an edge:
 `next_edge` has nothing to hand over. Check `ok` before reading the rest.
 
 ```gust
-def EdgeEvent
+struct EdgeEvent
 
     level: integer
     at_us: integer
@@ -146,7 +146,7 @@ A GPIO line held open as an output.
 **Implements:** [`DigitalOut`](#DigitalOut)
 
 ```gust
-def Output implements DigitalOut
+struct Output implements DigitalOut
 
     handle: integer
 
@@ -199,7 +199,7 @@ Only available where `os == "linux" or has("gpio")`.
 A GPIO line held open as an input.
 
 ```gust
-def Input
+struct Input
 
     handle: integer
 

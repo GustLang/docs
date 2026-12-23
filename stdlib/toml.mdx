@@ -39,7 +39,7 @@ problem; `line` is the 1-based source line it was detected on.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def TomlError implements prelude.Error, Error
+struct TomlError implements prelude.Error, Error
 
     message: string
     line: integer
@@ -59,7 +59,7 @@ Cursor over the TOML source. `pos` is the byte offset; `line` is
 the 1-based line tracked for error messages.
 
 ```gust
-def TomlParser
+struct TomlParser
 
     src: string
     pos: integer
@@ -370,7 +370,7 @@ problem; `line` is the 1-based source line it was detected on.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def TomlError implements prelude.Error, Error
+struct TomlError implements prelude.Error, Error
 
     message: string
     line: integer

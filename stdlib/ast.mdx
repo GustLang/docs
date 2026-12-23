@@ -925,6 +925,7 @@ struct Program
     source_path: string
     project_version: string
     tracing: bool
+    doc_cfg: bool
     target_arch: string
     target_os: string
     docstring: string
@@ -962,6 +963,7 @@ end
 - `source_path: string` — Source path of the entry file. Used for compile-time predefines `__FILE__` / `__NAME__`; populated by the driver before codegen.
 - `project_version: string` — `[project].version` from the project's gust.toml, or "" outside a project. Readable at runtime via the `__VERSION__` predefine; populated by the driver before codegen.
 - `tracing: bool` — True when the build was invoked with `--trace`, so codegen instruments every generated function body with the trace hook. Readable at compile time via the `__TRACING__` predefine; populated by the driver before codegen.
+- `doc_cfg: bool` — True when the build was invoked with `--doc-cfg`, so the declarations conditional compilation excludes for this target are compiled anyway. Codegen gives every package-mangled `foreign` seam a weak trapping definition under it, because a seam a device-only body reaches is implemented only in that device's build of the package `.c`. Populated by the driver before codegen.
 - `target_arch: string` — Processor architecture of the build target (`x86_64`, `aarch64`, `arm`, …), as `CfgTarget.arch` names it. Selects the target data layout the `gust.layout` module resolves type sizes against, so codegen emits the right allocation and element-stride constants when cross-compiling. "" means the 64-bit host layout. Populated by the driver before codegen.
 - `target_os: string` — Operating system of the build target (`linux`, `macos`, `windows`, `none`, …), as `CfgTarget.os` names it. `none` is the freestanding profile. Lets codegen resolve target conditionals (the stack-limit preamble, the boot handoff) at emit time instead of deferring them to C preprocessor `#if` guards. "" means the host the compiler runs on. Populated by the driver before codegen.
 - `docstring: string` — Module docstring — a leading file-scope docstring (before any declaration), or "" when absent. Readable at runtime via the bare `__DOC__` predefine (alongside `__FILE__` / `__NAME__`).

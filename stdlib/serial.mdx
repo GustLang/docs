@@ -96,7 +96,7 @@ flags false), the read deadline elapsed with nothing available
 (`timed_out` true), or the port closed (`eof` true).
 
 ```gust
-def ReadResult
+struct ReadResult
 
     data: bytes
     eof: bool
@@ -118,7 +118,7 @@ The outcome of a single `Port.read_line`, with the same three states as
 `ReadResult` but carrying decoded text.
 
 ```gust
-def LineResult
+struct LineResult
 
     line: string
     eof: bool
@@ -142,7 +142,7 @@ Release the port with `close` when done — an abandoned handle keeps the
 device open. Using a handle after `close` is undefined.
 
 ```gust
-def Port
+struct Port
 
     _fd: integer
     _open: bool

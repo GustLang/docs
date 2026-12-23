@@ -72,7 +72,7 @@ One virtual-machine opcode.
 One compiled instruction of a regular-expression program.
 
 ```gust
-def GrxInst
+struct GrxInst
 
     op: Op
     negate: bool
@@ -99,7 +99,7 @@ end
 Recursive-descent parser and program builder over a pattern string.
 
 ```gust
-def GrxParse
+struct GrxParse
 
     pat: string
     pos: integer
@@ -227,7 +227,7 @@ left-to-right opening order. A group that did not participate in the match
 reports a start and end of -1.
 
 ```gust
-def Match
+struct Match
 
     matched: bool
     start: integer
@@ -299,7 +299,7 @@ A compiled regular expression. Build one with `compile` or
 `compile_ignore_case`, and run it with `exec`.
 
 ```gust
-def Regex
+struct Regex
 
     _prog: list[GrxInst]
     _ngroups: integer

@@ -44,7 +44,7 @@ return type of a derive. Opaque: produced only by `quote` / the helpers
 below and consumed by returning it from the derive.
 
 ```gust
-def Code
+struct Code
 
     src: string
 
@@ -61,7 +61,7 @@ end
 One field of a decorated struct, as seen by a derive.
 
 ```gust
-def Field
+struct Field
 
     name: string
     type_tag: string
@@ -92,7 +92,7 @@ alias the user actually chose, rather than hard-coding one. Read them
 via `alias_for`.
 
 ```gust
-def Struct
+struct Struct
 
     name: string
     fields: list[Field]

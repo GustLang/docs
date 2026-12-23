@@ -146,7 +146,7 @@ One endpoint of an interface — a single, one-directional pipe. Pass
 the direction bit those calls need.
 
 ```gust
-def Endpoint
+struct Endpoint
 
     address: integer
     attributes: integer
@@ -198,7 +198,7 @@ together provide a single function, plus the class triplet naming what that
 function is.
 
 ```gust
-def Interface
+struct Interface
 
     number: integer
     alternate_setting: integer
@@ -227,7 +227,7 @@ can operate under. Most devices publish exactly one, already selected;
 switch between them with `Device.set_configuration`.
 
 ```gust
-def Configuration
+struct Configuration
 
     value: integer
     attributes: integer
@@ -262,7 +262,7 @@ fails while a kernel driver or another program holds it. `close` releases
 everything this handle claimed.
 
 ```gust
-def Device
+struct Device
 
     _fd: integer
     _open: bool
@@ -646,7 +646,7 @@ device that defers classification to its interfaces reports zero here and
 describes itself through each `Interface` instead.
 
 ```gust
-def DeviceInfo
+struct DeviceInfo
 
     bus: integer
     address: integer

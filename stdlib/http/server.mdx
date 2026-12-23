@@ -38,7 +38,7 @@ layer — or, once the middleware is exhausted, to routing. Reifying the
 closures: each `call` builds a fresh `Next` advanced by one.
 
 ```gust
-def Next
+struct Next
 
     server: Server
     index: integer
@@ -74,7 +74,7 @@ A route group that prefixes every path it registers. Create with
 then `Server.add_group(grp)`
 
 ```gust
-def Group
+struct Group
 
     prefix: string
     routes: list[Route]
@@ -250,7 +250,7 @@ it to do work before and/or after the downstream handler.
 **Examples**
 
 ```gust
-def AuthMiddleware extends http.Middleware
+class AuthMiddleware extends http.Middleware
     header: string
 end
 
@@ -272,7 +272,7 @@ method, path, headers, captured path params, query params, and body;
 parse a JSON body with `json`.
 
 ```gust
-def Request
+struct Request
 
     method: string
     path: string
@@ -379,7 +379,7 @@ over building one by hand. Chain `with_header`/`with_cookie` to add
 response headers.
 
 ```gust
-def Response
+struct Response
 
     status: integer
     body: string
@@ -468,7 +468,7 @@ One registered route: an HTTP method, a path pattern (which may
 contain `{name}` capture segments), and the handler to invoke.
 
 ```gust
-def Route
+struct Route
 
     method: string
     pattern: string
@@ -493,7 +493,7 @@ One registered WebSocket route: a path pattern (which may contain
 connection has been upgraded from HTTP.
 
 ```gust
-def WsRoute
+struct WsRoute
 
     pattern: string
     segments: list[string]
@@ -515,7 +515,7 @@ A static-file mount: requests whose path starts with `prefix` are
 served from files under `root`.
 
 ```gust
-def StaticMount
+struct StaticMount
 
     prefix: string
     root: fs.Path
@@ -548,7 +548,7 @@ after-middleware, and sends the `Response`. A handler that raises becomes
 `500`. `run` returns once another thread calls `close`.
 
 ```gust
-def Server
+struct Server
 
     port: integer
     host: string
@@ -558,7 +558,7 @@ def Server
     statics: list[StaticMount]
     websocket_routes: list[WsRoute]
     on_ready: Function(Server)[none] | none
-    _handle: integer
+    _handle: ref[integer]
     _worker_handles: list[integer]
     _closed: ref[bool]
 
@@ -575,7 +575,7 @@ end
 - `statics: list[StaticMount]` — Static-file mounts, checked after dynamic routes miss.
 - `websocket_routes: list[WsRoute]` — WebSocket routes, matched on a request that carries a WebSocket `Upgrade` header before normal HTTP dispatch.
 - `on_ready: Function(Server)[none] | none`
-- `_handle: integer`
+- `_handle: ref[integer]`
 - `_worker_handles: list[integer]`
 - `_closed: ref[bool]`
 
@@ -906,6 +906,37 @@ The interface it binds is the `host` field, set at construction (default
 **Raises**
 
 - `IOError` — the listening socket cannot be bound on first use (for example, the port is already in use).
+
+---
+
+<a id="Server.poll" />
+```gust
+def Server.poll(accept_timeout_ms: integer, read_timeout_ms: integer) -> bool
+```
+
+Serve every connection currently waiting to be accepted — each as a
+single request — then return, without blocking the calling thread. Drive it
+from your own loop (a render frame, an event tick) to run an HTTP endpoint
+on a thread that is also doing other work, where `run`, which owns its
+thread until `close`, cannot. Reports whether any connection was served.
+
+Binds the listening socket on the first call, as `run` does. Each served
+connection is answered once and then closed, so a keep-alive or an idle peer
+never holds the loop; the `Connection` header is immaterial here.
+
+The loop is delayed at most `accept_timeout_ms` while nothing is waiting,
+plus up to `read_timeout_ms` for each connection whose request has not fully
+arrived — a budget a well-behaved local client never spends, and one a
+stalled peer is dropped at rather than waited on past.
+
+**Parameters**
+
+- `accept_timeout_ms` — Milliseconds to wait for a pending connection before concluding none is waiting. At least 1; a frame loop wants it small.
+- `read_timeout_ms` — Milliseconds one connection's request may take to arrive in full before the connection is abandoned.
+
+**Raises**
+
+- `IOError` — the listening socket cannot be bound on the first call (for example, the port is already in use).
 
 ---
 

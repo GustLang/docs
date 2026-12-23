@@ -89,7 +89,7 @@ matches the type is meaningful — integer and pointer arguments use `ival`,
 floating-point arguments use `fval`.
 
 ```gust
-def Arg
+struct Arg
 
     type_code: integer
     ival: integer
@@ -112,7 +112,7 @@ that was requested: a mismatched accessor returns an unrelated field, not a
 converted value.
 
 ```gust
-def Value
+struct Value
 
     type_code: integer
     ival: integer
@@ -164,7 +164,7 @@ a symbol could not be resolved.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def DlError implements prelude.Error, Error
+struct DlError implements prelude.Error, Error
 
     message: string
 
@@ -183,7 +183,7 @@ An open shared library, returned by `open`. Resolve symbols in it with
 called again.
 
 ```gust
-def Library
+struct Library
 
     handle: integer
 
@@ -230,7 +230,7 @@ C signature given per call. The same symbol may be called with different
 signatures, since the signature lives at the call site, not the symbol.
 
 ```gust
-def Symbol
+struct Symbol
 
     address: integer
 
@@ -294,7 +294,7 @@ a symbol could not be resolved.
 **Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
 
 ```gust
-def DlError implements prelude.Error, Error
+struct DlError implements prelude.Error, Error
 
     message: string
 

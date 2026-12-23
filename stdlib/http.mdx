@@ -91,7 +91,7 @@ RFC 9110 §5.3 defines. `Set-Cookie` is the exception: its lines are never
 joined, so read cookies with `get_all("set-cookie")`.
 
 ```gust
-def Headers
+struct Headers
 
     _store: dict[string, list[string]]
 
@@ -147,7 +147,7 @@ is consumed from the buffer object itself, which a copy of the reader
 shares, so the connection's position advances the same either way.
 
 ```gust
-def Reader
+struct Reader
 
     _sock: socket.Stream
     _buf: bytes

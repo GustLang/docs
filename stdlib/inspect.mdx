@@ -50,7 +50,7 @@ use SymbolKind from inspect
 if inspect.kind(item) == SymbolKind.Function ...
 ```
 
-**On this page:** [`SymbolKind`](#SymbolKind) · [`Parameter`](#Parameter) · [`Signature`](#Signature) · [`DocEntry`](#DocEntry) · [`doc`](#inspect.doc) · [`name`](#inspect.name) · [`kind`](#inspect.kind) · [`line`](#inspect.line) · [`cfg`](#inspect.cfg) · [`file`](#inspect.file) · [`signature`](#inspect.signature) · [`params`](#inspect.params) · [`param_types`](#inspect.param_types) · [`return_type`](#inspect.return_type) · [`fields`](#inspect.fields) · [`field_types`](#inspect.field_types) · [`tags`](#inspect.tags) · [`methods`](#inspect.methods) · [`variants`](#inspect.variants) · [`members`](#inspect.members) · [`describe`](#inspect.describe) · [`entries`](#inspect.entries) · [`is_function`](#inspect.is_function) · [`is_struct`](#inspect.is_struct) · [`is_enum`](#inspect.is_enum) · [`is_interface`](#inspect.is_interface) · [`is_error`](#inspect.is_error) · [`is_type`](#inspect.is_type) · [`is_method`](#inspect.is_method) · [`decorators`](#inspect.decorators)
+**On this page:** [`SymbolKind`](#SymbolKind) · [`Parameter`](#Parameter) · [`Signature`](#Signature) · [`DocEntry`](#DocEntry) · [`doc`](#inspect.doc) · [`name`](#inspect.name) · [`kind`](#inspect.kind) · [`line`](#inspect.line) · [`cfg`](#inspect.cfg) · [`file`](#inspect.file) · [`signature`](#inspect.signature) · [`params`](#inspect.params) · [`param_types`](#inspect.param_types) · [`return_type`](#inspect.return_type) · [`fields`](#inspect.fields) · [`field_types`](#inspect.field_types) · [`tags`](#inspect.tags) · [`methods`](#inspect.methods) · [`variants`](#inspect.variants) · [`members`](#inspect.members) · [`describe`](#inspect.describe) · [`entries`](#inspect.entries) · [`is_function`](#inspect.is_function) · [`is_struct`](#inspect.is_struct) · [`is_class`](#inspect.is_class) · [`is_enum`](#inspect.is_enum) · [`is_interface`](#inspect.is_interface) · [`is_error`](#inspect.is_error) · [`is_type`](#inspect.is_type) · [`is_method`](#inspect.is_method) · [`decorators`](#inspect.decorators)
 
 ## `SymbolKind`
 
@@ -64,7 +64,8 @@ What an inspected argument refers to.
 **Variants**
 
 - `Function = "function"` — A free or package function.
-- `Struct = "struct"` — A struct type.
+- `Struct = "struct"` — A struct type (a value type).
+- `Class = "class"` — A class type (a reference type).
 - `Enum = "enum"` — An enum type.
 - `Interface = "interface"` — An interface type.
 - `Error = "error"` — An error type.
@@ -81,7 +82,7 @@ type `annotation` (source-level spelling), and `has_default` flagging
 whether the parameter carries a default value.
 
 ```gust
-def Parameter
+struct Parameter
 
     name: string
     annotation: string
@@ -104,7 +105,7 @@ per declared parameter, in order, and `return_annotation` is the declared
 return type (source-level spelling).
 
 ```gust
-def Signature
+struct Signature
 
     parameters: list[Parameter]
     return_annotation: string
@@ -132,7 +133,7 @@ and source-level value (both empty for non-constants). Produced by
 `describe` for one symbol and by `entries` for a whole package.
 
 ```gust
-def DocEntry
+struct DocEntry
 
     name: string
     kind: SymbolKind
@@ -481,7 +482,21 @@ True when the argument names a free or package function.
 def foreign is_struct(item: Any) -> bool
 ```
 
-True when the argument names a struct type.
+True when the argument names a struct type. False for a `class`, which
+`is_class` answers instead.
+
+**Parameters**
+
+- `item: Any` — A declaration reference to test.
+
+---
+
+<a id="inspect.is_class" />
+```gust
+def foreign is_class(item: Any) -> bool
+```
+
+True when the argument names a class type.
 
 **Parameters**
 

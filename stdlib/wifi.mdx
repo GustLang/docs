@@ -203,7 +203,7 @@ One CSI report: the raw channel measurement for a received frame, and
 what the radio measured while receiving it.
 
 ```gust
-def CsiReading
+struct CsiReading
 
     data: bytes
     source: string
@@ -237,7 +237,7 @@ One frame received in monitor mode, with what the radio measured while
 receiving it.
 
 ```gust
-def Frame
+struct Frame
 
     data: bytes
     kind: FrameKind
@@ -312,7 +312,7 @@ bridged between two access points and for most control frames.
 One network a scan found.
 
 ```gust
-def Network
+struct Network
 
     ssid: string
     rssi: integer

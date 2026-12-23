@@ -456,7 +456,7 @@ The channel audio arrives on. `a2dp_sink` returns one; `close`, or
 leaving the `with` block holding it, gives the channel back.
 
 ```gust
-def A2dpSink
+struct A2dpSink
 
     _handle: integer
     _open: ref[bool]
@@ -522,7 +522,7 @@ devices agreed before the first sample arrived, and a device that wants to
 change it starts a new stream.
 
 ```gust
-def A2dpStream
+struct A2dpStream
 
     address: string
     sample_rate: integer
@@ -596,7 +596,7 @@ A device gives what it has. Anything it does not know is "" for the text and
 playing at all.
 
 ```gust
-def Track
+struct Track
 
     title: string
     artist: string
@@ -627,7 +627,7 @@ Something a device said without being asked.
 Only the field belonging to `kind` carries anything; the rest read as 0.
 
 ```gust
-def AvrcpEvent
+struct AvrcpEvent
 
     kind: AvrcpEventKind
     playback: PlaybackState
@@ -651,7 +651,7 @@ The channel transport controls arrive on. `avrcp_listen` returns one;
 `close`, or leaving the `with` block holding it, gives the channel back.
 
 ```gust
-def AvrcpListener
+struct AvrcpListener
 
     _handle: integer
     _open: ref[bool]
@@ -713,7 +713,7 @@ protocol runs both ways at once, so a connection a phone opened is still one
 this program can send a key press down.
 
 ```gust
-def AvrcpRemote
+struct AvrcpRemote
 
     address: string
     timeout_ms: integer
@@ -877,7 +877,7 @@ An open control channel to a phone. `hfp_connect` returns one; `close`,
 or leaving the `with` block holding it, gives it up.
 
 ```gust
-def HfpConnection
+struct HfpConnection
 
     address: string
     _link: RfcommConnection
@@ -986,7 +986,7 @@ A channel this program serves. `rfcomm_listen` returns one; `close`, or
 leaving the `with` block holding it, gives the channel back.
 
 ```gust
-def RfcommListener
+struct RfcommListener
 
     channel: integer
     _handle: integer
@@ -1051,7 +1051,7 @@ arrive across several `receive` calls, and several sends may arrive
 together. A protocol spoken over it has to say where its own messages end.
 
 ```gust
-def RfcommConnection
+struct RfcommConnection
 
     address: string
     channel: integer
@@ -1145,7 +1145,7 @@ A classic address is burned into the device and does not rotate, so it is a
 durable identity — unlike the address a low-energy device advertises.
 
 ```gust
-def ClassicDevice
+struct ClassicDevice
 
     address: string
     name: string

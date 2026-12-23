@@ -7,9 +7,10 @@ description: "Compression, as compress/decompress pairs operating on raw `bytes`
 use compression
 ```
 
-Compression, as compress/decompress pairs operating on raw `bytes`. Four
+Compression, as compress/decompress pairs operating on raw `bytes`. Five
 container formats are exposed — three from the DEFLATE family, backed by the
-system zlib, and `.xz`, backed by the system liblzma:
+system zlib, `.xz`, backed by the system liblzma, and Zstandard, backed by the
+system libzstd:
 
 - gzip   (RFC 1952) — `gzip_compress` / `gzip_decompress`, the `.gz` wrapper
           with a header and CRC32; what HTTP `Content-Encoding: gzip` uses.
@@ -21,16 +22,24 @@ system zlib, and `.xz`, backed by the system liblzma:
           an integrity check. Slower to compress and far heavier on memory
           than the DEFLATE family, and markedly smaller in return; the usual
           choice for a software release or a disk image.
+- zstd   (RFC 8878) — `zstd_compress` / `zstd_decompress`, the `.zst`
+          container. Decompresses several times faster than DEFLATE at a
+          better ratio, and its level range runs much further: the choice
+          where something is written once and read often, and the
+          supercompression a KTX2 texture or a modern package format
+          carries.
 
 The compress functions take a `level` from 0 (store) to 9 (smallest); pass
 `DEFAULT` for the codec's own default, or the `BEST_SPEED` / `BEST_SIZE`
-constants. The default-level convenience wrappers `gzip` / `zlib` / `deflate` /
-`xz` cover the common case. Decompression raises `RuntimeError` on malformed or
-truncated input.
+constants. Zstandard's own scale runs further than nine — `ZSTD_BEST_SIZE` is
+its top — and a level outside a codec's range is clamped into it rather than
+refused. The default-level convenience wrappers `gzip` / `zlib` / `deflate` /
+`xz` / `zstd` cover the common case. Decompression raises `RuntimeError` on
+malformed or truncated input.
 
-Native builds only: the codecs are the system zlib and liblzma, which the
-microcontroller targets and the browser sandbox do not ship. An import there is
-a compile error.
+Native builds only: the codecs are the system zlib, liblzma and libzstd, which
+the microcontroller targets and the browser sandbox do not ship. An import there
+is a compile error.
 
 **Examples**
 
@@ -48,7 +57,7 @@ end
 Only available on native builds.
 </Note>
 
-**On this page:** [`gzip_compress`](#compression.gzip_compress) · [`gzip_decompress`](#compression.gzip_decompress) · [`zlib_compress`](#compression.zlib_compress) · [`zlib_decompress`](#compression.zlib_decompress) · [`deflate_compress`](#compression.deflate_compress) · [`deflate_decompress`](#compression.deflate_decompress) · [`xz_compress`](#compression.xz_compress) · [`xz_decompress`](#compression.xz_decompress) · [`gzip`](#compression.gzip) · [`zlib`](#compression.zlib) · [`deflate`](#compression.deflate) · [`xz`](#compression.xz)
+**On this page:** [`gzip_compress`](#compression.gzip_compress) · [`gzip_decompress`](#compression.gzip_decompress) · [`zlib_compress`](#compression.zlib_compress) · [`zlib_decompress`](#compression.zlib_decompress) · [`deflate_compress`](#compression.deflate_compress) · [`deflate_decompress`](#compression.deflate_decompress) · [`xz_compress`](#compression.xz_compress) · [`xz_decompress`](#compression.xz_decompress) · [`zstd_compress`](#compression.zstd_compress) · [`zstd_decompress`](#compression.zstd_decompress) · [`gzip`](#compression.gzip) · [`zlib`](#compression.zlib) · [`deflate`](#compression.deflate) · [`xz`](#compression.xz) · [`zstd`](#compression.zstd)
 
 ## Constants
 
@@ -57,6 +66,8 @@ Only available on native builds.
 | `DEFAULT` | `integer` | `-1` |
 | `BEST_SPEED` | `integer` | `1` |
 | `BEST_SIZE` | `integer` | `9` |
+| `ZSTD_BEST_SIZE` | `integer` | `19` |
+| `ZSTD_ULTRA` | `integer` | `22` |
 | `WBITS_GZIP` | `integer` | `31` |
 | `WBITS_ZLIB` | `integer` | `15` |
 | `WBITS_RAW` | `integer` | `-15` |
@@ -192,6 +203,43 @@ check. Concatenated streams are decoded as one, matching the `xz` tool.
 
 ---
 
+<a id="compression.zstd_compress" />
+```gust
+def zstd_compress(data: bytes, level: integer) -> bytes
+```
+
+Compress `data` to the Zstandard `.zst` format at the given level.
+
+Unlike the DEFLATE family, raising the level costs the compressor time and
+memory and costs the decompressor nothing, so a stream written once and
+read often is worth encoding at `ZSTD_BEST_SIZE` or above.
+
+**Parameters**
+
+- `data: bytes` — The bytes to compress.
+- `level: integer` — 1-22 (1 = fastest, 22 = smallest), or `DEFAULT` for the codec's own default of 3. A level outside the range is clamped into it.
+
+---
+
+<a id="compression.zstd_decompress" />
+```gust
+def zstd_decompress(data: bytes) -> bytes
+```
+
+Decompress Zstandard-framed `data`. Concatenated frames are decoded as
+one, matching the `zstd` tool, and a frame that declares its content size
+is allocated for exactly once rather than grown into.
+
+**Parameters**
+
+- `data: bytes` — The `.zst` stream to decompress.
+
+**Raises**
+
+- `RuntimeError` — If `data` is not a well-formed Zstandard stream, is truncated, or fails its integrity check.
+
+---
+
 <a id="compression.gzip" />
 ```gust
 def gzip(data: bytes) -> bytes
@@ -241,6 +289,20 @@ def xz(data: bytes) -> bytes
 
 Compress `data` to `.xz` at the default level. Shorthand for
 `xz_compress(data, DEFAULT)`.
+
+**Parameters**
+
+- `data: bytes` — The bytes to compress.
+
+---
+
+<a id="compression.zstd" />
+```gust
+def zstd(data: bytes) -> bytes
+```
+
+Compress `data` to Zstandard at the default level. Shorthand for
+`zstd_compress(data, DEFAULT)`.
 
 **Parameters**
 

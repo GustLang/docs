@@ -46,7 +46,7 @@ error naming the target rather than a read that fails on the device.
 Only available on Linux.
 </Note>
 
-**On this page:** [`Event`](#Event) · [`Watcher`](#Watcher) · [`Path`](#Path) · [`Stat`](#Stat) · [`cwd`](#fs.cwd) · [`chdir`](#fs.chdir) · [`remove`](#fs.remove) · [`rename`](#fs.rename) · [`mkdir`](#fs.mkdir) · [`rmdir`](#fs.rmdir) · [`list_dir`](#fs.list_dir) · [`cpu_count`](#fs.cpu_count) · [`canonicalize`](#fs.canonicalize) · [`glob`](#fs.glob) · [`home_dir`](#fs.home_dir) · [`tmp_dir`](#fs.tmp_dir) · [`sep`](#fs.sep) · [`join_path`](#fs.join_path) · [`abs_path`](#fs.abs_path) · [`read_file`](#fs.read_file) · [`read_bytes`](#fs.read_bytes) · [`write_file`](#fs.write_file) · [`append_file`](#fs.append_file) · [`mkdir_all`](#fs.mkdir_all) · [`remove_tree`](#fs.remove_tree) · [`tempfile`](#fs.tempfile) · [`tempdir`](#fs.tempdir) · [`walk`](#fs.walk) · [`copy_file`](#fs.copy_file) · [`watch`](#fs.watch) · [`stat`](#fs.stat) · [`lstat`](#fs.lstat)
+**On this page:** [`FileLock`](#FileLock) · [`Event`](#Event) · [`Watcher`](#Watcher) · [`Path`](#Path) · [`Stat`](#Stat) · [`cwd`](#fs.cwd) · [`chdir`](#fs.chdir) · [`remove`](#fs.remove) · [`rename`](#fs.rename) · [`mkdir`](#fs.mkdir) · [`rmdir`](#fs.rmdir) · [`list_dir`](#fs.list_dir) · [`canonicalize`](#fs.canonicalize) · [`glob`](#fs.glob) · [`home_dir`](#fs.home_dir) · [`tmp_dir`](#fs.tmp_dir) · [`sep`](#fs.sep) · [`join_path`](#fs.join_path) · [`abs_path`](#fs.abs_path) · [`read_file`](#fs.read_file) · [`read_bytes`](#fs.read_bytes) · [`write_file`](#fs.write_file) · [`append_file`](#fs.append_file) · [`mkdir_all`](#fs.mkdir_all) · [`remove_tree`](#fs.remove_tree) · [`tempfile`](#fs.tempfile) · [`tempdir`](#fs.tempdir) · [`walk`](#fs.walk) · [`copy_file`](#fs.copy_file) · [`watch`](#fs.watch) · [`stat`](#fs.stat) · [`lstat`](#fs.lstat)
 
 ## Constants
 
@@ -77,13 +77,50 @@ Only available on Linux.
 | `IN_MOVE` | `integer` | `192` |
 | `IN_ALL_EVENTS` | `integer` | `4095` |
 
+## `FileLock`
+
+<a id="FileLock" />
+An OS-level advisory lock held on an open file descriptor through `fcntl`
+open file description locks. Create one with `Path.lock()`.
+
+```gust
+struct FileLock
+
+    fd: ref[integer]
+
+end
+```
+
+**Fields**
+
+- `fd: ref[integer]` — The descriptor the lock is held on, or -1 once released. Held in a `ref` so `unlock()` stays idempotent across copies of the handle.
+
+**Methods**
+
+<a id="FileLock.is_held" />
+```gust
+def FileLock.is_held() -> bool
+```
+
+True while the lock is held, false once it has been released.
+
+---
+
+<a id="FileLock.unlock" />
+```gust
+def FileLock.unlock() -> none
+```
+
+Release the lock and close its descriptor. Idempotent, so releasing twice
+is harmless and a `with` block may be left early.
+
 ## `Event`
 
 <a id="Event" />
 A single filesystem change reported by a `Watcher`.
 
 ```gust
-def Event
+struct Event
 
     wd: integer
     mask: integer
@@ -181,7 +218,7 @@ An open inotify instance tracking one or more paths. Create with
 with `read` or `poll`. Close it with `close` when done.
 
 ```gust
-def Watcher
+struct Watcher
 
     _fd: integer
     _open: bool
@@ -327,7 +364,7 @@ A filesystem path. Wrap a string with `Path(path: "...")` to use the
 method-style helpers (`.read()`, `.write()`, `.parent()`, `.ext()`, etc.).
 
 ```gust
-def Path
+struct Path
 
     path: string
 
@@ -545,6 +582,57 @@ Copy this file to `other`, overwriting if it exists.
 Overwrites any existing file at `other`.
 </Warning>
 
+---
+
+<a id="Path.lock" />
+```gust
+def Path.lock(exclusive: bool, wait: bool) -> FileLock
+```
+
+<Note>
+Only available on Linux.
+</Note>
+
+Take an OS-level advisory lock on this file and return the `FileLock`
+holding it. The lock lives on its own file descriptor, so this path's own
+`read` and `write` — which open and close the file per call — never disturb
+it; release it with the returned handle's `unlock()`, or bind the handle to
+a `with` block to release it on exit by any path. The file is created if it
+does not exist.
+
+"OS-level" and "advisory" describe two different things, and both hold here:
+
+- OS-level means the kernel arbitrates the lock — it tracks the holder,
+
+```gust
+blocks or fails a conflicting locker in another process, and releases the
+lock when the descriptor closes. It is a real lock across processes, not a
+convention enforced by this library.
+```
+
+- Advisory means the kernel enforces it only between callers that also take
+
+```gust
+a lock. It coordinates cooperating processes; it does not gate the file.
+A process that calls `read` or `write` without locking first is never
+blocked and reads or writes freely.
+```
+
+So this is a kernel-arbitrated mutex keyed on the file: airtight against
+anyone who also calls `lock`, and no barrier at all to code that bypasses
+it. There is no mandatory alternative to reach for — POSIX mandatory locking
+was removed from Linux, so advisory is the only OS file lock that exists. To
+actually deny access to a file, use permissions, not a lock.
+
+**Parameters**
+
+- `exclusive` — Take a write lock (excludes all other holders) when true, or a read lock (shared with other read locks) when false.
+- `wait` — Block until the lock is available when true; when false, raise immediately if another process already holds a conflicting lock.
+
+**Raises**
+
+- `IOError` — when the file can't be opened, or when `wait` is false and the lock is already held.
+
 ## `Stat`
 
 <a id="Stat" />
@@ -561,7 +649,7 @@ the same pair are the same file. A field the filesystem does not record
 reads 0.
 
 ```gust
-def Stat
+struct Stat
 
     size: integer
     mode: integer
@@ -772,19 +860,6 @@ List the entries of a directory (no leading `.` or `..`).
 **Raises**
 
 - `IOError` — when the directory can't be read.
-
----
-
-<a id="fs.cpu_count" />
-```gust
-def foreign cpu_count() -> integer
-```
-
-<Note>
-Only available where `family != "ti"`.
-</Note>
-
-Number of logical CPUs available to the process.
 
 ---
 

@@ -68,7 +68,7 @@ call `.accept()` to block until a client completes the WebSocket
 opening handshake.
 
 ```gust
-def Server
+struct Server
 
     _listener: socket.Listener
 
@@ -110,7 +110,7 @@ An open WebSocket connection. Create with `connect(url)` on the
 client side, or `Server.accept()` on the server side.
 
 ```gust
-def Connection
+struct Connection
 
     _sock: socket.Stream
     _client_side: bool
@@ -269,7 +269,7 @@ True while the underlying socket is still open.
 A received WebSocket message.
 
 ```gust
-def Message
+struct Message
 
     opcode: integer
     data: string

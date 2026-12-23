@@ -68,7 +68,7 @@ What a report is about.
 One argument a traced function was called with.
 
 ```gust
-def TraceArg
+struct TraceArg
 
     name: string
     type_name: string
@@ -89,7 +89,7 @@ end
 Where a reported event happened.
 
 ```gust
-def Frame
+struct Frame
 
     function: string
     package: string
@@ -114,7 +114,7 @@ end
 One report delivered to a trace hook.
 
 ```gust
-def TraceInfo
+struct TraceInfo
 
     event: TraceEventType
     frame: Frame

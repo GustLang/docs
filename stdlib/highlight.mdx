@@ -65,7 +65,7 @@ prog.close()
 The outcome of highlighting a snippet.
 
 ```gust
-def HighlightResult
+struct HighlightResult
 
     known: bool
     value: string
@@ -90,7 +90,7 @@ end
 What a rule slot in a combined matcher represents.
 
 ```gust
-def MatchMeta
+struct MatchMeta
 
     match_type: integer
     rule_id: integer
@@ -111,7 +111,7 @@ is one alternative wrapped in a capture group; the group that participates
 in a match identifies which rule fired.
 
 ```gust
-def MultiRegex
+struct MultiRegex
 
     combined: list[regex.Regex]
     metas_by_group: dict[integer, MatchMeta]
@@ -131,7 +131,7 @@ A grammar rule prepared for scanning. Immutable once compiled; the
 running highlighter keeps its own cursor state.
 
 ```gust
-def CompiledMode
+struct CompiledMode
 
     id: integer
     scope: string
@@ -203,7 +203,7 @@ A fully compiled language: an indexed table of modes plus the metadata
 the highlighter needs.
 
 ```gust
-def Program
+struct Program
 
     modes: list[CompiledMode]
     root_id: integer
@@ -236,7 +236,7 @@ Accumulates highlighted output. All state lives in heap lists so the
 emitter behaves as a shared sink even when passed by value.
 
 ```gust
-def Emitter
+struct Emitter
 
     _chunks: list[string]
     _open: list[string]
@@ -322,7 +322,7 @@ Return the accumulated output string.
 One firing of a mode's combined scanner.
 
 ```gust
-def ScanResult
+struct ScanResult
 
     found: bool
     index: integer
@@ -347,7 +347,7 @@ end
 Mutable state for one highlighting pass.
 
 ```gust
-def Highlighter
+struct Highlighter
 
     prog: Program
     code: string
@@ -409,7 +409,7 @@ A compiled keyword: the scope to highlight it with and the relevance it
 contributes.
 
 ```gust
-def KeywordHit
+struct KeywordHit
 
     scope: string
     relevance: integer
@@ -433,7 +433,7 @@ listed in `contains` apply between the begin and end. Most fields are
 optional; a leaf rule often sets only `scope` and `begin`.
 
 ```gust
-def Mode
+struct Mode
 
     scope: string
     begin: string
@@ -494,7 +494,7 @@ end
 A complete language grammar.
 
 ```gust
-def Language
+struct Language
 
     name: string
     case_insensitive: bool

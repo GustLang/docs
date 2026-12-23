@@ -40,7 +40,7 @@ end
 Only available on native builds, and not on Windows.
 </Note>
 
-**On this page:** [`map`](#mmap.map) · [`unmap`](#mmap.unmap) · [`sync`](#mmap.sync)
+**On this page:** [`map`](#mmap.map) · [`unmap`](#mmap.unmap) · [`sync`](#mmap.sync) · [`advise`](#mmap.advise)
 
 ## Constants
 
@@ -53,6 +53,11 @@ Only available on native builds, and not on Windows.
 | `MAP_SHARED` | `integer` | defined in C |
 | `MAP_PRIVATE` | `integer` | defined in C |
 | `MAP_ANONYMOUS` | `integer` | defined in C |
+| `MADV_NORMAL` | `integer` | defined in C |
+| `MADV_RANDOM` | `integer` | defined in C |
+| `MADV_SEQUENTIAL` | `integer` | defined in C |
+| `MADV_WILLNEED` | `integer` | defined in C |
+| `MADV_DONTNEED` | `integer` | defined in C |
 
 ## Functions
 
@@ -108,3 +113,25 @@ object. Returns 0 on success, -1 on error.
 
 - `addr: integer` — Base address returned by `map`.
 - `length: integer` — Number of bytes to flush.
+
+---
+
+<a id="mmap.advise" />
+```gust
+def foreign advise(addr: integer, length: integer, advice: integer) -> integer
+```
+
+Tell the kernel how a range of a mapping will be used, so it can manage
+the pages behind it accordingly. Returns 0 on success, -1 on error.
+
+`MADV_DONTNEED` is the one that frees memory: it drops the resident pages
+of the range, so a read-only, file-backed mapping stops counting against
+the process and the next access reads the bytes from the file again. Use it
+for a large mapping the program has finished reading but must keep open —
+the data is unchanged and the address stays valid, only the pages go.
+
+**Parameters**
+
+- `addr: integer` — Start of the range, page-aligned.
+- `length: integer` — Number of bytes the advice covers.
+- `advice: integer` — One of the `MADV_*` constants.
