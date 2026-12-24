@@ -38,8 +38,10 @@ stdlib/gust/                        # The compilation phases, as stdlib packages
 │   ├── infer.g, scope.g
 │   ├── tags.g         # Type-tag reader (the string type representation)
 │   └── inspect.g      # Compile-time `inspect` package lowering
-├── gir/               # The Gust IR: ir.g, builder.g, lower.g, verify.g,
-│                      #   dump.g (what `gust emit --ir gir` prints)
+├── gir/               # The Gust IR: ir.g, value.g (expression values),
+│                      #   builder.g, lower.g, verify.g, dump.g (what
+│                      #   `gust emit --ir gir` prints)
+├── emit_c/            # GIR → C printer (value.g: expression values)
 ├── driver/            # cfg.g (conditional compilation), derive.g (`@derive`
 │                      #   comptime macros), decorators.g, reachability.g,
 │                      #   test_main.g (test-entry synthesis)
@@ -207,6 +209,8 @@ First-class function values (`Function(...)` types) and block lambdas (`def(x) -
 The code generator is being moved onto a typed mid-level IR, **GIR** (`gustc/gir/`), that sits between the analyzed AST and the backend. Codegen lowers one function at a time into GIR nodes, and a printer then renders them — the C printer today, an LLVM printer later. GIR reuses the same string type tags, so it adds no second type system.
 
 The migration is incremental. A function whose body has not yet been converted is carried as a single `RawC` node holding its verbatim C, so every function flows through GIR from the start while conversion proceeds construct family by construct family. Run `gust emit --ir gir <file>` to dump the IR for a program; the header counts how many functions remain on `RawC`.
+
+Expressions are converted first. Literals, local reads, scalar arithmetic, comparisons, boolean `and` / `or`, unary operators and truth tests lower to typed GIR values (`gir/value.g`) that the C printer (`emit_c/`) renders. An operand from a family not converted yet is carried inside such a value as a `RawCExpr` holding its C text, so a typed node can sit above any expression.
 
 ### Diagnostics
 
