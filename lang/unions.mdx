@@ -441,6 +441,9 @@ the binds exist only where the match is known to have happened:
   `node.left`, `parts[i]`) — not a call. It is read a second time to open the
   binds, so it has to be free of side effects.
 
+A pattern of only `_` (`s is Circle(_)`) binds nothing, so none of these rules
+apply: it is the plain tag test, usable anywhere a `bool` is.
+
 The binds are scoped to the branch body. The rest of the condition cannot see
 them, so test them inside:
 
