@@ -383,6 +383,8 @@ print(a == b)     # true
 
 Without `__eq`, `a == b` is a compile error (`G0402`).
 
+Searching a list is the one place a class without `__eq` still compares: `instance in instances`, `index_of`, `count`, and `contains` fall back to reference identity there, matching the element only when it is that very object. A value struct has no identity to fall back on, so a list of one without `__eq` is rejected the same way `==` is. See [Membership](/lang/operators#how-list-elements-are-compared).
+
 ## Classes and inheritance (`extends`)
 
 A class can extend another class with `extends Parent`. The subclass inherits the parent's fields and methods, and may add its own:

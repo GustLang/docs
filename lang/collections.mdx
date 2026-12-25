@@ -96,6 +96,11 @@ The full `list[T]` API — `append`, `insert`, `pop`, `pop_at`, `extend`,
 `join`, and the `length` field — is documented in the
 [Builtins reference](/builtins/list).
 
+`index_of`, `count`, and `contains` compare elements the way `in` does; see
+[How list elements are compared](/lang/operators#how-list-elements-are-compared).
+`sort` is defined for lists of numbers, `bool`, and `string` — an element type
+with no ordering is a compile error.
+
 ### Slicing
 
 Lists support half-open slices with `[start:end]`, returning a new list. The

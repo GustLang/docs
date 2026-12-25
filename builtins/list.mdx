@@ -78,6 +78,11 @@ def list.__contains(item: T) -> bool
 
 Triggered by `item in xs` and `item not in xs`.
 
+Elements are compared the way `==` compares that element type: numbers and
+`bool` by value, `string` and `bytes` by content, a nested list or dict by
+content, and a struct through its `__eq`. A class with no `__eq` is compared by
+identity, so the test is true only for the very object held in the list.
+
 **Parameters**
 
 - `item: T` — The element to test for membership.
@@ -261,7 +266,7 @@ def list.index_of(item: T) -> integer
 ```
 
 Return the index of the first occurrence of `item`, or -1 if absent.
-Works on list[string], list[integer], list[float].
+Elements are compared as `__contains` describes.
 
 **Parameters**
 
@@ -274,8 +279,8 @@ Works on list[string], list[integer], list[float].
 def list.count(item: T) -> integer
 ```
 
-Return the number of times `item` appears in the list.
-Works on list[string], list[integer], list[float].
+Return the number of times `item` appears in the list. Elements are compared
+as `__contains` describes.
 
 **Parameters**
 
@@ -288,8 +293,8 @@ Works on list[string], list[integer], list[float].
 def list.contains(item: T) -> bool
 ```
 
-True if `item` appears anywhere in the list. The method form of `item in xs`.
-Works on list[string], list[integer], list[float].
+True if `item` appears anywhere in the list. The method form of `item in xs`,
+comparing elements the same way.
 
 **Parameters**
 
@@ -302,7 +307,8 @@ Works on list[string], list[integer], list[float].
 def list.sort() -> none
 ```
 
-Sort the list in ascending order. Works on list[string], list[integer], list[float].
+Sort the list in ascending order. Defined for lists of numbers, `bool`, and
+`string`; an element type with no ordering is a compile error.
 
 ---
 
