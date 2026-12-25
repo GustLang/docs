@@ -194,6 +194,12 @@ Because the guarded branch already sees the plain type, an `as` cast there is
 redundant and warns (`W0506`). Reach for `as` when there is no test to narrow
 from — recovering an arm out of a value you did not branch on.
 
+An `as` cast is checked at runtime: narrowing to an arm the value does not hold
+raises a catchable `ValueError` naming both types and the cast's location. That
+includes narrowing a `none` to the other arm of an optional, so an unguarded
+`x as Hull` on an empty `Hull | none` raises rather than producing an object
+that is not there.
+
 ## Matching a union
 
 `match` reads a union arm-by-arm with **type patterns** — each `case` names an

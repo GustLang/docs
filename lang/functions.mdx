@@ -140,6 +140,23 @@ end
 
 An `inout` argument must be a mutable variable (an lvalue), not a literal or an expression. The marker keyword `inout` is only special when a real parameter name follows it, so a parameter literally named `inout` is still allowed.
 
+An `inout` argument must also match its parameter's type *exactly*, not merely be convertible to it. An ordinary argument is a copy, so a `float` passed where `f32` is declared narrows on the way in; an `inout` parameter is the caller's own storage, so there is nowhere to put a converted copy and the call is rejected (`G0101`). Narrow at the call site, or declare the local as the parameter's type:
+
+```gust
+def scale(inout v: f32) -> none
+    v *= 2.0 as f32
+end
+
+
+def main() -> none
+    wide: float = 1.5
+    scale(inout wide)      # G0101: must be exactly type f32, got type float
+
+    narrow: f32 = 1.5
+    scale(inout narrow)    # fine
+end
+```
+
 ## First-class functions
 
 Functions are values: you can pass them as arguments, return them, and store them in variables. The type of a function value is written `Function(ArgT, ArgT, ...)[ReturnT]` — parameter types inside `(...)`, the return type inside `[...]`:
