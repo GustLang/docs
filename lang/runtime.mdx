@@ -1212,15 +1212,21 @@ lowers each one to a statically initialized `static GStr` through the
 no first-use check. `g_str_static` builds the same shape at runtime for
 strings only the runtime knows.
 
-### g_str_new
+### g_str_alloc
 
 ```c
-GStr* g_str_new(const char* src, size_t len);
+GStr* g_str_alloc(size_t len);
 ```
 
 Build a fresh GStr from `len` bytes of `src` (which may be NULL for an
 uninitialized payload the caller fills in place). Returns a refcount=1
 owned GStr; `len == 0` returns the shared immortal empty singleton.
+
+### g_str_new
+
+```c
+GStr* g_str_new(const char* src, size_t len);
+```
 
 ### string_concat_intern
 

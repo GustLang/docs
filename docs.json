@@ -259,6 +259,7 @@
               "stdlib/yaml",
               "stdlib/xml",
               "stdlib/csv",
+              "stdlib/binary",
               "stdlib/compression"
             ]
           },

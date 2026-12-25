@@ -128,7 +128,7 @@ def build_index(names: list[string], descs: list[string]) -> string
         names,
         descs,
         "Serialization",
-        ["json", "toml", "yaml", "xml", "csv", "compression"],
+        ["json", "toml", "yaml", "xml", "csv", "binary", "compression"],
     )
     render_group(
         buf,

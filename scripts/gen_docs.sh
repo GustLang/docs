@@ -74,7 +74,7 @@ fi
 # Excluded on purpose: `orm` (its `@model` derive is still WIP and does not
 # compile standalone) and `twmerge`.
 # gust.targets gust.analyzer gust.backend gust.codegen gust.config gust.diagnostics gust.driver gust.formatter gust.pkg gust.rules gust.support
-ALL_PKGS="ansi ast autodoc barcode bluetooth bluetooth.classic buffer compression convert csv database derive dl drivers.sht41 drm exitcode ffi \
+ALL_PKGS="ansi ast autodoc barcode binary bluetooth bluetooth.classic buffer compression convert csv database derive dl drivers.sht41 drm exitcode ffi \
 fibers framebuffer fs hashmap highlight http i2c images imports inspect ioctl json lvgl math mime mmap os pin posix profile regex \
 logging sdcard serial signal socket spi subprocess sync testing time toml trace traceback unsafe url usb usb.device uuid websockets wifi xml yaml \
 cli.app cli.ui gust.formatter \

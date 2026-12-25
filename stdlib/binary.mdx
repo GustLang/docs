@@ -1,0 +1,498 @@
+---
+title: binary
+description: "Interpret and build packed binary data from a format string"
+---
+
+```gust
+use binary
+```
+
+Interpret and build packed binary data from a format string. A format names a
+byte order and a sequence of fixed-width fields; `pack` turns a list of values
+into the octets that describe them, and `unpack` turns those octets back into
+values. Use it for file headers, wire protocols, register dumps and anything
+else whose layout is specified in octets rather than in text.
+
+A format string opens with an optional byte-order prefix and continues with
+one or more codes, each optionally preceded by a repeat count. Whitespace
+between codes is ignored.
+
+| Prefix | Byte order | Widths | Padding |
+| --- | --- | --- | --- |
+| `@` (or none) | native | native | native alignment |
+| `=` | native | standard | none |
+| `<` | little-endian | standard | none |
+| `>` | big-endian | standard | none |
+| `!` | big-endian | standard | none |
+
+Only `@` inserts alignment padding, and only `@` widens `l` / `L` and admits
+`n` / `N`; every other prefix gives the fixed widths below, which is what a
+format shared with another machine wants.
+
+| Code | Value | Standard width | Native width |
+| --- | --- | --- | --- |
+| `x` | no value — one pad octet | 1 | 1 |
+| `c` | `bytes` of length 1 | 1 | 1 |
+| `b` / `B` | signed / unsigned `integer` | 1 | 1 |
+| `?` | `bool` | 1 | 1 |
+| `h` / `H` | signed / unsigned `integer` | 2 | 2 |
+| `i` / `I` | signed / unsigned `integer` | 4 | 4 |
+| `l` / `L` | signed / unsigned `integer` | 4 | machine word |
+| `q` / `Q` | signed / unsigned `integer` | 8 | 8 |
+| `n` / `N` | signed / unsigned `integer` | — | machine word |
+| `e` | `float`, half precision | 2 | 2 |
+| `f` | `float`, single precision | 4 | 4 |
+| `d` | `float`, double precision | 8 | 8 |
+| `s` | `bytes`, the count being the field's width | count | count |
+| `p` | `bytes` preceded by its own length octet | count | count |
+
+A repeat count means "this many values" for every code but `s`, `p` and `x`,
+where it is the field's width in octets: `4h` is four 2-octet integers, `4s`
+is one 4-octet run. An `s` field shorter than its width is zero-padded on the
+right; a longer one is truncated.
+
+Values are taken in the type their code names, with three widenings: `c`, `s`
+and `p` accept a `string` as its own octets, `e` / `f` / `d` accept an
+`integer`, and `?` accepts an `integer` that is false only when zero. An
+integer handed to a field narrower than 8 octets must fit it, or packing
+raises; a float wider than its field is rounded to nearest, and a magnitude
+past the field's range becomes an infinity of the same sign rather than an
+error.
+
+Unpacked values come back as a `list[Any]` in format order, read back with an
+`as` cast. `Q` and `N` are the one lossy case: a value above 2^63 - 1 does not
+fit the language's integer, so the 64-bit pattern is carried verbatim and
+reads back negative.
+
+**Examples**
+
+```gust
+use binary
+
+def main() -> none
+    header := binary.pack("<HHI", [1, 2, 4096])
+    print(header.encode("hex"))               # 0100020000100000
+
+    parts := binary.unpack("<HHI", header)
+    print(parts[2] as integer)                # 4096
+
+    print(binary.calcsize(">4sHd"))           # 14
+end
+```
+
+**On this page:** [`Kind`](#Kind) · [`BinaryError`](#BinaryError) · [`Field`](#Field) · [`Format`](#Format) · [`BinaryError`](#BinaryError) · [`calcsize`](#binary.calcsize) · [`pack`](#binary.pack) · [`pack_into`](#binary.pack_into) · [`unpack`](#binary.unpack) · [`unpack_from`](#binary.unpack_from) · [`iter_unpack`](#binary.iter_unpack) · [`compile_format`](#binary.compile_format)
+
+## `Kind`
+
+<a id="Kind" />
+```gust
+enum Kind: integer
+```
+
+What a format code reads or writes, after the repeat count and the byte
+order have been accounted for.
+
+**Variants**
+
+- `pad = 0` — Filler octets that carry no value.
+- `signed_int = 1` — A two's-complement integer.
+- `unsigned_int = 2` — An integer with no sign bit.
+- `floating = 3` — An IEEE-754 half, single or double.
+- `boolean = 4` — One octet, zero for false.
+- `chars = 5` — A fixed-width octet run, taken and returned whole.
+- `pascal = 6` — An octet run whose first octet is its own length.
+
+## `BinaryError`
+
+<a id="BinaryError" />
+Raised when a format string is malformed, a buffer is the wrong length
+for the format, or a value does not fit the field it was given for.
+
+**Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
+
+```gust
+struct BinaryError implements prelude.Error, Error
+
+    message: string
+
+end
+```
+
+**Fields**
+
+- `message: string` — Human-readable description of the failure.
+
+## `Field`
+
+<a id="Field" />
+One format code as it was resolved against the byte-order prefix.
+
+For a numeric or boolean code, `count` is the repeat count and the field
+contributes that many values, each `unit` octets wide. For `s`, `p` and
+`x`, `unit` is 1 and `count` is the field's total width in octets.
+
+```gust
+struct Field
+
+    code: string
+    count: integer
+    unit: integer
+    offset: integer
+    size: integer
+
+end
+```
+
+**Fields**
+
+- `code: string` — The single-character format code this came from.
+- `count: integer` — Repeat count, or the octet width for `s`, `p` and `x`.
+- `unit: integer` — Octets per packed value, and the field's alignment in native mode.
+- `offset: integer` — Octet offset of the field within the record, padding included.
+- `size: integer` — Total octets the field spans.
+
+**Methods**
+
+<a id="Field.kind" />
+```gust
+def Field.kind() -> Kind
+```
+
+Return what this field reads or writes.
+
+---
+
+<a id="Field.value_count" />
+```gust
+def Field.value_count() -> integer
+```
+
+Return how many values this field packs from, or unpacks into.
+
+## `Format`
+
+<a id="Format" />
+A parsed format string: the resolved byte order, the record's total
+width, and one `Field` per format code.
+
+```gust
+struct Format
+
+    format: string
+    size: integer
+    big_endian: bool
+    fields: list[Field]
+
+end
+```
+
+**Fields**
+
+- `format: string` — The format string this was compiled from.
+- `size: integer` — Total octets one record occupies, padding included.
+- `big_endian: bool` — Resolved byte order — true when the most significant octet of a multi-octet value comes first.
+- `fields: list[Field]` — The format's codes in order, each with its own offset.
+
+**Methods**
+
+<a id="Format.value_count" />
+```gust
+def Format.value_count() -> integer
+```
+
+Return how many values one record packs from, or unpacks into.
+
+---
+
+<a id="Format.pack" />
+```gust
+def Format.pack(values: list[Any]) -> bytes
+```
+
+Encode `values` into a new buffer of exactly `size` octets. Padding
+octets, and any octet of an `s` or `p` field past the supplied data, are
+left zero.
+
+**Parameters**
+
+- `values` — One value per packed field, in format order.
+
+**Returns** `bytes`
+
+The encoded record.
+
+**Raises**
+
+- `BinaryError` — when the count of values does not match the format, a value has the wrong type for its code, or an integer does not fit its field.
+
+---
+
+<a id="Format.pack_into" />
+```gust
+def Format.pack_into(buffer: bytes, offset: integer, values: list[Any]) -> none
+```
+
+Encode `values` into `buffer` in place, starting at `offset`. Octets
+outside the record are left untouched, which is what makes this the way to
+fill one record of a larger frame.
+
+**Parameters**
+
+- `buffer` — Destination buffer, already at least `offset + size` octets long.
+- `offset` — Octet offset the record starts at.
+- `values` — One value per packed field, in format order.
+
+**Raises**
+
+- `BinaryError` — when the buffer is too short for a record at `offset`, or on any error `pack` reports.
+
+---
+
+<a id="Format.unpack" />
+```gust
+def Format.unpack(data: bytes) -> list[Any]
+```
+
+Decode one record, which must be exactly `size` octets.
+
+**Parameters**
+
+- `data` — The record to decode.
+
+**Returns** `list[Any]`
+
+One value per field, in format order. Integer codes yield `integer`,
+`e` / `f` / `d` yield `float`, `?` yields `bool`, and `c` / `s` / `p`
+yield `bytes`. Read each back with an `as` cast.
+
+**Raises**
+
+- `BinaryError` — when `data` is not exactly `size` octets.
+
+---
+
+<a id="Format.unpack_from" />
+```gust
+def Format.unpack_from(data: bytes, offset: integer) -> list[Any]
+```
+
+Decode one record starting at `offset`, ignoring whatever follows it.
+
+**Parameters**
+
+- `data` — Buffer holding the record.
+- `offset` — Octet offset the record starts at.
+
+**Returns** `list[Any]`
+
+One value per field, in format order.
+
+**Raises**
+
+- `BinaryError` — when fewer than `size` octets remain at `offset`.
+
+---
+
+<a id="Format.iter_unpack" />
+```gust
+def Format.iter_unpack(data: bytes) -> list[list[Any]]
+```
+
+Decode `data` as a sequence of back-to-back records.
+
+**Parameters**
+
+- `data` — Buffer holding a whole number of records.
+
+**Returns** `list[list[Any]]`
+
+One decoded record per `size` octets of `data`, in order.
+
+**Raises**
+
+- `BinaryError` — when the format is zero octets wide, or `data` is not a whole number of records.
+
+## `BinaryError`
+
+<a id="BinaryError" />
+Raised when a format string is malformed, a buffer is the wrong length
+for the format, or a value does not fit the field it was given for.
+
+**Implements:** [`prelude.Error`](#prelude.Error), [`Error`](#Error)
+
+```gust
+struct BinaryError implements prelude.Error, Error
+
+    message: string
+
+end
+```
+
+**Fields**
+
+- `message: string` — Human-readable description of the failure.
+
+## Functions
+
+<a id="binary.calcsize" />
+```gust
+def calcsize(format: string) -> integer
+```
+
+Return how many octets one record of `format` occupies, alignment
+padding included.
+
+**Parameters**
+
+- `format: string` — The format string.
+
+**Returns** `integer`
+
+The record's total width in octets.
+
+**Raises**
+
+- `BinaryError` — when the format is malformed.
+
+---
+
+<a id="binary.pack" />
+```gust
+def pack(format: string, values: list[Any]) -> bytes
+```
+
+Encode `values` as one record of `format`.
+
+**Parameters**
+
+- `format: string` — The format string.
+- `values: list[Any]` — One value per packed field, in format order.
+
+**Returns** `bytes`
+
+A buffer of exactly `calcsize(format)` octets.
+
+**Raises**
+
+- `BinaryError` — when the format is malformed, the count of values does not match it, a value has the wrong type, or an integer does not fit its field.
+
+---
+
+<a id="binary.pack_into" />
+```gust
+def pack_into(
+    format: string,
+    buffer: bytes,
+    offset: integer,
+    values: list[Any],
+) -> none
+```
+
+Encode `values` into `buffer` in place, starting at `offset`, leaving
+the octets around the record untouched.
+
+**Parameters**
+
+- `format: string` — The format string.
+- `buffer: bytes` — Destination buffer, already long enough for a record at `offset`.
+- `offset: integer` — Octet offset the record starts at.
+- `values: list[Any]` — One value per packed field, in format order.
+
+**Raises**
+
+- `BinaryError` — when the buffer is too short, or on any error `pack` reports.
+
+---
+
+<a id="binary.unpack" />
+```gust
+def unpack(format: string, data: bytes) -> list[Any]
+```
+
+Decode `data`, which must be exactly one record of `format`.
+
+**Parameters**
+
+- `format: string` — The format string.
+- `data: bytes` — The record to decode.
+
+**Returns** `list[Any]`
+
+One value per field, in format order.
+
+**Raises**
+
+- `BinaryError` — when the format is malformed, or `data` is not exactly `calcsize(format)` octets.
+
+---
+
+<a id="binary.unpack_from" />
+```gust
+def unpack_from(format: string, data: bytes, offset: integer) -> list[Any]
+```
+
+Decode one record of `format` starting at `offset`, ignoring whatever
+follows it.
+
+**Parameters**
+
+- `format: string` — The format string.
+- `data: bytes` — Buffer holding the record.
+- `offset: integer` — Octet offset the record starts at.
+
+**Returns** `list[Any]`
+
+One value per field, in format order.
+
+**Raises**
+
+- `BinaryError` — when fewer than `calcsize(format)` octets remain at `offset`.
+
+---
+
+<a id="binary.iter_unpack" />
+```gust
+def iter_unpack(format: string, data: bytes) -> list[list[Any]]
+```
+
+Decode `data` as a sequence of back-to-back records of `format`.
+
+**Parameters**
+
+- `format: string` — The format string.
+- `data: bytes` — Buffer holding a whole number of records.
+
+**Returns** `list[list[Any]]`
+
+One decoded record per `calcsize(format)` octets of `data`.
+
+**Raises**
+
+- `BinaryError` — when the format is zero octets wide, or `data` is not a whole number of records.
+
+---
+
+<a id="binary.compile_format" />
+```gust
+def compile_format(format: string) -> Format
+```
+
+Parse a format string into a reusable `Format`.
+
+A leading `@` (or no prefix) selects native byte order, native widths and
+native alignment; `=` keeps native byte order with standard widths and no
+padding; `<` is little-endian, `>` and `!` are big-endian, all three with
+standard widths and no padding. Whitespace between codes is ignored, and a
+code may be preceded by a repeat count.
+
+**Parameters**
+
+- `format: string` — The format string.
+
+**Returns** `Format`
+
+The compiled format, with every field's offset resolved.
+
+**Raises**
+
+- `BinaryError` — on an unknown code, a repeat count with no code after it or above `MAX_REPEAT`, or `n` / `N` outside native mode.
