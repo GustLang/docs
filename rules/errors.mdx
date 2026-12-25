@@ -506,6 +506,28 @@ A `type` alias is substituted for its target wherever it is named, so an alias t
 type Tree = integer | Tree  # 'Tree' expands to itself
 ```
 
+### G0209 — field-shadows-import
+
+**Severity:** error · **Autofix:** no · **Help:** yes (inline `= help:` hint)
+
+Field name collides with an imported package alias.
+
+Gust has no `self` keyword, so inside a method a bare identifier resolves to the receiver's own field before it resolves to a package. A method whose file also imports a package under that same name therefore cannot reach the package at all — every `name.member` reads the field, and the collision surfaces far from its cause as an unknown member on the field's type. The field may be inherited, so it is not always yours to rename: alias the import (`use pkg.thing as other`) or import the members by name (`use member from pkg.thing`) instead.
+
+**Example:**
+
+```gust
+use app.ui
+
+class Screen extends Widget
+    ui: UIRoot = UIRoot()
+end
+
+def Screen.draw() -> none
+    ui.draw_hud()  # 'ui' is the field, not the package
+end
+```
+
 ## Arity & calls
 
 ### G0301 — wrong-arg-count
@@ -1169,6 +1191,25 @@ end
 ```gust
 def main() -> none
     spawn 42  # spawn needs a call, not a value
+end
+```
+
+### G0809 — async-for-capture-write
+
+**Severity:** error · **Autofix:** no · **Help:** no
+
+`for!` body writes to a captured local.
+
+`for!` runs each iteration on its own worker thread with the locals it reads snapshotted by value, so an assignment to a captured name mutates that one iteration's copy — the write reaches neither the caller nor the other iterations. Unlike the loop's other restrictions this is not a limit of the lowering: there is no parallel meaning a write to a shared local could have. Accumulate into a heap container the body mutates in place, move the state to a global or a `ref[T]`, or drop the `!`.
+
+**Example:**
+
+```gust
+def main() -> none
+    total := 0
+    for! i in range(10)
+        total += i  # write never reaches the outer 'total'
+    end
 end
 ```
 

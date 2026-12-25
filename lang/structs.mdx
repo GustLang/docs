@@ -121,6 +121,8 @@ end
 
 Inside a method, the struct's fields are in scope directly — you write `online`, not `self.online`. Another method on the same struct is callable bare — you write `status()`, not `self.status()`.
 
+Because a field needs no prefix, it takes precedence over a package of the same name: in a file that writes `use app.ui`, a struct with a `ui` field makes `ui.draw()` inside every one of its methods a read of the field, never a call into the package. The compiler reports that collision as [`G0209`](/rules/errors) at the reference rather than letting it surface as a missing member on the field's type. The field may be inherited and not yours to rename, so the fix is on the import side — alias the package (`use app.ui as hud`) or import the members by name (`use draw from app.ui`).
+
 ## Associated functions (`@static`)
 
 Prefix a method with `@static` to make it an **associated function** — a function namespaced under the type, with **no** `self` receiver. You call it on the type itself, `Type.fn(...)`. It is the idiomatic place for constructors and factories:

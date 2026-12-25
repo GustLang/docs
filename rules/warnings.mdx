@@ -388,6 +388,24 @@ A `foreign` constant (whose value comes from C) and one carrying a `#gust:cfg` p
 MAX_RETRIES: constant[integer] = 3  # never referenced
 ```
 
+### W0310 — useless-private
+
+**Severity:** warning · **Autofix:** yes (`gust check --fix`) · **Help:** no
+
+Useless private declaration.
+
+The project's gust.toml declares `kind = "binary"`, so the project is a program rather than a library: nothing outside it can import these sources, and `private` keeps no one out that the project boundary does not already keep out. The keyword is noise — `gust check --fix` removes it.
+
+Only a project the manifest declares a binary is checked. A library's declarations are importable, so `private` there is the real visibility control, and a source with no project around it is judged by nothing. Vendored dependencies under `.gust/` are their own projects and are never judged by this one's manifest.
+
+**Example:**
+
+```gust
+def private helper() -> integer  # nothing outside a binary can import it
+    return 42
+end
+```
+
 ## Control flow
 
 ### W0401 — unreachable-after-return
