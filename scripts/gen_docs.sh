@@ -155,7 +155,14 @@ def main() -> none
     fs.write_file("$descdir/$pkg", autodoc.first_sentence(autodoc.strip_copyright(doc), "The $pkg package"))
 end
 EOF
-    GUST_ROOT="$GUST_ROOT" GUST_SOURCE_BASE="${GUST_SOURCE_BASE:-}" "$GUST" run --doc-cfg "$gendir/gen.g" >/dev/null
+    # The compiler reports a failed build on stdout, which a plain `>/dev/null`
+    # would discard — leaving a bare non-zero exit as the only symptom. Capture
+    # it instead and print it when the build fails.
+    if ! gen_out="$(GUST_ROOT="$GUST_ROOT" GUST_SOURCE_BASE="${GUST_SOURCE_BASE:-}" "$GUST" run --doc-cfg "$gendir/gen.g" 2>&1)"; then
+        echo "error: generating stdlib/$slug failed" >&2
+        printf '%s\n' "$gen_out" >&2
+        exit 1
+    fi
     echo "  stdlib/$slug"
 done
 

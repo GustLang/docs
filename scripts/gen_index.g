@@ -23,10 +23,8 @@ use env from os
 
 def find_desc(names: list[string], descs: list[string], pkg: string) -> string
     """The recorded description for `pkg`, or "" if it wasn't generated."""
-    for i in range(names.length)
-        if names[i] == pkg
-            return descs[i]
-        end
+    for i in range(names.length) if names[i] == pkg
+        return descs[i]
     end
     return ""
 end
@@ -43,10 +41,8 @@ def render_group(
     per member of `pkgs` that was actually generated. Skips empty groups.
     """
     present: list[string] = []
-    for i in range(pkgs.length)
-        if pkgs[i] in names
-            present.append(pkgs[i])
-        end
+    for i in range(pkgs.length) if pkgs[i] in names
+        present.append(pkgs[i])
     end
     if present.length == 0
         return
@@ -106,7 +102,13 @@ def build_index(names: list[string], descs: list[string]) -> string
     buf.append(
         "## Importing\n\n```gust\nuse math\nuse time\n\ndef main() -> none\n    print(math.sqrt(2.0))\n    print((time.now() as integer))\nend\n```\n\n",
     )
-    render_group(buf, names, descs, "Core", ["math", "convert", "time", "uuid", "logging"])
+    render_group(
+        buf,
+        names,
+        descs,
+        "Core",
+        ["math", "convert", "time", "uuid", "logging"],
+    )
     render_group(
         buf,
         names,
