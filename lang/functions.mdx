@@ -94,6 +94,8 @@ end
 
 Defaults compose with named arguments: you can skip a middle parameter that has a default and set a later one by name.
 
+Every defaulted parameter must come after the ones with no default. Positional arguments bind strictly in declaration order, so a default placed in front of a required parameter could never be omitted — the compiler rejects that order with [G0616](/rules/errors#g0616-default-before-required). A `varargs[T]` parameter is exempt, since it collects whatever is left.
+
 ### Variadic parameters
 
 A final `varargs[T]` parameter collects trailing arguments into a fresh `list[T]`:

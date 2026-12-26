@@ -22,7 +22,7 @@ end
 ```
 
 - One field per line: `name: Type`.
-- A field may declare a **default** with `= value` (`port: integer = 8080`); fields with a default can be omitted at construction.
+- A field may declare a **default** with `= value` (`port: integer = 8080`); fields with a default can be omitted at construction. Every defaulted field must come after the ones with no default — positional construction binds in declaration order, so a default in front of a required field could never be omitted, and the compiler rejects that order with [G0616](/rules/errors#g0616-default-before-required).
 - Prefix a field with `private` to make it package-internal: `private secret: string`.
 - Prefix a field with `readonly` to close it to outside writes: `readonly id: string`. See [Read-only fields](#read-only-fields).
 - Struct names are conventionally `PascalCase`. The compiler uses the uppercase-first-letter rule to parse call sites as struct initialization.
@@ -31,8 +31,8 @@ end
 struct Server
     name:   string
     ip:     string
-    port:   integer = 8080      # default — may be omitted at construction
     online: bool
+    port:   integer = 8080      # default — may be omitted at construction
 end
 ```
 
@@ -87,7 +87,7 @@ Trailing commas are allowed (and preferred by the formatter for multi-line calls
 **Positional** construction also works — arguments fill the fields in declaration order:
 
 ```gust
-s := Server("web-1", "10.0.0.1", 8080, true)   # name, ip, port, online
+s := Server("web-1", "10.0.0.1", true, 8080)   # name, ip, online, port
 ```
 
 With positional args, any field at or after the last one supplied must carry a

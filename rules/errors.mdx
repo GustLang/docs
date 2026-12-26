@@ -994,6 +994,23 @@ def Test.__json() -> dict[string, Any]  # `__json` is not a language hook
 end
 ```
 
+### G0616 — default-before-required
+
+**Severity:** error · **Autofix:** no · **Help:** yes (inline `= help:` hint)
+
+Parameter or field without a default follows one with a default.
+
+Positional arguments bind strictly in declaration order, so a defaulted slot placed before a required one makes its default impossible to omit: every positional call has to pass it just to reach what comes after. On a function it is worse than awkward — the arity check counts required parameters without regard to their position, so a call that supplies only the defaulted parameter satisfies the count and leaves the required parameter zero-filled at run time. Move every parameter or field that has a default after the ones that do not.
+
+A varargs parameter is exempt — it collects whatever arguments are left and shadows no slot that follows it.
+
+**Example:**
+
+```gust
+def greet(prefix: string = "hi", name: string) -> none  # 'name' must come first
+end
+```
+
 ## Imports
 
 ### G0701 — import-error

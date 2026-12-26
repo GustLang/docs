@@ -183,6 +183,53 @@ is rejected (`G0402`); concatenate its coerced string value instead:
 s := HttpMethod.get as string + "X"   # "GETX"
 ```
 
+## A backed enum inside a union
+
+An enum arm of a [union](/lang/unions) keeps its own type, not just its backing
+value. `is` and a `case` arm name the enum itself, and `as` recovers it — so two
+enums that share a backing type, and even share values, stay apart:
+
+```gust
+enum Comp: integer
+    unsigned_byte = 5121
+    unsigned_short = 5123
+
+end
+
+
+enum IndexComp: integer
+    unsigned_byte = 5121
+
+end
+
+
+type CompType = Comp | IndexComp
+
+
+def which(c: CompType) -> string
+    match c
+        case Comp
+            return "component"
+        case IndexComp
+            return "index"
+        else
+            return "?"
+    end
+end
+
+
+def main() -> none
+    c: CompType = Comp.unsigned_byte
+    print(c is Comp)          # true
+    print(c is IndexComp)     # false, though both spell 5121
+    print(which(c))           # "component"
+end
+```
+
+The same holds in an `Any` slot and in a `T | none` optional. A value's backing
+kind answers too — `c is integer` is true for any integer-backed arm — but a
+plain `5121` that was never an enum value answers no enum test.
+
 ## Matching on enums
 
 `match` is the idiomatic way to handle every variant. Each `case` names a
