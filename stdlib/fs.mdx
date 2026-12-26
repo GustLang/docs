@@ -46,7 +46,7 @@ error naming the target rather than a read that fails on the device.
 Only available on Linux.
 </Note>
 
-**On this page:** [`FileLock`](#FileLock) · [`Event`](#Event) · [`Watcher`](#Watcher) · [`Path`](#Path) · [`Stat`](#Stat) · [`cwd`](#fs.cwd) · [`chdir`](#fs.chdir) · [`remove`](#fs.remove) · [`rename`](#fs.rename) · [`mkdir`](#fs.mkdir) · [`rmdir`](#fs.rmdir) · [`list_dir`](#fs.list_dir) · [`canonicalize`](#fs.canonicalize) · [`glob`](#fs.glob) · [`home_dir`](#fs.home_dir) · [`tmp_dir`](#fs.tmp_dir) · [`sep`](#fs.sep) · [`join_path`](#fs.join_path) · [`abs_path`](#fs.abs_path) · [`read_file`](#fs.read_file) · [`read_bytes`](#fs.read_bytes) · [`write_file`](#fs.write_file) · [`append_file`](#fs.append_file) · [`mkdir_all`](#fs.mkdir_all) · [`remove_tree`](#fs.remove_tree) · [`tempfile`](#fs.tempfile) · [`tempdir`](#fs.tempdir) · [`walk`](#fs.walk) · [`copy_file`](#fs.copy_file) · [`watch`](#fs.watch) · [`stat`](#fs.stat) · [`lstat`](#fs.lstat)
+**On this page:** [`FileLock`](#FileLock) · [`Event`](#Event) · [`Watcher`](#Watcher) · [`Path`](#Path) · [`Stat`](#Stat) · [`cwd`](#fs.cwd) · [`chdir`](#fs.chdir) · [`remove`](#fs.remove) · [`rename`](#fs.rename) · [`mkdir`](#fs.mkdir) · [`rmdir`](#fs.rmdir) · [`list_dir`](#fs.list_dir) · [`canonicalize`](#fs.canonicalize) · [`glob`](#fs.glob) · [`home_dir`](#fs.home_dir) · [`tmp_dir`](#fs.tmp_dir) · [`sep`](#fs.sep) · [`join_path`](#fs.join_path) · [`abs_path`](#fs.abs_path) · [`read_file`](#fs.read_file) · [`read_bytes`](#fs.read_bytes) · [`write_file`](#fs.write_file) · [`write_bytes`](#fs.write_bytes) · [`append_bytes`](#fs.append_bytes) · [`append_file`](#fs.append_file) · [`mkdir_all`](#fs.mkdir_all) · [`remove_tree`](#fs.remove_tree) · [`tempfile`](#fs.tempfile) · [`tempdir`](#fs.tempdir) · [`walk`](#fs.walk) · [`copy_file`](#fs.copy_file) · [`watch`](#fs.watch) · [`stat`](#fs.stat) · [`lstat`](#fs.lstat)
 
 ## Constants
 
@@ -1046,6 +1046,55 @@ Write `content` to a file, creating or truncating it.
 <Warning>
 Truncates any existing file at `path`.
 </Warning>
+
+---
+
+<a id="fs.write_bytes" />
+```gust
+def foreign write_bytes(path: string, data: bytes) -> none
+```
+
+<Note>
+Only available where `family != "ti"`.
+</Note>
+
+Write raw `data` to a file, creating or truncating it. This is the
+counterpart to `read_bytes`: it writes the octets given, whatever they are.
+
+**Parameters**
+
+- `path: string` — The file to write.
+- `data: bytes` — The octets to write.
+
+**Raises**
+
+- `IOError` — when the file can't be written.
+
+<Warning>
+Truncates any existing file at `path`.
+</Warning>
+
+---
+
+<a id="fs.append_bytes" />
+```gust
+def append_bytes(path: string, data: bytes) -> none
+```
+
+<Note>
+Only available where `family != "ti"`.
+</Note>
+
+Append raw `data` to a file, creating it if it doesn't exist.
+
+**Parameters**
+
+- `path: string` — The file to append to.
+- `data: bytes` — The octets to append.
+
+**Raises**
+
+- `IOError` — when the file can't be written.
 
 ---
 
